@@ -498,7 +498,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.149.8</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.149.9</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -914,6 +914,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.149.9","d":"2026-11-29","items":["Corrections et améliorations : la fin de la deuxième partie suit mieux l'histoire."]},
 {"v":"0.149.8","d":"2026-11-29","items":["Améliorations : les actions proposées n'affichent plus d'alignement, pour que tu choisisses librement."]},
 {"v":"0.149.7","d":"2026-11-29","items":["Améliorations : les actions proposées n'indiquent plus laquelle correspond à l'alignement de ton héros."]},
 {"v":"0.149.6","d":"2026-11-29","items":["Corrections et améliorations : la carte suit mieux le héros dans les souterrains."]},
@@ -4468,7 +4469,7 @@ function prisBrief(){ const P = Object.values(prisG()), n = prisCount(), L = e =
     + prisListeFermee() + prisInvBrief()
     + (n.pris ? ` Encore pris : ${L("pris").join(", ")}. Le vrai nom d'un pris est TOUJOURS l'un de ces noms : n'en invente jamais un autre, ne fais jamais d'un prénom essayé à tort par le héros un vrai nom, et ne prête jamais à un pris la famille d'une personne déjà sauvée (Hamo Corroy n'a qu'une fille, Contine).` : "") + (P.some(prisAttRit) ? ` Pris déjà identifiés mais encore pris, en attente du rituel de cendre et de prière (ou d'un proche qui leur dise leur nom en face) : ${P.filter(prisAttRit).map(x=>x.nom + (x.b ? ` (${x.b})` : "")).join(", ")}.` : "") + (G.mjCorr && G.mjCorr.length ? ` CORRECTIONS DU RÉCIT (prévalent sur ce qui a été raconté) : ${G.mjCorr.join(" ")}` : "") + (n.perdu ? ` Morts sous l'emprise : ${L("perdu").join(", ")} ; ils sont perdus pour la Brume : elle ne les réclame jamais, ne les relève pas, ne les reprend pas et ne les fait plus paraître, ni comme pris ni comme morts revenus ; leur dépouille repose.` : "") + regBrief() + (n.lie ? ` Morts revenus encore liés : ${L("lie").join(", ")} ; on ne peut ni les ramener ni les délier par leur nom : seule une nouvelle mort au combat les libère (mets-les dans "combat"). À 0 PV, un mort revenu ne fait AUCUN jet (ni sauvegarde, ni Ténacité, ni sursaut) et ne se relève jamais : il tombe aussitôt en poussière et il est libéré ; raconte-le ainsi.` : "")
     + (!G.lanterne && partCur()===1 ? ` LANTERNE DE LA MÈRE-BRUME : intacte, à la clairière des Veilleurs (une seule ; n'en crée jamais d'autre). Elle ne se détruit que sur la pierre plate au centre de la clairière, par le rituel complet de Mirelle : mets alors "lanterne_brisee":true, et jamais ailleurs ni autrement.${G.lantRefus ? ` CORRECTION : elle n'a PAS été détruite (tentative du ${G.lantRefus}, hors du rituel ou hors de la pierre plate) : son cuivre a craqué sans se rompre ; ne la décris jamais comme brisée.` : ""} Tant qu'elle brûle, à la clairière des Veilleurs, chaque Veilleur et chaque cultiste a +${LANT_BON} à ses attaques et à ses sauvegardes (la page l'applique au combat ; applique-le aussi à leurs tests) : fais sentir la lanterne qui pulse.` : "")
-    + prisSauveNotes() + prisHGBrief() + prisCarnetBrief() + lant2Brief() + marenBrief() + pretrBrief() + corvBrief() + comaBrief() + infBrief() + jailBrief() + allyBrief() + tcBrief()
+    + prisSauveNotes() + prisHGBrief() + prisCarnetBrief() + lant2Brief() + sevLantBrief() + marenBrief() + pretrBrief() + corvBrief() + comaBrief() + infBrief() + jailBrief() + allyBrief() + tcBrief()
     + (G.lanterne && partCur()<5 && n.pris ? ` LANTERNE BRISÉE : les morts revenus sont tombés en poussière ; les vivants encore pris (${L("pris").join(", ")}) ne sont plus hostiles : hagards, ils errent près de leur ancienne demeure, aucun Veilleur ne les garde ; leur nom dit par un proche suffit toujours à les sauver, et le héros les sauve par leur nom et le rituel de cendre et de prière (cendre tracée sur son front, prière à la Dame des Cendres où son vrai nom est dit) (un test éventuel se fait avec avantage) ; ne les mets jamais dans "combat" et ne les fais jamais attaquer.` : "")
     + (G.prisMir ? (delete G.prisMir, ` ${(pretresse() ? pretrP() : "le greffier Odilon Marc").toUpperCase()} fait chercher le héros : des habitants errent encore sans nom dans la brume ; fais arriver son messager et qu'on lui demande de l'aide pour les leur rendre (ne lui parle pas du registre).`) : "")
     + (G.brumeRepos ? " LA BRUME A RENONCÉ : plus personne n'est sous son emprise ; ne fais plus disparaître aucun habitant de Brumefer." : prisActif() ? " Chaque nuit, la page tire en coulisse si la Brume reprend un sauvé resté seul ou prend un habitant (une personne au plus par nuit ; Mirelle jamais ; les notables en dernier : marchands, syndic, greffier, capitaine de la milice, bourgmestre) et l'annonce par un coursier : ne fais disparaître personne toi-même. Un habitant abrité dans un sanctuaire, auprès de Mirelle ou du héros, ou accompagné n'est pas seul." : " La Mère-Brume étant scellée, la Brume ne prend plus personne la nuit pour l'instant ; ceux qu'elle tient restent à sauver.")
@@ -5867,7 +5868,7 @@ const partOfLevel = L => PARTS.reduce((p, d, i)=>(L||1) >= d.a ? i+1 : p, 1);
 /* Parties d'avant cette version : la partie en cours se déduit une seule fois du niveau, puis n'avance plus qu'avec l'histoire */
 /* Fins de partie reconnues dans les faits, les objectifs accomplis et la mémoire, dans l'ordre (parties 1 à 9 ; la neuvième clôt la campagne) */
 const PART_FIN = [/lanterne (qui chuchote )?(est )?(brisee|detruite|fondue)|mere.?brume (est )?(scellee|vaincue|detruite|abattue|enfermee)/,
-  /seconde lanterne (est )?(detruite|purifiee|brisee)|sevrane (l.?ourdisseuse )?(est )?(vaincue|tuee|morte|abattue|detruite)/,
+  /(seconde lanterne|lanterne jumelle) (est |a ete )?(detruite|purifiee|brisee|fondue)/,
   /heraut gris (est )?(demasque|vaincu|tue|mort|abattu|en fuite|enfui)/, /ostrav (est )?(vaincu|detruit|tue|abattu)|sevrane la revenue (est )?(vaincue|detruite|abattue)/,
   /mere.?brume veritable (est )?(scellee|enfermee|detruite|vaincue|abattue)|(scellee|enfermee|emprisonnee) dans la troisieme lanterne|troisieme lanterne (a )?(scelle|enferme|emprisonne)/,
   /ilvaren\b[^|.;]{0,40}?\b(demasque|devenu (une )?liche|devient (une )?liche|s.?est enfui|s.?enfuit|en fuite)/,
@@ -5875,7 +5876,19 @@ const PART_FIN = [/lanterne (qui chuchote )?(est )?(brisee|detruite|fondue)|mere
   /colosse\b[^|.;]{0,30}?\b(abattu|vaincu|detruit|terrasse|renverse)/,
   /morn.?cendre\b[^|.;]{0,30}?\b(enchaine|detruit|aneanti|vaincu|rachete|apaise)|nom (oublie )?(rendu|restitue) a morn.?cendre|(rend|rendu|restitue) (a morn.?cendre )?son nom oublie/];
 function partStory(){ const O = (G.obj||[]).filter(o=>o && o.e==="fait").map(o=>o.t), T = norm(O.concat(G.faits||[], G.memoire||"").join(" | "));
-  let p = 1; for(const re of PART_FIN){ if(re.test(T)) p++; else return p; } return p; }
+  const passe = G.partie>=1 && G.partie<=PARTS.length && G.partieV ? G.partie - 1 : 0;
+  let p = 1; for(let i=0; i<PART_FIN.length; i++){ if(i < passe || PART_FIN[i].test(T)) p++; else return p; } return p; }
+/* Deuxième partie : elle ne s'achève qu'avec la Seconde Lanterne détruite ou purifiée, Sevrane vaincue ou non (texte du tour compris) */
+function partFinOk(P, txt){ return P!==2 || partStory() > 2 || PART_FIN[1].test(norm(String(txt||""))); }
+/* Sevrane morte, lanterne intacte : frère Gildas (Chapelle des Cendres) ou la prêtresse du Temple, si le héros revient les interroger,
+   lui demandent de détruire la Seconde Lanterne et lui expliquent comment (ou comment la purifier) */
+function sevLantConseil(){ const Q = [];
+  if(!notDead("Gildas Morel")) Q.push("frère Gildas Morel, à la Chapelle des Cendres de Haut-Givre");
+  if(pretresse() && !notDead(pretresse())) Q.push(`${pretresse()}, au Temple de la Dame des Cendres de Brumefer`);
+  if(!Q.length) return "";
+  return ` Si le héros retourne voir ${Q.join(" ou ")} et l'interroge sur la lanterne, sur Sevrane ou sur la suite, ce PNJ lui demande, grave, de détruire la Seconde Lanterne avant que la Mère-Brume ne trouve une autre main pour la porter, et lui explique comment faire. Pour la détruire : la porter sur l'enclume de la Forge oubliée de Kar-Durim, jeter une poignée de cendre bénite dans sa flamme pendant la prière à la Dame des Cendres, puis la briser au marteau ; ramasser tous ses éclats et les garder sous la cendre bénite, car ils serviront un jour. Ou, s'il préfère la purifier plutôt que la briser : verser l'huile sainte dans sa flamme, tracer la cendre bénite sur son verre et dire la litanie des pleurés en nommant ceux qu'elle a tenus, jusqu'à ce que sa lueur verdâtre devienne blanche ; elle ne sert alors plus la Mère-Brume. Ce PNJ ne le dit que si le héros vient lui poser la question, jamais de lui-même à distance.`; }
+function sevLantBrief(){ if(!G || partCur()!==2) return ""; const k = nk("Sevrane l'Ourdisseuse"), mort = notDead("Sevrane l'Ourdisseuse"), coma = (G.coma||{})[k];
+  return ` SECONDE LANTERNE : la deuxième partie ne s'achève que lorsque le héros détruit ou purifie la Seconde Lanterne ; vaincre ou tuer Sevrane ne suffit pas.${mort ? " SEVRANE EST MORTE : la Seconde Lanterne reste au cœur de Kar-Durim, intacte et toujours dangereuse ; la partie continue tant qu'elle n'est ni détruite ni purifiée." + sevLantConseil() : coma ? " Sevrane est vaincue, inconsciente : la Seconde Lanterne reste à détruire ou à purifier." : ""} Quand c'est fait, ajoute le fait « La Seconde Lanterne est détruite » (ou « purifiée »), puis "acte_acheve":5 et "partie_terminee":true.`; }
 /* Parties d'avant 0.60 : la partie est déduite de l'histoire, sans dépasser celle du niveau (une seule fois) */
 function partCur(){ if(!(G.partie>=1 && G.partie<=PARTS.length)){ G.partie = Math.min(partOfLevel(G.niveau), partStory()); G.partieV = 1; }
   else if(!G.partieV){ G.partie = Math.min(G.partie, partStory()); G.partieV = 1; } return G.partie; }
@@ -5886,6 +5899,7 @@ function actLbl(n){ const C = actLbl._c || (actLbl._c = {}); return C[n] != null
 function actLbl0(n){ const m = BIBLE.match(new RegExp(`Acte ${n} : ([^.;]*)`)); let t = m ? m[1].replace(/\s*\([^)]*\)?/g, "").trim() : ""; if(t.length > 90) t = t.slice(0, 88).replace(/\s+\S*$/, "") + "…"; return t; }
 function actDate(){ let d = ""; try{ d = calStrA(calOrd()); }catch(e){} return d || gDate(); }
 function actDone(n, quiet){ n = parseInt(n, 10); const P = partCur(); if(!(n>=1 && n<=25) || actPart(n)!==P) return false; G.actes = G.actes || {};
+  if(ACT_P[P-1] && n===ACT_P[P-1][1] && !partFinOk(P)) return false;
   if(G.actes[n] && G.actes[n].e==="fait") return false;
   G.actes[n] = {e:"fait", d:actDate()}; if(!quiet) logJ("sys", `📖 Acte ${n} achevé : ${esc(actLbl(n))}.`);
   if(n===ACT_P[P-1][1]) partNext(); return true; }
@@ -6780,7 +6794,8 @@ function applyMeta(m, said){
     BOUTIQUES.forEach(b=>{ if(SHOP_KW[b.id].test(txt)) ids.push(b.id); });
     if(ids.length) shopFind(ids); }
   try{ [].concat(m.acte_acheve!=null ? m.acte_acheve : []).forEach(n=>actDone(n)); tcCheck(); }catch(e){ console.error(e); }
-  if(m.partie_terminee===true && !G.campFin){ const r = ACT_P[partCur()-1]; if(r){ G.actes = G.actes || {}; if(!(G.actes[r[1]] && G.actes[r[1]].e==="fait")){ G.actes[r[1]] = {e:"fait", d:actDate()}; logJ("sys", `📖 Acte ${r[1]} achevé : ${esc(actLbl(r[1]))}.`); } } partNext(); }
+  const finTxt = [m._narr, m.resume].concat(asArr(m.faits && m.faits.ajouter)).join(" | ");
+  if(m.partie_terminee===true && !G.campFin && partFinOk(partCur(), finTxt)){ const r = ACT_P[partCur()-1]; if(r){ G.actes = G.actes || {}; if(!(G.actes[r[1]] && G.actes[r[1]].e==="fait")){ G.actes[r[1]] = {e:"fait", d:actDate()}; logJ("sys", `📖 Acte ${r[1]} achevé : ${esc(actLbl(r[1]))}.`); } } partNext(); }
   try{ if(m.lanterne_soeur) lant2Meta(m.lanterne_soeur); }catch(e){ console.error(e); }
   try{ regMeta(m.registre); }catch(e){ console.error(e); }
   try{ regHGScan(m._narr); }catch(e){ console.error(e); }

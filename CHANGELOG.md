@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.149.9 — 2026-11-29
+- Corrections et améliorations : la fin de la deuxième partie suit mieux l'histoire.
+
 ## 0.149.8 — 2026-11-29
 - Améliorations : les actions proposées n'affichent plus d'alignement, pour que tu choisisses librement.
 

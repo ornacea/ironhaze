@@ -498,7 +498,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.150.0</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.150.1</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -914,6 +914,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.150.1","d":"2026-11-29","items":["Corrections et améliorations : la carte suit le héros quand il prend la route vers une autre localité."]},
 {"v":"0.150.0","d":"2026-11-29","items":["Améliorations : une espèce est remplacée par l'Ardent, aux traits propres ; les héros existants sont convertis."]},
 {"v":"0.149.11","d":"2026-11-29","items":["Améliorations : en public Adulte, les scènes intimes entre adultes consentants sont racontées plutôt qu'éludées."]},
 {"v":"0.149.10","d":"2026-11-29","items":["Améliorations : le décompte d'alignement s'affiche plus tôt."]},
@@ -3756,14 +3757,19 @@ function atlLook(s, hint){ const X = atlIdx(); if(!s) return null;
 const ATL_VERS = /^(?:(?:en route|sentier|chemin|route|piste|rues?|ruelles?|direction|descente|montee)\s+)?vers\s+/;
 const ATL_STRIP = /^(?:pres|devant|derriere|sous|au bord|bord|abords|environs|alentours|coin|fond|seuil|interieur|dans|entree|sortie|haut|bas|cote|pied|sommet|toit|parvis|porte|abri|ombre|lisiere|orée|oree)\s+(?:de la|de l|du|des|de|d)?\s*/;
 const ATL_CITY = /^(.+?) (?:de|d|du) (brumefer|haut givre|ostelande|vaelmont|port argence|kar durim)$/;
+/* Trajet sans nom propre (« Route de Kar-Durim », « sur le chemin du col vers Ostelande ») : le lieu cité est une destination */
+const ATL_ROUTE = /^(?:(?:sur|en|dans|par) )?(?:(?:la|le|les|l) )?(?:(?:grande|vieille|ancienne|longue|haute) )?(?:routes?|chemins?|sentiers?|pistes?|voie|trajet|marche|descente|montee|traversee|voyage|retour)\b/;
+const ATL_DEST = / (?:de|du|des|d|vers|pour|jusqu a|jusqu au|menant a|direction|en direction de) (?:(?:la|le|les|l) )?/g;
 /* Un nom de la partie → liste de rattachements {t:"l"|"x" lieu, "w" eau ou relief, "k" rue ou passage, "m" carte ; cap : état maximal} */
 function atlRes(name, hint){ const raw = String(name||"").trim(); if(!raw) return []; hint = hint || atlFam();
   const one = p=>{ let s = ak(p), cap = null; if(!s || /^-?\d+ -?\d+$/.test(s)) return null; let r = atlLook(s, hint);
     if(!r && ATL_VERS.test(s)){ cap = "connu"; s = ak(s.replace(ATL_VERS,"")); r = atlLook(s, hint); }
     if(!r){ const s2 = ak(s.replace(ATL_STRIP,"")); if(s2 && s2!==s){ r = atlLook(s2, hint); if(r) s = s2; } }
     if(!r){ const m = s.match(ATL_CITY); if(m){ const X = atlIdx(), id = X.MN[m[2]], h2 = new Set(hint); if(id){ h2.add(id); (X.CH[id]||[]).forEach(c=>h2.add(c)); } r = atlLook(ak(m[1]), h2) || atlLook(ak(m[1].replace(ATL_STRIP,"")), h2); } }
+    if(!r && ATL_ROUTE.test(s)) for(const d of s.matchAll(ATL_DEST)){ const r2 = one(s.slice(d.index + d[0].length)); if(r2){ r = r2; cap = "connu"; break; } }
     return r ? Object.assign(r, {cap}) : null; };
   const r = one(raw); if(r) return [r];
+  const en = ak(raw).match(/(?:^| )entre (.+?) et (.+)$/); if(en){ const rr = [one(en[1]), one(en[2])].filter(Boolean).map(x=>Object.assign(x, {cap:"connu"})); if(rr.length) return rr; }
   const parts = raw.split(/\s*(?:,|;|\(|\)|\s[-–—]\s)\s*/).map(x=>x.trim()).filter(Boolean);
   return parts.length>1 ? parts.map(one).filter(Boolean) : []; }
 function atlCap(e, cap){ return cap && ATL_RANK[cap] < ATL_RANK[e] ? cap : e; }
@@ -3792,9 +3798,15 @@ function atlApply(r, e, quiet){ const A = atlG(); e = atlCap(e, r.cap);
   return null; }
 function atlDepth(k){ const X = atlIdx(), p = atlPl(k)[0]; return p ? X.M[p.m].dp + (atlExt(k) ? 0.5 : 0) : -1; }
 /* Le héros est à « nom » : rattache, marque visité, fixe la position */
-function atlHere(name, quiet){ const rs = atlRes(name); if(!rs.length) return false; const A = atlG(); let best = null, bd = -2, any = null;
-  rs.forEach(r=>{ const k = atlApply(r, "visite", quiet); if(!k) return; any = any || k; if(r.cap) return; const d = atlDepth(k) + (r.t==="l"||r.t==="x" ? 0.25 : 0); if(d > bd){ bd = d; best = k; } });
-  if(best || any) A.pos = best || A.pos || any; return true; }
+function atlHere(name, quiet){ const rs = atlRes(name); if(!rs.length) return false; const A = atlG(); let best = null, bd = -2, any = null; const dst = [];
+  rs.forEach(r=>{ const k = atlApply(r, "visite", quiet); if(!k) return; any = any || k; if(r.cap){ dst.push(k); return; } const d = atlDepth(k) + (r.t==="l"||r.t==="x" ? 0.25 : 0); if(d > bd){ bd = d; best = k; } });
+  if(best){ A.pos = best; delete A.chemin; }
+  else if(any){ A.pos = atlEnRoute(dst) || A.pos || any; if(dst.length) A.chemin = {nom:String(name).slice(0,80), vers:dst[dst.length-1]}; }
+  return true; }
+/* En route vers une destination : le héros quitte le plan détaillé (forge, rue) et se place, sur la carte de la destination, au lieu d'où il part */
+function atlEnRoute(ks){ const A = atlG(); if(!A.pos) return null; const anc = atlAnc(A.pos);
+  for(const d of ks.slice().reverse()){ if(anc.includes(d)) continue; const dm = new Set(atlPl(d).map(p=>p.m)); const up = anc.find(k=>atlPl(k).some(p=>dm.has(p.m))); if(up) return up; }
+  return null; }
 const ATL_BIG = /\b(ville|cite|village|hameau|bourg|donjon|forteresse|chateau|citadelle|mine|royaume|region|vallee|foret|montagne|col|lac|riviere|fleuve|mer|ocean|ile|marais)\b/;
 /* Petit lieu nouveau, placé près d'un lieu de l'atlas (jamais sur une carte de région) */
 function atlAddExt(nom, e, pk, info){ const X = atlIdx(), A = atlG(), pl = atlPl(pk).find(p=>X.M[p.m].type!=="region"); if(!pl) return null;
@@ -4814,7 +4826,8 @@ function atlBrief(action, near){ const A = atlG(), X = atlIdx(), pk = A.pos, out
   const T = " "+ak([action, lastMJ().slice(-600)].join(" "))+" ", cit = [];
   Object.values(X.L).forEach(L=>{ if(cit.length<4 && !seen.has(L.k) && L.k.length>=5 && T.includes(" "+L.k+" ")){ seen.add(L.k); cit.push(`${L.nom} (carte ${X.M[L.pl[0].m].nom}, ${st(L.k)})`); } });
   if(cit.length) out.push(`Cités : ${cit.join(" ; ")}.`);
-  return "ATLAS (noms exacts ; « inconnu » : le héros l'ignore encore) : héros à " + out.join("\n"); }
+  const ch = A.chemin && A.chemin.nom && nk(A.chemin.nom)===nk(G.lieu||"") ? A.chemin : null, chv = ch && ((X.L[ch.vers]||atlExt(ch.vers)||{}).nom || ch.vers);
+  return "ATLAS (noms exacts ; « inconnu » : le héros l'ignore encore) : héros " + (ch ? `en chemin (${ch.nom})${chv ? " vers " + chv : ""}, il a quitté le lieu précédent ; dernier repère : ` : "à ") + out.join("\n"); }
 /* Lieux découverts, carte par carte (carnet pour Claude) */
 function atlKnown(max){ const A = atlG(), out = [];
   ATLAS.forEach(mp=>{ const L = mp.L.filter(l=>A.d[ak(l[0])]).map(l=>`${l[0]} (${A.d[ak(l[0])]})`).concat(Object.values(A.x[mp.id]||{}).map(o=>`${o.nom} (${o.etat})`)); if(L.length) out.push(`${mp.nom} : ${L.join(", ")}`); });
@@ -6237,7 +6250,7 @@ function askFix(c){ if(!c || typeof c!=="object") return []; const out = [], N =
   if(done.length) out.push(`objectif atteint : ${done.join(" ; ")}`); if(gone.length) out.push(`objectif sans objet : ${gone.join(" ; ")}`); if(nAdd) out.push(`${nAdd} objectif${nAdd>1?"s":""} ajouté${nAdd>1?"s":""}`);
   const pn = (asArr(c.pnj)).filter(p=>p && p.nom && N.pnj[nk(p.nom)] && (p.statut || p.relation));
   if(pn.length){ applyNotes({notes:{pnj:pn.map(p=>({nom:N.pnj[nk(p.nom)].nom, statut:p.statut||"", relation:p.relation||""}))}}, true); out.push(pn.map(p=>`${N.pnj[nk(p.nom)].nom}${p.statut?" : "+String(p.statut).slice(0,80):""}`).join(" ; ")); }
-  if(c.lieu && String(c.lieu).trim() && String(c.lieu)!==G.lieu){ G.lieu = String(c.lieu).slice(0,120); out.push(`lieu : ${G.lieu}`); }
+  if(c.lieu && String(c.lieu).trim() && String(c.lieu)!==G.lieu){ G.lieu = String(c.lieu).slice(0,120); try{ atlHere(G.lieu); atlSync(); }catch(e){} out.push(`lieu : ${G.lieu}`); }
   if(c.quete && String(c.quete).trim() && String(c.quete)!==G.quete){ G.quete = String(c.quete).slice(0,300); out.push("quête mise à jour"); }
   if(c.memoire && String(c.memoire).trim().length>40){ G.memoire = String(c.memoire).slice(0,2200); out.push("mémoire du MJ recalée"); }
   return out; }

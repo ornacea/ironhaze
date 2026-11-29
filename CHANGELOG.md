@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.150.1 — 2026-11-29
+- Corrections et améliorations : la carte suit le héros quand il prend la route vers une autre localité.
+
 ## 0.150.0 — 2026-11-29
 - Améliorations : une espèce est remplacée par l'Ardent, aux traits propres ; les héros existants sont convertis.
 

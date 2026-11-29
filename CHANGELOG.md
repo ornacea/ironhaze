@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.150.0 — 2026-11-29
+- Améliorations : une espèce est remplacée par l'Ardent, aux traits propres ; les héros existants sont convertis.
+
 ## 0.149.11 — 2026-11-29
 - Améliorations : en public Adulte, les scènes intimes entre adultes consentants sont racontées plutôt qu'éludées.
 

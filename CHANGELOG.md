@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.149.11 — 2026-11-29
+- Améliorations : en public Adulte, les scènes intimes entre adultes consentants sont racontées plutôt qu'éludées.
+
 ## 0.149.10 — 2026-11-29
 - Améliorations : le décompte d'alignement s'affiche plus tôt.
 

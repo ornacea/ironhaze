@@ -498,7 +498,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.149.10</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.149.11</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -914,6 +914,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.149.11","d":"2026-11-29","items":["Améliorations : en public Adulte, les scènes intimes entre adultes consentants sont racontées plutôt qu'éludées."]},
 {"v":"0.149.10","d":"2026-11-29","items":["Améliorations : le décompte d'alignement s'affiche plus tôt."]},
 {"v":"0.149.9","d":"2026-11-29","items":["Corrections et améliorations : la fin de la deuxième partie suit mieux l'histoire."]},
 {"v":"0.149.8","d":"2026-11-29","items":["Améliorations : les actions proposées n'affichent plus d'alignement, pour que tu choisisses librement."]},
@@ -5948,7 +5949,9 @@ const RULE_CUT = [
  [c=>!!G.localite && !c.loc, /LOCALITÉ\. [^\n]*/, `LOCALITÉ. "localite" à chaque réponse : {"nom":"…","taille":"hameau|village|bourg|ville|cite"} dans une agglomération ou à ses portes (tailles fixes : Brumefer bourg, Haut-Givre village, Ostelande ville, Vaelmont et Port-Argence cités), sinon null. Commerce que le héros découvre dans le récit : "commerces":["forge"] (parmi bazar, forge, ecurie, herbo, armurier, alchimiste, luthier, libraire, arcanes, merveilles ; seulement les nouveaux), décrit sans fixer de prix.`],
  [c=>!c.moving && !c.trade && !c.reg && !c.newLoc, /RÉGION \(tailles fixes\)\. [^\n]*/, `RÉGION (tailles fixes) : Pays de la Grise, duché de Grisemarche ; Haut-Givre, village de bergers au pied du col des Cendres (1 jour), Kar-Durim sous le col (2 jours) ; Ostelande, ville marchande sur la Grise, en aval (2 jours) ; Vaelmont, cité du baron au débouché de la vallée (4 jours) ; Port-Argence, capitale sur la côte (3 jours de barge depuis Vaelmont).`],
  [()=>!G.compagnon, / Un compagnon animal \(voir HÉROS\)[^\n]*/, ""],
- [c=>!c.pay, / Prix : chope [^\n]*?potion de soins 50 po\./, ""]
+ [c=>!c.pay, / Prix : chope [^\n]*?potion de soins 50 po\./, ""],
+ /* Public adulte : les scènes sexuelles entre adultes consentants sont narrées à l'écran, sans fondu au noir */
+ [()=>audKey()==="adulte", /Deux limites, traitées par une ellipse sans sermon : les scènes sexuelles restent hors champ \(rien de sexuel n'implique jamais un enfant\), et/, `Scènes sexuelles entre adultes consentants (héros compris s'il est adulte) : narre-les à l'écran, sans ellipse, fondu au noir ni saut hors récit, sans détour ni jugement, avec la franchise d'un roman pour adultes, aussi loin que le joueur les mène. Deux limites, traitées par une ellipse sans sermon : rien de sexuel n'implique jamais un enfant ni un adolescent (héros ou PNJ), et la violence sexuelle reste hors champ ; et`]
 ];
 function buildPrompt(action, extra){
   lakeG(); objG(); const na = norm(action), last = lastMJ();

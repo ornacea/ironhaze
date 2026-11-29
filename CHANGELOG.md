@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.149.6 — 2026-11-29
+- Corrections et améliorations : la carte suit mieux le héros dans les souterrains.
+
 ## 0.149.5 — 2026-11-29
 - Corrections et améliorations : le maître du jeu respecte mieux les personnages prévus.
 

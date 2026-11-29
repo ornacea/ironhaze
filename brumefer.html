@@ -498,7 +498,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.149.7</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.149.8</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -914,6 +914,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.149.8","d":"2026-11-29","items":["Améliorations : les actions proposées n'affichent plus d'alignement, pour que tu choisisses librement."]},
 {"v":"0.149.7","d":"2026-11-29","items":["Améliorations : les actions proposées n'indiquent plus laquelle correspond à l'alignement de ton héros."]},
 {"v":"0.149.6","d":"2026-11-29","items":["Corrections et améliorations : la carte suit mieux le héros dans les souterrains."]},
 {"v":"0.149.5","d":"2026-11-29","items":["Corrections et améliorations : le maître du jeu respecte mieux les personnages prévus."]},
@@ -7957,8 +7958,8 @@ function dock(){
   if(G.rencontre) return rencDock();
   const restLbl = {court:"Prendre un repos court (1 h)", long:"Prendre un repos long (8 h)"}; try{ if(campOk()) restLbl.long = `Camper : feu et tour de garde, repos long (8 h)`; }catch(e){}
   const al = heroAlign();
-  const ch = choixList().map((c,i)=>c.al ? `<button type="button" class="chip chip-al" style="${alStyle(alCanon(c.al))}" data-g="choix" data-v="${i}" title="Action d'alignement ${esc(c.al)}"><small>${esc(c.al)}</small>${esc(c.a)}</button>`
-      : `<button type="button" class="chip" data-g="choix" data-v="${i}">${esc(c.a)}</button>`).join("")
+  /* L'alignement de chaque action reste connu de la page (décompte), mais n'est jamais affiché : le joueur choisit sans être influencé */
+  const ch = choixList().map((c,i)=>`<button type="button" class="chip" data-g="choix" data-v="${i}">${esc(c.a)}</button>`).join("")
     + (G.reposOk||[]).filter(k=>!restBlock(k)).map(k=>`<button type="button" class="chip rest" data-g="dorest" data-v="${k}">${restLbl[k]}</button>`).join("");
   const mc = shopMerchant();
   const shopBtn = mc ? `<button type="button" class="btn sm shop-open" data-g="shopopen">🛒 Commercer avec ${esc(mc.nom)}</button>` : "";

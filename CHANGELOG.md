@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.149.8 — 2026-11-29
+- Améliorations : les actions proposées n'affichent plus d'alignement, pour que tu choisisses librement.
+
 ## 0.149.7 — 2026-11-29
 - Améliorations : les actions proposées n'indiquent plus laquelle correspond à l'alignement de ton héros.
 

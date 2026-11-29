@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.149.10 — 2026-11-29
+- Améliorations : le décompte d'alignement s'affiche plus tôt.
+
 ## 0.149.9 — 2026-11-29
 - Corrections et améliorations : la fin de la deuxième partie suit mieux l'histoire.
 

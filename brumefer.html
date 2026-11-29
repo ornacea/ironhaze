@@ -498,7 +498,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.149.6</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.149.7</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -914,6 +914,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.149.7","d":"2026-11-29","items":["Améliorations : les actions proposées n'indiquent plus laquelle correspond à l'alignement de ton héros."]},
 {"v":"0.149.6","d":"2026-11-29","items":["Corrections et améliorations : la carte suit mieux le héros dans les souterrains."]},
 {"v":"0.149.5","d":"2026-11-29","items":["Corrections et améliorations : le maître du jeu respecte mieux les personnages prévus."]},
 {"v":"0.149.4","d":"2026-11-28","items":["Corrections et améliorations : le carnet suit mieux les événements du récit."]},
@@ -7049,7 +7050,7 @@ function rencReco(O){ const a = norm(alCanon(heroAlign())||""), ev = /mauvais/.t
   const L = ev ? ["combat","effrayer","fuir","ignorer"] : gd ? ["ignorer","effrayer","fuir","apprivoiser","nourrir","combat"] : ["ignorer","fuir","effrayer","combat"];
   return L.find(k=>O[k] && O[k].ok) || ""; }
 function rencDock(){ const R = G.rencontre, O = rencOpts(R), pl = R.n>1, rec = rencReco(O), al = alCanon(heroAlign());
-  const btn = (k, o) => !o ? "" : `<button type="button" class="btn sm renc-b${k===rec?" al-pick":""}" ${k===rec?`style="${alStyle(al)}"`:""} data-g="renc" data-v="${k}" ${o.ok?"":"disabled"} title="${esc((k===rec?"Action fidèle à ton alignement. ":"") + (o.ok ? (o.auto ? "Sans jet de dé" : `${o.label} ${sg(o.b)} contre DD ${o.dd}${o.adv?", avec avantage":""}`) : o.why||""))}">${k===rec?`<span class="al-tag">${esc(al)} · le tien</span>`:""}${o.lbl}<small>${o.ok ? (o.auto || !o.label ? esc(o.sub||"") : `${esc(o.label)} ${sg(o.b)} · DD ${o.dd}${o.adv?" · avantage":""}`) : esc(o.why||"")}</small></button>`;
+  const btn = (k, o) => !o ? "" : `<button type="button" class="btn sm renc-b" data-g="renc" data-v="${k}" ${o.ok?"":"disabled"} title="${esc((o.ok ? (o.auto ? "Sans jet de dé" : `${o.label} ${sg(o.b)} contre DD ${o.dd}${o.adv?", avec avantage":""}`) : o.why||""))}">${o.lbl}<small>${o.ok ? (o.auto || !o.label ? esc(o.sub||"") : `${esc(o.label)} ${sg(o.b)} · DD ${o.dd}${o.adv?" · avantage":""}`) : esc(o.why||"")}</small></button>`;
   return `<div class="renc"><p class="renc-h"><b>🐾 ${esc(rUc(rencName(R,"indef")))}</b> · attitude : ${ATT_N[R.att]} · ${R.dist} m · ${R.vu ? (pl?"vues":"vue")+" à temps" : (pl?"surgies":"surgie")+" à l'improviste"}</p><p class="lede">${ATT_TXT[R.att][pl?1:0]}.</p><div class="renc-opts">${["combat","fuir","ignorer","effrayer","apprivoiser","nourrir"].map(k=>btn(k, O[k])).join("")}</div></div>`
    + `<div class="field"><label for="g-act">Ou autre chose ?</label><textarea id="g-act" placeholder="Ex. : « Je grimpe à un arbre et j'attends qu'elle s'en aille. »"></textarea></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn primary" data-g="send">Agir</button></div>`; }
 function tameBeast(R){ const s = beastStats(R.nom); if(G.compagnon) compGone(G.compagnon, "a cédé la place à une autre bête"); G.compagnon = {esp:R.nom, nom:R.nom, ca:s.ca, pv:s.pv, pvmax:s.pv, att:s.att, deg:s.deg, type:s.type, dress:0, train:true}; }
@@ -7956,7 +7957,7 @@ function dock(){
   if(G.rencontre) return rencDock();
   const restLbl = {court:"Prendre un repos court (1 h)", long:"Prendre un repos long (8 h)"}; try{ if(campOk()) restLbl.long = `Camper : feu et tour de garde, repos long (8 h)`; }catch(e){}
   const al = heroAlign();
-  const ch = choixList().map((c,i)=>c.al ? `<button type="button" class="chip chip-al ${c.al===alCanon(al)?"al-mine":""}" style="${alStyle(alCanon(c.al))}" data-g="choix" data-v="${i}" title="${c.al===alCanon(al)?"Action fidèle à ton alignement":"Action d'alignement "+esc(c.al)+", voisin du tien"}"><small>${esc(c.al)}${c.al===alCanon(al)?" · le tien":""}</small>${esc(c.a)}</button>`
+  const ch = choixList().map((c,i)=>c.al ? `<button type="button" class="chip chip-al" style="${alStyle(alCanon(c.al))}" data-g="choix" data-v="${i}" title="Action d'alignement ${esc(c.al)}"><small>${esc(c.al)}</small>${esc(c.a)}</button>`
       : `<button type="button" class="chip" data-g="choix" data-v="${i}">${esc(c.a)}</button>`).join("")
     + (G.reposOk||[]).filter(k=>!restBlock(k)).map(k=>`<button type="button" class="chip rest" data-g="dorest" data-v="${k}">${restLbl[k]}</button>`).join("");
   const mc = shopMerchant();

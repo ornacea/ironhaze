@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.149.7 — 2026-11-29
+- Améliorations : les actions proposées n'indiquent plus laquelle correspond à l'alignement de ton héros.
+
 ## 0.149.6 — 2026-11-29
 - Corrections et améliorations : la carte suit mieux le héros dans les souterrains.
 

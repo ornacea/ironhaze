@@ -500,7 +500,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.155.2</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.155.3</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -916,6 +916,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.155.3","d":"2026-11-30","items":["Corrections et améliorations : une nuit de repos à l'abri ne fait plus monter l'Emprise"]},
 {"v":"0.155.2","d":"2026-11-30","items":["Corrections et améliorations : la jauge d'Emprise s'affiche en violet sous les points de vie, et le palier de l'Oubli efface un proche du carnet."]},
 {"v":"0.155.1","d":"2026-11-30","items":["Corrections et améliorations : zone d'un sanctuaire étendue à un lieu rattaché par bail ; tracé des cours d'eau et des sentiers de la carte de la vallée."]},
 {"v":"0.155.0","d":"2026-11-30","items":["Améliorations : nouvelle jauge d'Emprise de la Brume pour le héros et ses alliés, avec ses paliers, ses sauvegardes, les moyens de s'ancrer et quatre nouveaux titres."]},
@@ -7878,7 +7879,10 @@ function empTick(c0){ if(!empOn() || G.clock==null || c0==null) return; const E 
   const r = empRate(null); if(r){ if(r >= 0.5 && E.pal <= 2){ E.prof = (E.prof||0) + h; if(E.prof >= 24) empTitre("EM3"); } empAdd(h*r, ""); }
   const ra = empRate({}); if(ra) allyList().forEach(a=>{ if(a.pv>0) empAddAlly(a, h*ra, ""); }); }
 /* repos : à l'abri, la Brume desserre son étreinte ; dans la brume sans feu ni garde, elle mord */
-function empRest(kind, camp){ if(!empOn()) return; const dn = empDens(), E = empG();
+/* au repos, seule la brume signalée par le MJ compte : un repos long accordé hors camp est un abri (auberge, maison) ; un camp reste à découvert */
+function empDensRest(camp){ if(!G || !empLive()) return "nulle"; if(G.brume && EMP_DENS[G.brume]!=null) return empDens();
+  return camp ? (G.terrain==="profond" ? "dense" : "legere") : "nulle"; }
+function empRest(kind, camp){ if(!empOn()) return; const dn = empDensRest(camp), E = empG();
   const elfe = (G.race==="elfe" || G.race==="demi-elfe") && empLant();
   const dv = kind==="long" ? (dn==="nulle" ? -4 : camp ? -1 : elfe ? 0 : 1) : (dn==="nulle" && E.pal < 2 ? -0.5 : 0);
   let x = dv; if(kind==="long" && tcOwn("5D") && E.v > 0) x -= 2;

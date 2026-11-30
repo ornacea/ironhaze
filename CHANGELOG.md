@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.155.3 — 2026-11-30
+- Corrections et améliorations : une nuit de repos à l'abri ne fait plus monter l'Emprise
+
 ## 0.155.2 — 2026-11-30
 - Corrections et améliorations : la jauge d'Emprise s'affiche en violet sous les points de vie, et le palier de l'Oubli efface un proche du carnet.
 

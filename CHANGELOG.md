@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.155.0 — 2026-11-30
+- Améliorations : nouvelle jauge d'Emprise de la Brume pour le héros et ses alliés, avec ses paliers, ses sauvegardes, les moyens de s'ancrer et quatre nouveaux titres.
+
 ## 0.154.0 — 2026-11-30
 - Corrections et améliorations : carte de la région, deux lieux homonymes distingués
 

@@ -498,7 +498,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.154.0</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.155.0</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -914,6 +914,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.155.0","d":"2026-11-30","items":["Améliorations : nouvelle jauge d'Emprise de la Brume pour le héros et ses alliés, avec ses paliers, ses sauvegardes, les moyens de s'ancrer et quatre nouveaux titres."]},
 {"v":"0.154.0","d":"2026-11-30","items":["Corrections et améliorations : carte de la région, deux lieux homonymes distingués"]},
 {"v":"0.153.1","d":"2026-11-30","items":["Corrections et améliorations : un titre de campagne de la seconde partie est mieux reconnu"]},
 {"v":"0.153.0","d":"2026-11-30","items":["Améliorations : un titre de campagne de la seconde partie est désormais tenu par la page"]},
@@ -3383,7 +3384,13 @@ function migrate0(){
       ss.val = Math.max(0, Math.min(m, ss.val + m - ss.max)); ss.max = m; ss.recup = "court1"; } }
   if(G.niveau<MAXLVL && G.xp>=XP_LVL[G.niveau]) G.lvlPending = true;
 }
-function checkBonus(type,nom){
+/* malus d'Emprise sur les tests et sauvegardes mentaux */
+function checkBonus(type,nom){ const r = checkBonus0(type,nom);
+  try{ const n = norm(nom||""); if(n.startsWith("init") || !G.emp || !G.emp.pal) return r; let k;
+    if(type==="sauvegarde") k = abKey(nom)||"con"; else { const sk = G.hero.competences.find(c=>norm(c.nom)===n); k = sk ? sk.carac : abKey(nom); }
+    const m = empMalus(k); if(m) return {b:r.b - m, label:r.label + ` (Emprise −${m})`}; }catch(e){}
+  return r; }
+function checkBonus0(type,nom){
   const h = G.hero, n = norm(nom);
   if(n.startsWith("init")){ const vig = (h.dons_origine||[]).includes("Vigilant"); return {b:h.mods.dex + (hasC("barde",2)?Math.floor(h.maitrise/2):0) + (vig ? h.maitrise : 0), label:"Initiative" + (vig ? " (Vigilant)" : "")}; }
   if(type==="sauvegarde"){ const k = abKey(nom)||"con", pb = (h._gear||{}).acB||0; return {b:h.sauvegardes[k] + pb, label:"Sauvegarde de "+ABN[k]+(pb?` (+${pb} protection)`:"")}; }
@@ -4491,7 +4498,7 @@ function prisBrief(){ const P = Object.values(prisG()), n = prisCount(), L = e =
     + prisListeFermee() + prisInvBrief()
     + (n.pris ? ` Encore pris : ${L("pris").join(", ")}. Le vrai nom d'un pris est TOUJOURS l'un de ces noms : n'en invente jamais un autre, ne fais jamais d'un prénom essayé à tort par le héros un vrai nom, et ne prête jamais à un pris la famille d'une personne déjà sauvée (Hamo Corroy n'a qu'une fille, Contine).` : "") + (P.some(prisAttRit) ? ` Pris déjà identifiés mais encore pris, en attente du rituel de cendre et de prière (ou d'un proche qui leur dise leur nom en face) : ${P.filter(prisAttRit).map(x=>x.nom + (x.b ? ` (${x.b})` : "")).join(", ")}.` : "") + (G.mjCorr && G.mjCorr.length ? ` CORRECTIONS DU RÉCIT (prévalent sur ce qui a été raconté) : ${G.mjCorr.join(" ")}` : "") + (n.perdu ? ` Morts sous l'emprise : ${L("perdu").join(", ")} ; ils sont perdus pour la Brume : elle ne les réclame jamais, ne les relève pas, ne les reprend pas et ne les fait plus paraître, ni comme pris ni comme morts revenus ; leur dépouille repose.` : "") + regBrief() + (n.lie ? ` Morts revenus encore liés : ${L("lie").join(", ")} ; on ne peut ni les ramener ni les délier par leur nom : seule une nouvelle mort au combat les libère (mets-les dans "combat"). À 0 PV, un mort revenu ne fait AUCUN jet (ni sauvegarde, ni Ténacité, ni sursaut) et ne se relève jamais : il tombe aussitôt en poussière et il est libéré ; raconte-le ainsi.` : "")
     + (!G.lanterne && partCur()===1 ? ` LANTERNE DE LA MÈRE-BRUME : intacte, à la clairière des Veilleurs (une seule ; n'en crée jamais d'autre). Elle ne se détruit que sur la pierre plate au centre de la clairière, par le rituel complet de Mirelle : mets alors "lanterne_brisee":true, et jamais ailleurs ni autrement.${G.lantRefus ? ` CORRECTION : elle n'a PAS été détruite (tentative du ${G.lantRefus}, hors du rituel ou hors de la pierre plate) : son cuivre a craqué sans se rompre ; ne la décris jamais comme brisée.` : ""} Tant qu'elle brûle, à la clairière des Veilleurs, chaque Veilleur et chaque cultiste a +${LANT_BON} à ses attaques et à ses sauvegardes (la page l'applique au combat ; applique-le aussi à leurs tests) : fais sentir la lanterne qui pulse.` : "")
-    + prisSauveNotes() + prisHGBrief() + prisCarnetBrief() + lant2Brief() + sevLantBrief() + marenBrief() + pretrBrief() + corvBrief() + comaBrief() + infBrief() + jailBrief() + allyBrief() + tcBrief()
+    + prisSauveNotes() + prisHGBrief() + prisCarnetBrief() + lant2Brief() + sevLantBrief() + marenBrief() + pretrBrief() + corvBrief() + comaBrief() + infBrief() + jailBrief() + allyBrief() + empBrief() + tcBrief()
     + (G.lanterne && partCur()<5 && n.pris ? ` LANTERNE BRISÉE : les morts revenus sont tombés en poussière ; les vivants encore pris (${L("pris").join(", ")}) ne sont plus hostiles : hagards, ils errent près de leur ancienne demeure, aucun Veilleur ne les garde ; leur nom dit par un proche suffit toujours à les sauver, et le héros les sauve par leur nom et le rituel de cendre et de prière (cendre tracée sur son front, prière à la Dame des Cendres où son vrai nom est dit) (un test éventuel se fait avec avantage) ; ne les mets jamais dans "combat" et ne les fais jamais attaquer.` : "")
     + (G.prisMir ? (delete G.prisMir, ` ${(pretresse() ? pretrP() : "le greffier Odilon Marc").toUpperCase()} fait chercher le héros : des habitants errent encore sans nom dans la brume ; fais arriver son messager et qu'on lui demande de l'aide pour les leur rendre (ne lui parle pas du registre).`) : "")
     + (G.brumeRepos ? " LA BRUME A RENONCÉ : plus personne n'est sous son emprise ; ne fais plus disparaître aucun habitant de Brumefer." : prisActif() ? " Chaque nuit, la page tire en coulisse si la Brume reprend un sauvé resté seul ou prend un habitant (une personne au plus par nuit ; Mirelle jamais ; les notables en dernier : marchands, syndic, greffier, capitaine de la milice, bourgmestre) et l'annonce par un coursier : ne fais disparaître personne toi-même. Un habitant abrité dans un sanctuaire, auprès de Mirelle ou du héros, ou accompagné n'est pas seul." : " La Mère-Brume étant scellée, la Brume ne prend plus personne la nuit pour l'instant ; ceux qu'elle tient restent à sauver.")
@@ -5662,7 +5669,7 @@ function acInfoSafe(){ try { return G.hero.ca || null; } catch(e){ return null; 
 function recoverSlots(budget){ let t = ""; for(const k of slotLevels().reverse()){ if(k>=6 || G.slots[k].arc) continue; while(budget>=k && G.slots[k].val<G.slots[k].max){ G.slots[k].val++; budget -= k; t += ` +1 emplacement niv. ${k}`; } } return t; }
 function rest(kind){ const camp = kind==="long" && campOk() ? {f:campFeu(), g:campGarde(), c:compGuard()} : null;
   if(camp) logJ("sys", `🔥 Tu allumes un feu de camp (${esc(camp.f)}) ; ${esc(camp.g==="ton familier" ? "ton familier" : camp.g)} monte la garde pendant ton sommeil.`);
-  compRest(kind, !!(camp && camp.c)); try{ allyRest(kind); }catch(e){}
+  compRest(kind, !!(camp && camp.c)); try{ allyRest(kind); }catch(e){} try{ empRest(kind, !!camp); }catch(e){ console.error(e); }
   const c = cls(), L = G.niveau; G.repas = false; clockAdd(kind==="long" ? 480 : 60); if(kind==="long") G.lastLong = G.clock; G._restAt = G.clock; G._restMin = kind==="long" ? 480 : 60; compLeave();
   if(kind==="long"){
     if(G.aide){ G.pvmax -= G.aide; G.aide = 0; }
@@ -6327,7 +6334,7 @@ async function mj(action, shown, o={}){
     narr = dedupNarr(narr); try{ narr = genreFix(narr); }catch(e){}
     if(narr){ logJ("mj", fmtNarr(narr)); if(G.qaFix && G.qaFix.length && (G.qaN = (G.qaN||0)+1) >= 3){ G.qaFix = []; G.qaN = 0; } }
     G.hist.push({j: shown || clipTxt(String(action).replace(/\s+/g," "), 400), m: narr}); if(G.hist.length>12) G.hist.splice(0, G.hist.length-12);
-    { const mm = meta||{}; mm._narr = narr; if(renc){ delete mm.test; delete mm.combat; mm.choix = []; } const c0 = G.clock, l0 = G.lieu; try{ applyMeta(mm, shown||action); }catch(e){ console.error(e); } if(shown){ G.testRun = G.combat ? [] : (Array.isArray(G.testRun) ? G.testRun : []).concat(G.test ? 1 : 0).slice(-5); } try{ memTick(); }catch(e){ console.error(e); } try{ prisCourFlush(); }catch(e){ console.error(e); } justTested = null; try{ compTick(c0, l0, shown||action); }catch(e){ console.error(e); } if(renc && G.statut==="ok" && !G.fin && !G.combat) rencCommit(renc); }
+    { const mm = meta||{}; mm._narr = narr; if(renc){ delete mm.test; delete mm.combat; mm.choix = []; } const c0 = G.clock, l0 = G.lieu; try{ applyMeta(mm, shown||action); }catch(e){ console.error(e); } if(shown){ G.testRun = G.combat ? [] : (Array.isArray(G.testRun) ? G.testRun : []).concat(G.test ? 1 : 0).slice(-5); } try{ memTick(); }catch(e){ console.error(e); } try{ prisCourFlush(); }catch(e){ console.error(e); } justTested = null; try{ compTick(c0, l0, shown||action); }catch(e){ console.error(e); } try{ empTick(c0); }catch(e){ console.error(e); } if(renc && G.statut==="ok" && !G.fin && !G.combat) rencCommit(renc); }
     if(trackFree && meta && meta.alignement_action) alRecord(alCanon(meta.alignement_action));
     if(narr) lakeEvent((meta && typeof meta.resume==="string" && meta.resume.trim()) || narr, shown);
     const mo = meta && meta.objectifs, handled = mo && ((mo.accomplir||[]).length || (mo.abandonner||[]).length);
@@ -6636,7 +6643,7 @@ const PREST_R = [[0,"Inconnu"],[5,"Connu"],[20,"Respecté"],[45,"Notable"],[80,"
 /* Valeur d'un titre : 1 point ; 2 pour les hauts faits majeurs ; 3 pour le dénouement 25B ou 25C */
 const TIT_PTS2 = ["2E","3E","5D","7A","7E","8E","10A","12A","12E","13D","14B","16B","19B","20E","21A","23C"], TIT_PTS3 = ["25B","25C"];
 /* Titre infamant (Fléau de Brumefer, Traître aux kobolds) : aucun prestige */
-const titInf = x => !!(x && x.code && TITRES_CAMP.some(T=>T.c===x.code && T.inf));
+const titInf = x => !!(x && (x.inf || x.code && TITRES_CAMP.some(T=>T.c===x.code && T.inf)));
 function titPts(x){ const c = x && (x.code || (nk(x.n||"")===nk("Citoyen d'honneur de Brumefer") ? "3E" : "")); if(titInf(x)) return 0; return TIT_PTS3.includes(c) ? 3 : TIT_PTS2.includes(c) ? 2 : 1; }
 function prestSrc(){ const T = titres().filter(x=>!titInf(x)).length, TP = titres().reduce((a,x)=>a+titPts(x),0), D = doms(), dn = D.reduce((a,d)=>a+(d.niv||1),0), dp = D.filter(d=>d.etat===3).length;
   let q = 0, pr = 0; try{ const O = objG(); q = O.filter(o=>o && !o.pris && o.e==="fait" && /^(mortel|tres difficile)$/.test(norm(o.diff||""))).length; pr = O.some(o=>o && o.pris && o.e==="fait") ? 1 : 0; }catch(e){}
@@ -6854,6 +6861,8 @@ function applyMeta(m, said){
   if(m.quete) G.quete = String(m.quete);
   if(typeof m.terrain==="string" && m.terrain.trim()){ const t = norm(m.terrain); G.terrain = /prof/.test(t) ? "profond" : /sauv|hors/.test(t) ? "sauvage" : /route|sentier|chemin|piste/.test(t) ? "route" : "ville"; }
   else if(m.lieu && String(m.lieu)!==lieu0){ const g = terrGuess(G.lieu); if(g) G.terrain = g; }
+  if(typeof m.brume==="string" && m.brume.trim()){ const b = norm(m.brume); G.brume = /abys|coeur/.test(b) ? "abyssale" : /prof/.test(b) ? "profonde" : /dens|epais/.test(b) ? "dense" : /leg/.test(b) ? "legere" : "nulle"; }
+  else if(m.lieu && String(m.lieu)!==lieu0) delete G.brume;
   if("localite" in m){ const x = m.localite, nm = x && typeof x==="object" ? String(x.nom||"").trim().slice(0,60) : "";
     if(nm){ G.villes = G.villes || {}; const k = nk(nm), fx = VFIX.find(v=>nk(v[0])===k); if(fx) G.villes[k] = fx[1]; else if(G.villes[k]==null) G.villes[k] = tailleIdx(x.taille); G.localite = {nom:nm, t:G.villes[k]}; } else G.localite = null; }
   if(G.terrain && G.terrain!=="ville") G.localite = null;
@@ -6872,7 +6881,7 @@ function applyMeta(m, said){
   try{ regMeta(m.registre); }catch(e){ console.error(e); }
   try{ regHGScan(m._narr); }catch(e){ console.error(e); }
   try{ if(m.lanterne_brisee===true){ if(lantLieu()) lanterneBrisee(""); else lantRefus(); } }catch(e){ console.error(e); }
-  try{ prisMeta(m); prisKill(m, said); notMeta(m); allyMeta(m); notAgrSaid(said); notKillSaid(m, said); }catch(e){ console.error(e); }
+  try{ prisMeta(m); prisKill(m, said); notMeta(m); allyMeta(m); empMeta(m); notAgrSaid(said); notKillSaid(m, said); }catch(e){ console.error(e); }
   try{ tcMeta(m); }catch(e){ console.error(e); }
   if(m.memoire) G.memoire = String(m.memoire).slice(0,2200);
   applyFaits(m.faits);
@@ -7339,7 +7348,7 @@ function aoeTargets(name, zone){ const z = zone || AOE[name]; const al = G.comba
   const c = targets(1)[0]; if(!c) return []; const d0 = foeD(c);
   return [c, ...al.filter(e=>e!==c && Math.abs(foeD(e)-d0) <= z[1])]; }
 function aoeTxt(name, tg, zone){ const z = zone || AOE[name]; if(!z) return ""; return ` [zone : ${z[2]}${z[0]==="pt"?" autour de "+(tg[0]?esc(tg[0].nom):"la cible"):""} ; ${tg.length} ennemi${tg.length>1?"s":""} pris${tg.length>1?"":""} dedans]`; }
-function clearCombatBuffs(){ if(G.compagnon && G.compagnon.pv<=0) G.compagnon.pv = 1; try{ allyAfter(); }catch(e){} ["temer","rage","beni","foi","esquive","faveur","marque","malef","sacree","armeSpi","gardiens","hate","cache","radieuse","ecorce","armeMag"].forEach(k=>delete G.buffs[k]); if(G.conc && (G.conc.buff[0]==="@" || !G.buffs[G.conc.buff])) G.conc = null; opt = {...OPT0}; sel = []; }
+function clearCombatBuffs(){ try{ if((G.buffs && G.buffs.rage) || (G.emp && G.emp.rage)) empRageFin(); }catch(e){ console.error(e); } if(G.compagnon && G.compagnon.pv<=0) G.compagnon.pv = 1; try{ allyAfter(); }catch(e){} ["temer","rage","beni","foi","esquive","faveur","marque","malef","sacree","armeSpi","gardiens","hate","cache","radieuse","ecorce","armeMag"].forEach(k=>delete G.buffs[k]); if(G.conc && (G.conc.buff[0]==="@" || !G.buffs[G.conc.buff])) G.conc = null; opt = {...OPT0}; sel = []; }
 const BEST_MAP = (()=>{ const o = {}; BESTIAIRE.split("\n")[1].split(/\s*;\s*/).forEach(x=>{ const m = x.trim().replace(/\.$/,"").match(/^(.*?) CA (\d+) PV (\d+) att ([+-]\d+) (\S+) (\S+) init ([+-]\d+) sauv ([+-]\d+) XP (\d+)$/);
   if(m) o[nk(m[1].split(",")[0])] = {ca:+m[2], pv:+m[3], att:+m[4], deg:m[5], type:m[6], init:+m[7], sauv:+m[8], xp:+m[9]}; }); [["jaguar","panthere"],["panthere des neiges","panthere"],["boa","serpent constricteur"],["mamba vert","serpent venimeux geant"],["crotale diamantin","serpent venimeux geant"],["vipere","serpent venimeux geant"],["corvin","corvin haste"],["sevrane","sevrane l ourdisseuse"],["mere brume","mere brume affaiblie"],["snik","snik"],["grondin","ogre"]].forEach(([a,b])=>{ if(o[b]) o[a] = o[b]; });
   NOTABLES.forEach(r=>{ const c = r[10], x = {ca:r[5], pv:r[6], att:c[0], deg:c[1], type:c[2], init:c[3], sauv:c[4], xp:c[5], portee:c[6], not:1}, k = notK(r); o[k] = x; r[11].filter(a=>k.split(" ").includes(nk(a))).forEach(a=>{ if(!o[nk(a)]) o[nk(a)] = x; }); }); return o; })();
@@ -7729,21 +7738,21 @@ function allyOk(nom){ return !notDead(nom) && !(G.coma||{})[nk(nom)] && !(x=>x &
 function allyList(){ if(!G) return []; G.allies = (G.allies||[]).filter(a=>a && allyNorm(a.nom) && allyOk(a.nom)); return G.allies; }
 function allySt(a){ const st = notCombatAt(allyNorm(a.nom)); if(a.pv==null) a.pv = st.pv; else if(a.pvm && st.pv > a.pvm) a.pv += st.pv - a.pvm; a.pv = Math.min(a.pv, st.pv); a.pvm = st.pv; return st; }
 function allyAdd(n, quiet){ const r = allyNorm(n); if(!r || !allyOk(r[0])) return false; const L = allyList(); if(L.some(a=>a.nom===r[0])) return false;
-  const a = {nom:r[0]}; allySt(a); L.push(a); if(!quiet) logJ("sys", `🤝 <b>${esc(r[0])}</b> t'accompagne et se battra à tes côtés.`); return true; }
+  const a = {nom:r[0]}; allySt(a); L.push(a); try{ empRetrouve(a); }catch(e){ console.error(e); } if(!quiet) logJ("sys", `🤝 <b>${esc(r[0])}</b> t'accompagne et se battra à tes côtés.`); return true; }
 function allyDel(n, why){ const r = allyNorm(n), L = allyList(), i = r ? L.findIndex(a=>a.nom===r[0]) : -1; if(i<0) return false; L.splice(i, 1);
   if(why!==false) logJ("sys", `${esc(r[0])} ne t'accompagne plus${why ? " (" + esc(why) + ")" : ""}.`); return true; }
 function allyMeta(m){ if(!m || !m.allies) return; const A = m.allies, arr = v => Array.isArray(v) ? v : v ? [v] : [];
   arr(A.rejoint || A.rejoignent).forEach(n=>allyAdd(n)); arr(A.quitte || A.quittent).forEach(n=>allyDel(n)); }
-function allyFight(a){ return !!(G.combat && a && a.pv>0 && !(G.combat.ennemis||[]).some(e=>notK(allyNorm(a.nom))===nk(notNom(e.nom)||""))); }
+function allyFight(a){ return !!(G.combat && a && a.pv>0 && !((a.emp||{}).pal>=4) && !(G.combat.ennemis||[]).some(e=>notK(allyNorm(a.nom))===nk(notNom(e.nom)||""))); }
 function allyActive(){ return G.combat ? allyList().filter(allyFight) : []; }
 function allyStart(){ const c = G.combat; if(!c) return; allyList().forEach(a=>{ if(c.ennemis.some(e=>nk(notNom(e.nom)||"")===nk(a.nom))){ allyDel(a.nom, "se retourne contre toi"); return; } allySt(a); a.soin = 3; });
   const A = allyActive(); if(A.length) clog(A.map(a=>`🤝 <b>${esc(a.nom)}</b> (${a.pv}/${allySt(a).pv} PV) se bat à tes côtés.`).join(" ")); }
 function allyAttack(){ const c = G.combat; if(!c) return; allyActive().forEach(a=>{ const st = allySt(a), r0 = allyNorm(a.nom), al = c.ennemis.filter(e=>active(e) && e.etat!=="coma"); if(!al.length) return;
     if(/s/.test(r0[12]) && a.soin>0 && G.statut!=="mort" && G.pv < Math.floor(G.pvmax/2)){ a.soin--; const h = roll("2d8+" + Math.max(1, Math.floor((notCarac(r0, notLv(r0))[4]-10)/2))), g = heal(h.total);
       clog(`${esc(a.nom)} invoque la Dame des Cendres sur toi : ${h.detail} = <b>+${g} PV</b>${G.statut==="ok" ? "" : " ; tu reprends connaissance"}.`); return; }
-    const e = sel.map(id=>al.find(x=>x.id===id)).filter(Boolean)[0] || al[0], d = 1+rand(20), tot = d + st.att, crit = d===20, hit = crit || (d!==1 && tot>=e.ca);
+    const e = sel.map(id=>al.find(x=>x.id===id)).filter(Boolean)[0] || al[0], d = 1+rand(20), em = empAtt(a), tot = d + st.att - em, crit = d===20, hit = crit || (d!==1 && tot>=e.ca);
     if(st.portee!=="distance") e.contact = true;
-    let t = `${esc(a.nom)} attaque ${esc(e.nom)} : d20 (${d}) ${sg(st.att)} = <b>${tot}</b> contre CA ${e.ca} → <b>${crit?"critique !":hit?"touché":"raté"}</b>`;
+    let t = `${esc(a.nom)} attaque ${esc(e.nom)} : d20 (${d}) ${sg(st.att - em)}${em ? " (Emprise)" : ""} = <b>${tot}</b> contre CA ${e.ca} → <b>${crit?"critique !":hit?"touché":"raté"}</b>`;
     if(hit){ const dm = roll(crit ? critExpr(st.deg) : st.deg); t += `, ${dm.detail} = <b>${dm.total}</b> ${esc(st.type)}.` + dmgToFoe(e, dm.total).replace(/Tu achèves/, esc(a.nom) + " achève"); } else t += ".";
     clog(t); }); }
 function allyHit(e, a){ const st = allySt(a), r = 1+rand(20), tot = r + e.att, crit = r===20, hit = crit || (r!==1 && tot>=st.ca);
@@ -7758,6 +7767,167 @@ function allyAfter(){ allyList().forEach(a=>{ if(a.pv<=0){ a.pv = 1; logJ("sys",
 function allyRest(kind){ allyList().forEach(a=>{ const m = allySt(a).pv; a.pv = kind==="long" ? m : Math.min(m, Math.max(0, a.pv) + Math.ceil(m/4)); }); }
 function allyBrief(){ const A = allyList(); return (A.length ? ` ALLIÉS DU HÉROS (notables qui l'accompagnent ; la page gère leurs actes en combat, ne les mets jamais dans "ennemis") : ${A.map(a=>{ const st = allySt(a); return `${a.nom} (${a.pv}/${st.pv} PV)`; }).join(", ")}.` : "")
   + ` Quand un notable de Brumefer (FICHES DES PNJ) part avec le héros, l'escorte ou se bat avec lui, mets "allies":{"rejoint":["nom exact"]} ; quand il s'en sépare (reste en arrière, rentre chez lui, se brouille), "allies":{"quitte":["nom exact"]}.`; }
+/* ===== Emprise : corrosion psychique de la Brume (jauge 0-10 du héros et de ses alliés, sur le modèle de la fatigue du compagnon) =====
+   G.emp = {v, pal, cic, nn, anc, fav, maxPal, restau, prof} ; allié : a.emp = {v, pal, d} ; G.empEgare = {clé:{nom, clock}} */
+const EMP_SEUIL = [3,5,7,9,10], EMP_DD = [10,12,14,16,18], EMP_NOM = ["Lucide","Le Murmure","Le Fil","L'Oubli","Le Nom de Brume","Pris"];
+const EMP_DENS = {nulle:0, legere:0.1, dense:0.25, profonde:0.5, abyssale:1}, EMP_DLBL = {nulle:"nulle", legere:"légère", dense:"dense", profonde:"profonde", abyssale:"abyssale"};
+const EMP_CAUSE = {lanterne:1, fil:0.5, psychique:1, peur:1, nuit:1, lecture:1, prise:1};
+const EMP_SOIN = {priere:-3, cendre:-1, restauration:-99, restauration_sup:-100};
+const EMP_FX = ["", "−1 aux tests de Sagesse ; tu perçois parfois la présence des pris", "−2 aux tests et sauvegardes d'Intelligence, de Sagesse et de Charisme ; le repos court ne t'apaise plus", "−3 aux tests et sauvegardes mentaux ; les noms de tes proches te fuient", "−4 aux tests et sauvegardes mentaux ; repos long seulement hors de la brume", "sous l'emprise"];
+const EMP_SIGNE = ["", "il entend des voix au bord de l'oreille, croit entendre son nom", "un fil gris s'enroule à son poignet, de la craie sous les ongles", "il hésite sur le nom de ses proches ; les Veilleurs et les pris lui sourient comme à l'un des leurs", "les pris l'appellent par un nom de Brume masculin qui n'est pas le sien, et il manque d'y répondre ; son reflet porte la robe grise", "le fil se referme"];
+const EMP_TIT = {EM1:{n:"Qui tient son nom", b:"Le DD pour t'ancrer baisse de 2"}, EM2:{n:"Revenu du fil", b:"Avantage à la sauvegarde du Nom de Brume"}, EM3:{n:"Marcheur gris", b:"−25 % d'Emprise en brume profonde"}, EM4:{n:"Nom perdu", inf:true, b:"La Brume connaît ton nom : le seuil du Murmure baisse encore"}};
+function empG(){ const E = G.emp = G.emp || {}; if(!(E.v>=0)) E.v = 0; if(!(E.pal>=0)) E.pal = 0; return E; }
+function empAllyG(a){ const E = a.emp = a.emp || {}; if(!(E.v>=0)) E.v = 0; if(!(E.pal>=0)) E.pal = 0; return E; }
+function empOn(){ return !!(G && G.hero) && !tcOwn("25E"); }
+function empGris(){ return /gris-monde|gris monde|porte grise|citadelle de corbel/.test(norm(G.lieu||"")); }
+/* la Brume ne règne que jusqu'à la fin de la cinquième partie, sauf au Gris-Monde */
+function empLive(){ return empOn() && (partCur() <= 5 || empGris()); }
+function empSeuil(i, E){ return i===0 ? Math.max(1.5, 3 - 0.5*((E && E.cic)||0)) : EMP_SEUIL[i]; }
+function empDens(){ if(!G || !empLive()) return "nulle";
+  let d = G.brume && EMP_DENS[G.brume]!=null ? G.brume : null;
+  if(!d) d = G.terrain==="profond" ? "dense" : G.terrain==="sauvage" ? "legere" : G.terrain==="route" && nightNow() ? "legere" : "nulle";
+  if(empGris() && d==="profonde" && tcOwn("10A")) d = "dense";
+  return d; }
+function empLant(){ return (G.inv||[]).some(x=>/lanterne consacr/.test(norm(String(x)))); }
+function empKar(){ return /kar-durim|kar durim/.test(norm((G.lieu||"") + " " + ((G.localite||{}).nom||""))); }
+function empRate(a){ let r = EMP_DENS[empDens()] || 0; if(!r) return 0;
+  if(empLant()) r /= 2;
+  if(!a){ if(tcOwn("14B")) r /= 2; if(G.race==="nain" && empKar()) r *= 0.75; if(hasC("druide") && /sapins/.test(norm(G.lieu||""))) r *= 0.75; if(hasC("rodeur") && terrWild()) r *= 0.75; if(tcOwn("EM3") && r >= 0.5) r *= 0.75; }
+  return r; }
+function empMalusOf(E, k){ const p = (E && E.pal)||0; if(!p) return 0; if(p===1) return k==="sag" ? 1 : 0; return ["int","sag","cha"].includes(k) ? Math.min(4, p) : 0; }
+function empMalus(k){ return empOn() ? empMalusOf(G.emp, k) : 0; }
+const empAtt = a => [0,0,2,3,4,4][((a && a.emp)||{}).pal||0];
+function empRk(){ return (G._restAt||0) + ":" + (G.lastLong||0); }
+function empRel(nom){ const x = ((G.notes||{}).pnj||{})[nk(nom)]; return x ? norm(x.relation||"") : ""; }
+const empProche = nom => /famille|amour|ami/.test(empRel(nom));
+function empNpcB(a){ const r = allyNorm(a.nom); if(!r) return 0; const L = notLv(r), car = notCarac(r, L); return amod(car[4]) + (/s/.test(r[12]||"") ? profOf(L) : 0) - empMalusOf(a.emp, "sag"); }
+function empTitre(c){ const T = EMP_TIT[c]; if(!T || titres().some(x=>x.code===c)) return; titres().push({n:T.n, src:"Emprise de la Brume", bonus:T.b, code:c, inf:!!T.inf, d:(G.temps&&G.temps.date)||""});
+  logJ("sys", `👑 Titre ${T.inf ? "infamant " : ""}gagné : <b>${esc(T.n)}</b> (${esc(T.b)}).`); }
+/* sauvegarde de Sagesse du héros contre un palier (i : index du seuil) */
+function empSaveHero(i){ const E = empG(), cb = checkBonus("sauvegarde","Sagesse"), b = cb.b + (tcOwn("13B") ? 1 : 0), dd = EMP_DD[i];
+  const adv = G.race==="gnome" || ((G.race==="elfe" || G.race==="demi-elfe" || tcOwn("EM2")) && i===3) || (hasC("moine") && i===2), dis = hasC("occultiste") && i===0;
+  const mode = adv && !dis ? "avantage" : dis && !adv ? "desavantage" : "normal";
+  let d = d20(mode), bl = G.buffs && G.buffs.beni ? roll("1d4").total : 0, tot = d.r + b + bl, x = "";
+  if(tot < dd && tcOwn("20B") && E.fav !== G.lastLong){ E.fav = G.lastLong; d = d20(mode); tot = d.r + b + bl; x = " (relance : Rendeur au fleuve)"; }
+  logJ("de", `🌫️ Emprise, ${esc(EMP_NOM[i+1])} : ${esc(cb.label)}${tcOwn("13B") ? " +1" : ""} : d20 (${d.txt}) ${sg(b)}${bl ? " + " + bl + " (bénédiction)" : ""} = <b>${tot}</b> contre DD ${dd}${x} → <b>${tot>=dd ? "tu te ressaisis" : "échec"}</b>`);
+  return {ok: tot >= dd, m: dd - tot}; }
+function empSaveAlly(a, i){ const b = empNpcB(a), dd = EMP_DD[i], d = 1 + rand(20), tot = d + b;
+  logJ("de", `🌫️ ${esc(a.nom)}, Emprise (${esc(EMP_NOM[i+1])}) : sauvegarde de Sagesse d20 (${d}) ${sg(b)} = <b>${tot}</b> contre DD ${dd} → <b>${tot>=dd ? "se ressaisit" : "échec"}</b>`);
+  return {ok: tot >= dd, m: dd - tot}; }
+/* franchissement des seuils : une sauvegarde par palier ; un échec de 5 ou plus coûte un point de plus */
+function empClimb(E, a){ let guard = 0;
+  while(guard++ < 6 && E.pal < 5 && E.v >= empSeuil(E.pal, a ? null : E)){ const i = E.pal, s = a ? empSaveAlly(a, i) : empSaveHero(i);
+    if(s.ok){ E.v = Math.max(0, empSeuil(i, a ? null : E) - 0.5); break; }
+    E.pal = i + 1; if(!a) E.maxPal = Math.max(E.maxPal||0, E.pal);
+    if(s.m >= 5) E.v = Math.min(10, E.v + 1);
+    if(!a){ if(E.pal >= 5){ empPrisHero(); break; } logJ("sys", `🌫️ Emprise de la Brume : <b>${esc(EMP_NOM[E.pal])}</b> (${esc(EMP_FX[E.pal])}).`); }
+    else { if(E.pal >= 5){ empEgare(a); break; } logJ("sys", `🌫️ ${esc(a.nom)} cède à la Brume : <b>${esc(EMP_NOM[E.pal])}</b>${E.pal===2 ? " (−2 à l'attaque)" : E.pal===3 ? " (−3 à l'attaque ; il ne peut plus dire ton nom)" : E.pal===4 ? " : il ne combat plus et n'écoute plus que la voix ; dis-lui son nom" : ""}.`); } } }
+function empDown(E, a){ while(E.pal > 0 && E.v < empSeuil(E.pal - 1, a ? null : E)) E.pal--;
+  if(!a && E.pal===0 && (E.maxPal||0) >= 3 && !E.restau) empTitre("EM1");
+  if(!a && E.pal===0){ E.maxPal = 0; E.restau = false; } }
+function empAdd(pts, why){ if(!empOn() || !pts) return; const E = empG(), v0 = E.v;
+  if(pts > 0 && G.buffs && G.buffs.rage && hasC("barbare")){ E.rage = Math.round(((E.rage||0) + pts)*100)/100; if(why) logJ("sys", `🌫️ Ta rage tient la voix à distance (${esc(why)}).`); return; }
+  E.v = Math.round(Math.max(0, Math.min(10, E.v + pts))*100)/100; if(tcOwn("14A")) E.v = Math.min(E.v, 9.9);
+  if(why && Math.abs(pts) >= 0.5) logJ("sys", `🌫️ Emprise ${pts>0 ? "+" : "−"}${Math.round(Math.abs(pts)*10)/10} (${esc(why)}) : ${Math.round(E.v*10)/10}/10.`);
+  if(E.v < v0) empDown(E, null); else empClimb(E, null); }
+/* fin de rage : la voix contenue revient d'un coup, en partie */
+function empRageFin(){ if(!G || !G.emp) return; const E = G.emp; if(!(E.rage > 0) && empDens()==="nulle") return; const x = E.rage > 0 ? 0.5 : 0; delete E.rage; if(G.buffs) delete G.buffs.rage; if(x) empAdd(x, "contrecoup de la rage"); }
+function empAddAlly(a, pts, why){ if(!a || !pts) return; const E = empAllyG(a), v0 = E.v;
+  E.v = Math.round(Math.max(0, Math.min(10, E.v + pts))*100)/100;
+  if(why && Math.abs(pts) >= 0.5) logJ("sys", `🌫️ ${esc(a.nom)} : Emprise ${pts>0 ? "+" : "−"}${Math.round(Math.abs(pts)*10)/10} (${esc(why)}) : ${Math.round(E.v*10)/10}/10.`);
+  if(E.v < v0) empDown(E, a); else empClimb(E, a); }
+/* palier 10 : un allié encore lucide dit le nom du héros ; sinon trois sauvegardes, comme des jets de mort */
+function empPrisHero(){ const E = empG(), A = allyList().filter(a=>a.pv>0 && empAllyG(a).pal <= 2).sort((x,y)=>empProche(y.nom) - empProche(x.nom)), a = A[0];
+  E.cic = Math.min(3, (E.cic||0) + 1);
+  logJ("sys", `🌫️ <b>Le fil se referme.</b> La voix d'en bas t'appelle par un nom qui n'est pas le tien, et tu marches vers elle.`);
+  if(a){ const pr = empProche(a.nom); E.v = pr ? 5 : 7; E.pal = 0; E.pal = [3,5,7,9].filter(s=>E.v>=s).length;
+    logJ("sys", `🤝 <b>${esc(a.nom)}</b> te rattrape par le bras et crie ton nom${pr ? ", comme seul un proche sait le dire" : ""} : le fil se défait. Emprise ${E.v}/10 (${esc(EMP_NOM[E.pal])}).`);
+    empAddAlly(a, 1, "il a soutenu le regard de la Brume pour te ramener"); empTitre("EM2"); G.empEvt = {clock:G.clock||0, t:`${a.nom} vient d'arracher le héros à la Brume en criant son nom`}; return; }
+  let s = 0, f = 0, L = [];
+  while(s < 3 && f < 3){ const cb = checkBonus("sauvegarde","Sagesse"), d = d20("normal"), tot = d.r + cb.b; if(tot >= 15) s++; else f++; L.push(`${d.r}${sg(cb.b)}=${tot}`); }
+  logJ("de", `🌫️ Seul face à la voix : sauvegardes de Sagesse DD 15 (${L.join(", ")}) → <b>${s>=3 ? "tu retiens ton nom" : "tu le perds"}</b>`);
+  if(s >= 3){ E.v = 9; E.pal = 4; G.empEvt = {clock:G.clock||0, t:"le héros, seul, a failli devenir un pris et s'est arraché à la voix au dernier instant"}; return; }
+  const h = 1 + rand(6); try{ clockAdd(h*60); }catch(e){} E.v = 9; E.pal = 4; E.cic = Math.min(3, E.cic + 1); empTitre("EM4");
+  logJ("sys", `🌫️ Tu erres ${h} h dans la brume, sans nom. Tu reviens à toi au bord d'un cercle de craie, la robe grise à demi passée sur les épaules.`);
+  G.empEvt = {clock:G.clock||0, t:`le héros a erré ${h} h dans la brume comme un pris, sans nom ; il revient à lui seul, au bord d'un cercle de craie, épuisé`}; }
+/* allié au palier 10 : il s'enfonce dans la brume ; retrouvé (le MJ le fait rejoindre), le héros le ramène par son nom */
+function empEgare(a){ const k = nk(a.nom); (G.empEgare = G.empEgare || {})[k] = {nom:a.nom, clock:G.clock||0};
+  logJ("sys", `🌫️ <b>${esc(a.nom)}</b> lâche ton bras et s'enfonce dans la brume, appelé par la voix. Il erre tout près : retrouve-le avant qu'elle ne le garde.`);
+  allyDel(a.nom, false); }
+function empRetrouve(a){ const k = nk(a.nom), X = G.empEgare && G.empEgare[k]; if(!X) return; delete G.empEgare[k];
+  a.emp = {v:8.5, pal:3}; logJ("sys", `🤝 Tu retrouves <b>${esc(a.nom)}</b> dans la brume et tu cries son nom : il revient à toi, hagard (Emprise 8,5/10, L'Oubli).`); }
+/* après chaque réponse du MJ : exposition à l'heure, noms rendus, égarés */
+function empTick(c0){ if(!empOn() || G.clock==null || c0==null) return; const E = empG();
+  { const nn = tcNoms(); if(E.nn==null) E.nn = nn; else if(nn > E.nn){ const k = nn - E.nn; E.nn = nn; empAdd(-k*(tcOwn("1D") ? 1.5 : 1), k>1 ? k + " noms rendus" : "un nom rendu"); allyList().forEach(a=>empAddAlly(a, -k, "")); } else E.nn = nn; }
+  Object.entries(G.empEgare||{}).forEach(([k, x])=>{ if(G.clock - (x.clock||0) >= 3*1440){ delete G.empEgare[k]; logJ("sys", `${esc(x.nom)}, égaré dans la brume, est rentré seul chez lui, hagard, sans se souvenir de ces trois jours.`); } });
+  const d = G.clock - c0; if(d<=0 || d>2880) return;
+  const rested = G._restAt!=null && G._restAt>c0 ? Math.min(d, G._restMin||0) : 0, h = Math.max(0, d - rested)/60; if(!h) return;
+  const r = empRate(null); if(r){ if(r >= 0.5 && E.pal <= 2){ E.prof = (E.prof||0) + h; if(E.prof >= 24) empTitre("EM3"); } empAdd(h*r, ""); }
+  const ra = empRate({}); if(ra) allyList().forEach(a=>{ if(a.pv>0) empAddAlly(a, h*ra, ""); }); }
+/* repos : à l'abri, la Brume desserre son étreinte ; dans la brume sans feu ni garde, elle mord */
+function empRest(kind, camp){ if(!empOn()) return; const dn = empDens(), E = empG();
+  const elfe = (G.race==="elfe" || G.race==="demi-elfe") && empLant();
+  const dv = kind==="long" ? (dn==="nulle" ? -4 : camp ? -1 : elfe ? 0 : 1) : (dn==="nulle" && E.pal < 2 ? -0.5 : 0);
+  let x = dv; if(kind==="long" && tcOwn("5D") && E.v > 0) x -= 2;
+  if(x) empAdd(x, kind==="long" ? (x>0 ? "une nuit dans la brume, sans feu ni garde" : dn==="nulle" ? "une nuit à l'abri de la brume" : "une nuit au feu de camp, sous bonne garde") : "un moment à l'abri");
+  const ya = kind==="long" ? dv : (dn==="nulle" ? -0.5 : 0); if(ya) allyList().forEach(a=>{ if(!(ya<0 && kind!=="long" && empAllyG(a).pal>=2)) empAddAlly(a, ya, ""); }); }
+/* événements signalés par le MJ : "emprise":[{"cause":"lanterne","pts":1,"qui":"tous|heros"}] */
+function empMeta(m){ if(!m || !m.emprise || !empOn()) return; let tot = 0;
+  [].concat(m.emprise).forEach(x=>{ if(!x || typeof x!=="object") return; const c = norm(String(x.cause||"")).replace(/[\s-]+/g, "_");
+    const soin = Object.keys(EMP_SOIN).filter(q=>c.includes(q)).sort((p,q)=>q.length-p.length)[0];
+    if(soin){ const E = empG(); if(soin==="restauration_sup"){ E.restau = true; empAdd(-E.v, "restauration supérieure"); }
+      else if(soin==="restauration"){ E.restau = true; if(E.pal > 0) empAdd(-(E.v - empSeuil(E.pal-1, E) + 0.1), "restauration"); }
+      else empAdd(EMP_SOIN[soin], soin==="priere" ? "prière à la Dame des Cendres" : "cendre bénite");
+      return; }
+    const k = Object.keys(EMP_CAUSE).find(q=>c.includes(q)) || ""; let p = +x.pts; if(!(p>0)) p = EMP_CAUSE[k] || 0; p = Math.min(p, 3); const pa = p;
+    if(k==="lanterne" && tcOwn("3D")) p = 0; if(k==="psychique" && tcOwn("3D")) p = Math.min(p, 0.5); if(k==="peur" && tcOwn("2D")) p = 0;
+    if(tot + p > 3) p = 3 - tot; const why = String(x.cause||"la Brume");
+    if(p > 0){ tot += p; empAdd(p, why); }
+    if(!/^her/.test(norm(String(x.qui||"")))) allyList().forEach(a=>{ if(a.pv>0) empAddAlly(a, pa, why); }); }); }
+/* actions : s'ancrer, un allié dit le nom du héros, le héros dit le nom d'un allié (une fois par repos chacune) */
+function empCanAct(){ return !!G && !G.combat && !busy && G.statut==="ok" && !G.test; }
+function empClick(a, v){ if(!empCanAct()) return; const E = empG(), rk = empRk();
+  if(a==="empanc"){ if(E.pal < 1 || E.anc===rk) return; E.anc = rk; const O = rencBest(["Religion","Perspicacité"]), dd = EMP_DD[E.pal-1] - (tcOwn("EM1") ? 2 : 0), mode = hasC("clerc") || hasC("paladin") ? "avantage" : "normal", d = d20(mode), tot = d.r + O.b, ok = tot >= dd;
+    logJ("de", `🌫️ Tu dis ton nom à voix haute pour t'ancrer : ${esc(O.n)} d20 (${d.txt}) ${sg(O.b)} = <b>${tot}</b> contre DD ${dd} → <b>${ok ? "réussite" : "échec"}</b>.`);
+    if(ok) empAdd(-1, "tu t'ancres à ton nom"); saveRender(); return; }
+  const al = allyList().find(x=>x.nom===v); if(a==="empbarde" && !v){ empClickBarde(); return; } if(!al) return; const A = empAllyG(al);
+  if(a==="empdit"){ if(E.pal < 1 || A.pal > 2 || al.pv<=0 || A.d===rk) return; A.d = rk; const pr = empProche(al.nom), b = empNpcB(al), dd = EMP_DD[E.pal-1];
+    const r1 = 1 + rand(20), r2 = pr ? 1 + rand(20) : 0, r = Math.max(r1, r2), tot = r + b, ok = tot >= dd;
+    logJ("de", `🤝 ${esc(al.nom)} te prend par les épaules et dit ton nom : Sagesse d20 (${pr ? r1 + " / " + r2 + ", avantage (un proche)" : r1}) ${sg(b)} = <b>${tot}</b> contre DD ${dd} → <b>${ok ? "réussite" : "échec"}</b>.`);
+    if(ok) empAdd(-1.5, `${al.nom} t'ancre à ton nom`); else empAddAlly(al, 0.5, "à soutenir le regard de la Brume pour toi");
+    saveRender(); return; }
+  if(a==="empnom"){ if(A.pal < 1 || E.pal > 3 || A.h===rk) return; A.h = rk; const O = rencBest(["Persuasion","Religion"]), dd = EMP_DD[A.pal-1], d = d20(empProche(al.nom) ? "avantage" : "normal"), tot = d.r + O.b, ok = tot >= dd;
+    logJ("de", `🌫️ Tu dis son nom à ${esc(al.nom)} pour l'ancrer : ${esc(O.n)} d20 (${d.txt}) ${sg(O.b)} = <b>${tot}</b> contre DD ${dd} → <b>${ok ? "réussite" : "échec"}</b>.`);
+    if(ok) empAddAlly(al, -1.5, "tu l'ancres à son nom"); else empAdd(0.5, `à soutenir le regard de la Brume pour ${al.nom}`);
+    saveRender(); return; }
+  if(a==="empbarde"){ const I = G.res["Inspiration bardique"]; if(!hasC("barde") || !I || I.val<1 || A.v<=0) return; I.val--;
+    empAddAlly(al, -1, "tu chantes son nom"); logJ("sys", `🎵 Tu chantes le nom de ${esc(al.nom)} (une Inspiration bardique).`);
+    saveRender(); } }
+function empClickBarde(){ const I = G.res["Inspiration bardique"], E = empG(); if(!hasC("barde") || !I || I.val<1 || E.v<=0) return; I.val--;
+  empAdd(-1, "tu chantes ton propre nom"); logJ("sys", "🎵 Tu chantes ton nom (une Inspiration bardique)."); saveRender(); }
+const empBardeOk = () => hasC("barde") && ((G.res||{})["Inspiration bardique"]||{}).val > 0;
+function empBar(v, pal){ const c = ["#7a9a7a","#9aa07a","#b09a5a","#b07a4a","#a04a4a","#6a2a6a"][pal]; return `<span style="display:inline-block;width:90px;height:7px;border-radius:4px;background:rgba(128,128,128,.25);vertical-align:middle;overflow:hidden"><span style="display:block;height:100%;width:${Math.round(v*10)}%;background:${c}"></span></span>`; }
+function empView(){ if(!empOn()) return ""; const E = empG(), dn = empDens(), A = allyList(), live = empLive();
+  if(!live && !E.v) return ""; if(!E.v && dn==="nulle" && !A.some(a=>(a.emp||{}).v>0) && !Object.keys(G.empEgare||{}).length) return "";
+  const ok = empCanAct(), rk = empRk();
+  let t = `<h4>Emprise de la Brume</h4><div class="kv"><span>🌫️ <b>${esc(EMP_NOM[E.pal])}</b> ${empBar(E.v, E.pal)}</span><b>${Math.round(E.v*10)/10}/10</b></div>`;
+  t += `<div class="kv"><span><small>Brume ${esc(EMP_DLBL[dn])}${empRate(null) ? ` (+${Math.round(empRate(null)*100)/100}/h)` : ""}${empLant() ? " · lanterne consacrée : exposition réduite de moitié" : ""}${hasC("rodeur") && terrWild() && empRate(null) ? " · rôdeur : −25 % hors des sentiers" : ""}${E.rage > 0 ? " · ta rage retient la voix" : ""}${E.pal ? " · " + esc(EMP_FX[E.pal]) : ""}${E.cic ? ` · cicatrice${E.cic>1 ? "s" : ""} : le Murmure dès ${empSeuil(0, E)}` : ""}</small></span>${E.pal ? `<button type="button" class="btn sm" data-g="empanc" ${!ok || E.anc===rk ? "disabled" : ""} title="Dire ton nom à voix haute : Religion ou Perspicacité contre DD ${EMP_DD[E.pal-1] - (tcOwn("EM1") ? 2 : 0)} ; une fois par repos">S'ancrer</button>` : ""}${hasC("barde") && E.v>0 ? `<button type="button" class="btn sm" data-g="empbarde" data-v="" ${!ok || !empBardeOk() ? "disabled" : ""} title="Dépenser une Inspiration bardique : −1 à ton Emprise">Chanter ton nom</button>` : ""}</div>`;
+  A.forEach(a=>{ const X = empAllyG(a); if(!X.v && !E.pal) return;
+    const canDit = E.pal>=1 && X.pal<=2 && a.pv>0, canNom = X.pal>=1 && E.pal<=3;
+    t += `<div class="kv"><span>🤝 ${esc(a.nom)} : <small>${esc(EMP_NOM[X.pal])} ${empBar(X.v, X.pal)} ${Math.round(X.v*10)/10}/10${X.pal>=4 ? " · ne combat plus" : X.pal>=2 ? ` · −${empAtt(a)} à l'attaque` : ""}${empProche(a.nom) ? " · un proche" : ""}</small></span><span style="display:flex;gap:4px">`
+      + (canDit ? `<button type="button" class="btn sm" data-g="empdit" data-v="${esc(a.nom)}" ${!ok || X.d===rk ? "disabled" : ""} title="${esc(a.nom)} dit ton nom (sa Sagesse contre DD ${EMP_DD[E.pal-1]}) ; en cas d'échec, c'est lui que la Brume mord">Qu'il dise ton nom</button>` : "")
+      + (hasC("barde") && X.v>0 ? `<button type="button" class="btn sm" data-g="empbarde" data-v="${esc(a.nom)}" ${!ok || !empBardeOk() ? "disabled" : ""} title="Dépenser une Inspiration bardique : −1 à son Emprise">Chanter son nom</button>` : "") + (canNom ? `<button type="button" class="btn sm" data-g="empnom" data-v="${esc(a.nom)}" ${!ok || X.h===rk ? "disabled" : ""} title="Dire son nom : Persuasion ou Religion contre DD ${EMP_DD[X.pal-1]} ; en cas d'échec, c'est toi que la Brume mord">Dis son nom</button>` : "") + `</span></div>`; });
+  const Eg = Object.values(G.empEgare||{}); if(Eg.length) t += `<div class="kv"><span><small>Égarés dans la brume : ${Eg.map(x=>esc(x.nom)).join(", ")} (retrouve-les avant trois jours)</small></span></div>`;
+  return t; }
+function empBrief(){ if(!empOn()) return ""; const E = empG();
+  if(!empLive()) return E.v ? ` EMPRISE : le héros garde ${Math.round(E.v*10)/10}/10 d'Emprise de la Brume (${EMP_NOM[E.pal]}) ; elle ne monte plus hors du Gris-Monde.` : "";
+  const A = allyList(), Eg = Object.values(G.empEgare||{}), ev = G.empEvt && (G.clock||0) - (G.empEvt.clock||0) < 180 ? G.empEvt.t : "";
+  let t = ` EMPRISE DE LA BRUME (corrosion de l'esprit, tenue par la page) : héros ${Math.round(E.v*10)/10}/10, palier « ${EMP_NOM[E.pal]} »${E.pal ? ` (${EMP_SIGNE[E.pal]} : montre-le par touches, sans chiffres)` : ""}.`;
+  A.forEach(a=>{ const X = empAllyG(a); if(X.v || X.pal) t += ` ${a.nom} : ${Math.round(X.v*10)/10}/10, « ${EMP_NOM[X.pal]} »${X.pal ? ` (${EMP_SIGNE[X.pal]}${X.pal>=4 ? " ; il veut rejoindre la voix, ment au héros pour s'éloigner vers la brume" : ""})` : ""}.`; });
+  if(Eg.length) t += ` ÉGARÉS DANS LA BRUME (des alliés qui ont cédé, qui errent non loin en écoutant la voix, ni morts ni pris du registre) : ${Eg.map(x=>x.nom).join(", ")} ; si le héros les cherche et les retrouve, mets "allies":{"rejoint":["nom exact"]} : la page le ramène par son nom.`;
+  if(ev) t += ` À L'INSTANT : ${ev} ; raconte-le.`;
+  t += ` Mets "brume":"nulle|legere|dense|profonde|abyssale" à chaque réponse (densité de la brume là où se trouve le héros : nulle à l'abri d'un intérieur clos et éclairé ou d'un sanctuaire, legere sur les routes du soir, dense aux Sapins-Noirs, dans la clairière des Veilleurs ou au Puits-Gris, profonde dans les salles noyées, à la Porte grise ou au Gris-Monde, abyssale au Cœur de Brume). Quand le héros (et ceux qui l'accompagnent) entend la lanterne qui chuchote, touche un fil de brume, subit des dégâts psychiques de la brume, cède à la peur ou au charme d'un Veilleur, lit les carnets des noms ou assiste à une prise, mets "emprise":[{"cause":"lanterne|fil|psychique|peur|lecture|prise","qui":"tous|heros"}] ; une prière au sanctuaire de la Dame des Cendres (avec Mirelle), de la cendre bénite, une restauration : "emprise":[{"cause":"priere|cendre|restauration|restauration_sup"}]. Jamais autrement : la page tient la jauge, les sauvegardes et les repos.`;
+  return t; }
 /* ===== Milice de Brumefer au combat : un milicien accourt tous les trois rounds ; le héros à 0 PV est traîné aux geôles et ranimé à 1 PV ===== */
 const MIL_ORD = ["Henn Malet","Harv Dolan","Aimé Fargue","Joss Daubert","Ulric Darse"];
 const MIL_GARDE = {ca:16, pv:11, att:4, deg:"1d6+2", type:"perforant", init:1, sauv:2, xp:0};
@@ -8303,6 +8473,7 @@ function side(){
   if((G.build.invoc||[]).includes("Armure des ombres")) util.push(`<button type="button" class="btn sm" data-g="ca" data-v="ombres" ${!ok||G.buffs.mage?"disabled":""}>Armure des ombres</button>`);
   if(R["Points de sorcellerie"]){ const p = R["Points de sorcellerie"]; slotLevels().forEach(k=>{ const cost = {1:2,2:3,3:5,4:6,5:7}[k]; if(cost) util.push(`<button type="button" class="btn sm" data-g="font" data-v="create" data-l="${k}" ${p.val<cost||busy||(G.combat&&G.combat.bon)?"disabled":""}>${cost} pts → emplacement niv. ${k}</button>`); util.push(`<button type="button" class="btn sm" data-g="font" data-v="conv" data-l="${k}" ${G.slots[k].val<1||busy||(G.combat&&G.combat.bon)?"disabled":""}>Emplacement niv. ${k} → ${k} pts</button>`); }); }
   if(util.length) t += `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${util.join("")}</div>`;
+  t += empView();
   t += compView();
   t += invView();
   if(h.sorts || (h.sorts_raciaux||[]).length){
@@ -8350,6 +8521,7 @@ document.addEventListener("click", e=>{
   if(a==="slotdel"){ slotClear(); return; }
   if(!G) return;
   if(a.startsWith("lu-")){ if(G.lu) luClick(a, el); return; }
+  if(a.startsWith("emp")){ empClick(a, v); return; }
   if(a.startsWith("shop")){ if(el.dataset.self && e.target!==el) return; shopClick(a, el); return; }
   if(a==="pgrp"){ e.preventDefault(); const N = notesG(); N.pg = N.pg||{}; N.pg[v] = !N.pg[v]; saveRender(); return; }
   switch(a){

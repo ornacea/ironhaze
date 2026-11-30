@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.153.0 — 2026-11-30
+- Améliorations : un titre de campagne de la seconde partie est désormais tenu par la page
+
 ## 0.152.0 — 2026-11-30
 - Corrections et améliorations : titres de campagne mieux reconnus et attribués
 

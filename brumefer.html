@@ -228,6 +228,8 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .hpbar .bar i{display:block;height:100%;background:var(--good);transition:width .3s}
 .hpbar .bar i.low{background:var(--warn)}
 .hpbar .bar i.crit{background:var(--accent)}
+.hpbar .emp-lbl{margin-top:6px;cursor:help}
+.nent-oubli{color:var(--muted);filter:blur(.3px);cursor:help}
 .stat{display:grid;text-align:center;font-variant-numeric:tabular-nums}
 .stat small{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
 .stat b{font-family:var(--f-display);font-size:1.25rem}
@@ -498,7 +500,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.155.1</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.155.2</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -914,6 +916,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.155.2","d":"2026-11-30","items":["Corrections et améliorations : la jauge d'Emprise s'affiche en violet sous les points de vie, et le palier de l'Oubli efface un proche du carnet."]},
 {"v":"0.155.1","d":"2026-11-30","items":["Corrections et améliorations : zone d'un sanctuaire étendue à un lieu rattaché par bail ; tracé des cours d'eau et des sentiers de la carte de la vallée."]},
 {"v":"0.155.0","d":"2026-11-30","items":["Améliorations : nouvelle jauge d'Emprise de la Brume pour le héros et ses alliés, avec ses paliers, ses sauvegardes, les moyens de s'ancrer et quatre nouveaux titres."]},
 {"v":"0.154.0","d":"2026-11-30","items":["Corrections et améliorations : carte de la région, deux lieux homonymes distingués"]},
@@ -5590,7 +5593,7 @@ function notesView(){ const N = notesG(), isNew = isNewNote;
                    : `<button type="button" class="ndel" data-g="odel" data-v="${esc(o.t)}" title="Abandonner cet objectif" aria-label="Abandonner ${esc(o.t)}">×</button>`;
     return `<div class="nent ${sub?"osub":"otop"} ${ab?"oab":""}"${dp>1?` style="padding-left:${16*dp}px"`:""} ${ab?`title="Abandonné : clique sur ↺ pour le reprendre"`:""}>${btn}${sub?"↳ ":"◆ "}${sub?esc(o.t):`<b>${esc(o.t)}</b>`}${o.cond?` <small class="ocond">— fin : ${esc(o.cond)}</small>`:""}${!ab&&isNew("o:"+nk(o.t))?` <span class="badge-new">nouveau</span>`:""}${ab?` <small class="oab-tag">abandonné</small>`:""}</div>`; };
   SEC.intr = `<details class="nsec" open><summary>Intrigue <small>${nAct}${OA.length>nAct?` · ${OA.length-nAct} abandonné(s)`:""}</small></summary>${oTop.length?oTop.map(o=>{ const kids = (q, dp, seen)=>OA.filter(c=>c.p && nk(c.p)===nk(q.t) && !seen.has(c)).map(c=>{ seen.add(c); return oRow(c, true, dp) + (dp < 4 ? kids(c, dp+1, seen) : ""); }).join(""); return oRow(o,false,0) + kids(o, 1, new Set([o])); }).join(""):`<p class="lede">Les objectifs en cours de la campagne s'afficheront ici.</p>`}</details>`;
-  const pRow = ([k,p])=>`<div class="nent"><button type="button" class="ndel" data-g="ndel" data-v="p:${esc(k)}" title="Retirer ${esc(p.nom)} du carnet" aria-label="Retirer ${esc(p.nom)}">×</button>${pnjMort(p) ? `<span class="pnj-mort" title="Mort" aria-label="Mort">💀</span> ` : ""}<b>${esc(p.nom)}</b>${prisIcon(p.nom)}${p.rel?` <span class="rel ${relCat(p.rel)}">${esc(p.rel)}</span>`:""}${isNew("p:"+k)?` <span class="badge-new">nouveau</span>`:""}${(()=>{ let rb = ""; try{ rb = prisRepB(prisFind(p.nom)); }catch(e){} return rb ? `<small class="pris-repb">🌫️ Repris par la Brume sous le nom de « ${esc(rb)} »</small>` : ""; })()}${p.info||p.statut?`<small>${esc(p.info||"")}${p.statut?`${p.info?" · ":""}<i>${esc(p.statut)}</i>`:""}</small>`:""}</div>`;
+  const pRow = ([k,p])=>k===empOubliKey() ? `<div class="nent nent-oubli" title="L'Oubli : ce nom t'échappe tant que la Brume te tient"><b>???</b> <small><i>Un visage familier… son nom t'échappe.</i></small></div>` : `<div class="nent"><button type="button" class="ndel" data-g="ndel" data-v="p:${esc(k)}" title="Retirer ${esc(p.nom)} du carnet" aria-label="Retirer ${esc(p.nom)}">×</button>${pnjMort(p) ? `<span class="pnj-mort" title="Mort" aria-label="Mort">💀</span> ` : ""}<b>${esc(p.nom)}</b>${prisIcon(p.nom)}${p.rel?` <span class="rel ${relCat(p.rel)}">${esc(p.rel)}</span>`:""}${isNew("p:"+k)?` <span class="badge-new">nouveau</span>`:""}${(()=>{ let rb = ""; try{ rb = prisRepB(prisFind(p.nom)); }catch(e){} return rb ? `<small class="pris-repb">🌫️ Repris par la Brume sous le nom de « ${esc(rb)} »</small>` : ""; })()}${p.info||p.statut?`<small>${esc(p.info||"")}${p.statut?`${p.info?" · ":""}<i>${esc(p.statut)}</i>`:""}</small>`:""}</div>`;
   const PG = [["ko","Hostiles"],["warn","Méfiants et rivaux"],["","Neutres ou inconnus"],["ok","Alliés et amis"]];
   SEC.pnj = `<details class="nsec" open><summary>Personnages <small>${P.length}</small></summary>${P.length?PG.map(([c,t])=>{ const L = P.filter(e=>relCat(e[1].rel)===c); const id = c||"n", shut = (N.pg||{})[id]; return L.length ? `<details class="ngrpd" ${shut?"":"open"}><summary class="sp-grp ngrp ngrp-${id}" data-g="pgrp" data-v="${id}">${t} <small>${L.length}</small></summary>${L.map(pRow).join("")}</details>` : ""; }).join(""):`<p class="lede">Personne pour l'instant.</p>`}</details>`;
   { const h0 = h; h = "";
@@ -7802,7 +7805,13 @@ function empMalusOf(E, k){ const p = (E && E.pal)||0; if(!p) return 0; if(p===1)
 function empMalus(k){ return empOn() ? empMalusOf(G.emp, k) : 0; }
 const empAtt = a => [0,0,2,3,4,4][((a && a.emp)||{}).pal||0];
 function empRk(){ return (G._restAt||0) + ":" + (G.lastLong||0); }
-function empRel(nom){ const x = ((G.notes||{}).pnj||{})[nk(nom)]; return x ? norm(x.relation||"") : ""; }
+function empRel(nom){ const x = ((G.notes||{}).pnj||{})[nk(nom)]; return x ? norm(x.rel||x.relation||"") : ""; }
+/* L'Oubli : une fiche « ami », « amour » ou « famille » du carnet s'efface jusqu'au retour à Lucide */
+function empOubliKey(){ const E = G && G.emp, k = E && E.oubli; if(!k) return null; if(!((G.notes||{}).pnj||{})[k]){ delete E.oubli; return null; } return k; }
+function empOubliPick(){ const E = empG(); if(empOubliKey() || tcOwn("14D")) return;
+  const L = Object.entries(notesG().pnj||{}).filter(([k, p])=>/famille|amour|ami/.test(norm(p.rel||p.relation||"")) && !pnjMort(p)); if(!L.length) return;
+  E.oubli = L[rand(L.length)][0]; logJ("sys", "🌫️ Un nom t'échappe : une fiche de ton carnet s'efface. Un visage familier, et plus rien pour le nommer."); }
+function empOubliFin(){ const E = G.emp, k = empOubliKey(); if(!k) return; const p = G.notes.pnj[k]; delete E.oubli; logJ("sys", `🌫️ Le nom de <b>${esc(p.nom)}</b> te revient.`); }
 const empProche = nom => /famille|amour|ami/.test(empRel(nom));
 function empNpcB(a){ const r = allyNorm(a.nom); if(!r) return 0; const L = notLv(r), car = notCarac(r, L); return amod(car[4]) + (/s/.test(r[12]||"") ? profOf(L) : 0) - empMalusOf(a.emp, "sag"); }
 function empTitre(c){ const T = EMP_TIT[c]; if(!T || titres().some(x=>x.code===c)) return; titres().push({n:T.n, src:"Emprise de la Brume", bonus:T.b, code:c, inf:!!T.inf, d:(G.temps&&G.temps.date)||""});
@@ -7824,11 +7833,11 @@ function empClimb(E, a){ let guard = 0;
     if(s.ok){ E.v = Math.max(0, empSeuil(i, a ? null : E) - 0.5); break; }
     E.pal = i + 1; if(!a) E.maxPal = Math.max(E.maxPal||0, E.pal);
     if(s.m >= 5) E.v = Math.min(10, E.v + 1);
-    if(!a){ if(E.pal >= 5){ empPrisHero(); break; } logJ("sys", `🌫️ Emprise de la Brume : <b>${esc(EMP_NOM[E.pal])}</b> (${esc(EMP_FX[E.pal])}).`); }
+    if(!a){ if(E.pal >= 5){ empPrisHero(); break; } logJ("sys", `🌫️ Emprise de la Brume : <b>${esc(EMP_NOM[E.pal])}</b> (${esc(EMP_FX[E.pal])}).`); if(E.pal >= 3) empOubliPick(); }
     else { if(E.pal >= 5){ empEgare(a); break; } logJ("sys", `🌫️ ${esc(a.nom)} cède à la Brume : <b>${esc(EMP_NOM[E.pal])}</b>${E.pal===2 ? " (−2 à l'attaque)" : E.pal===3 ? " (−3 à l'attaque ; il ne peut plus dire ton nom)" : E.pal===4 ? " : il ne combat plus et n'écoute plus que la voix ; dis-lui son nom" : ""}.`); } } }
 function empDown(E, a){ while(E.pal > 0 && E.v < empSeuil(E.pal - 1, a ? null : E)) E.pal--;
   if(!a && E.pal===0 && (E.maxPal||0) >= 3 && !E.restau) empTitre("EM1");
-  if(!a && E.pal===0){ E.maxPal = 0; E.restau = false; } }
+  if(!a && E.pal===0){ E.maxPal = 0; E.restau = false; empOubliFin(); } }
 function empAdd(pts, why){ if(!empOn() || !pts) return; const E = empG(), v0 = E.v;
   if(pts > 0 && G.buffs && G.buffs.rage && hasC("barbare")){ E.rage = Math.round(((E.rage||0) + pts)*100)/100; if(why) logJ("sys", `🌫️ Ta rage tient la voix à distance (${esc(why)}).`); return; }
   E.v = Math.round(Math.max(0, Math.min(10, E.v + pts))*100)/100; if(tcOwn("14A")) E.v = Math.min(E.v, 9.9);
@@ -7910,11 +7919,17 @@ function empClick(a, v){ if(!empCanAct()) return; const E = empG(), rk = empRk()
 function empClickBarde(){ const I = G.res["Inspiration bardique"], E = empG(); if(!hasC("barde") || !I || I.val<1 || E.v<=0) return; I.val--;
   empAdd(-1, "tu chantes ton propre nom"); logJ("sys", "🎵 Tu chantes ton nom (une Inspiration bardique)."); saveRender(); }
 const empBardeOk = () => hasC("barde") && ((G.res||{})["Inspiration bardique"]||{}).val > 0;
-function empBar(v, pal){ const c = ["#7a9a7a","#9aa07a","#b09a5a","#b07a4a","#a04a4a","#6a2a6a"][pal]; return `<span style="display:inline-block;width:90px;height:7px;border-radius:4px;background:rgba(128,128,128,.25);vertical-align:middle;overflow:hidden"><span style="display:block;height:100%;width:${Math.round(v*10)}%;background:${c}"></span></span>`; }
+/* violet de la corruption, de plus en plus profond à chaque palier */
+const EMP_COL = ["#B79CE8","#A07FDD","#8A63D0","#7447BE","#5E2EA6","#47188A"];
+/* jauge du bandeau, sous les points de vie : toujours affichée */
+function empHud(){ if(!G || !G.hero) return ""; const imm = tcOwn("25E"), E = empG(), dn = empDens(), r = empRate(null), v = Math.round(E.v*10)/10;
+  const tip = imm ? "Mémoire des noms : la Brume n'a plus de prise sur toi" : `${EMP_NOM[E.pal]}${E.pal ? " : " + EMP_FX[E.pal] : ""} · brume ${EMP_DLBL[dn]}${r ? ` (+${Math.round(r*100)/100}/h)` : ""}`;
+  return `<div class="lbl emp-lbl" title="${esc(tip)}"><span>Emprise · ${imm ? "immunisé" : esc(EMP_NOM[E.pal])}</span><b>${imm ? "—" : String(v).replace(".", ",") + "/10"}</b></div><div class="bar emp-bar"><i style="width:${imm ? 0 : Math.round(E.v*10)}%;background:${EMP_COL[E.pal]}"></i></div>`; }
+function empBar(v, pal){ const c = EMP_COL[pal]; return `<span style="display:inline-block;width:90px;height:7px;border-radius:4px;background:rgba(128,128,128,.25);vertical-align:middle;overflow:hidden"><span style="display:block;height:100%;width:${Math.round(v*10)}%;background:${c}"></span></span>`; }
 function empView(){ if(!empOn()) return ""; const E = empG(), dn = empDens(), A = allyList(), live = empLive();
   if(!live && !E.v) return ""; if(!E.v && dn==="nulle" && !A.some(a=>(a.emp||{}).v>0) && !Object.keys(G.empEgare||{}).length) return "";
   const ok = empCanAct(), rk = empRk();
-  let t = `<h4>Emprise de la Brume</h4><div class="kv"><span>🌫️ <b>${esc(EMP_NOM[E.pal])}</b> ${empBar(E.v, E.pal)}</span><b>${Math.round(E.v*10)/10}/10</b></div>`;
+  let t = `<h4>Emprise de la Brume</h4>`;
   t += `<div class="kv"><span><small>Brume ${esc(EMP_DLBL[dn])}${empRate(null) ? ` (+${Math.round(empRate(null)*100)/100}/h)` : ""}${empLant() ? " · lanterne consacrée : exposition réduite de moitié" : ""}${hasC("rodeur") && terrWild() && empRate(null) ? " · rôdeur : −25 % hors des sentiers" : ""}${E.rage > 0 ? " · ta rage retient la voix" : ""}${E.pal ? " · " + esc(EMP_FX[E.pal]) : ""}${E.cic ? ` · cicatrice${E.cic>1 ? "s" : ""} : le Murmure dès ${empSeuil(0, E)}` : ""}</small></span>${E.pal ? `<button type="button" class="btn sm" data-g="empanc" ${!ok || E.anc===rk ? "disabled" : ""} title="Dire ton nom à voix haute : Religion ou Perspicacité contre DD ${EMP_DD[E.pal-1] - (tcOwn("EM1") ? 2 : 0)} ; une fois par repos">S'ancrer</button>` : ""}${hasC("barde") && E.v>0 ? `<button type="button" class="btn sm" data-g="empbarde" data-v="" ${!ok || !empBardeOk() ? "disabled" : ""} title="Dépenser une Inspiration bardique : −1 à ton Emprise">Chanter ton nom</button>` : ""}</div>`;
   A.forEach(a=>{ const X = empAllyG(a); if(!X.v && !E.pal) return;
     const canDit = E.pal>=1 && X.pal<=2 && a.pv>0, canNom = X.pal>=1 && E.pal<=3;
@@ -7929,6 +7944,7 @@ function empBrief(){ if(!empOn()) return ""; const E = empG();
   let t = ` EMPRISE DE LA BRUME (corrosion de l'esprit, tenue par la page) : héros ${Math.round(E.v*10)/10}/10, palier « ${EMP_NOM[E.pal]} »${E.pal ? ` (${EMP_SIGNE[E.pal]} : montre-le par touches, sans chiffres)` : ""}.`;
   A.forEach(a=>{ const X = empAllyG(a); if(X.v || X.pal) t += ` ${a.nom} : ${Math.round(X.v*10)/10}/10, « ${EMP_NOM[X.pal]} »${X.pal ? ` (${EMP_SIGNE[X.pal]}${X.pal>=4 ? " ; il veut rejoindre la voix, ment au héros pour s'éloigner vers la brume" : ""})` : ""}.`; });
   if(Eg.length) t += ` ÉGARÉS DANS LA BRUME (des alliés qui ont cédé, qui errent non loin en écoutant la voix, ni morts ni pris du registre) : ${Eg.map(x=>x.nom).join(", ")} ; si le héros les cherche et les retrouve, mets "allies":{"rejoint":["nom exact"]} : la page le ramène par son nom.`;
+  { const k = empOubliKey(); if(k) t += ` L'OUBLI : le héros a perdu le nom de ${G.notes.pnj[k].nom}, un proche ; tant que cette ligne figure ici, il le reconnaît à demi (un visage familier) sans retrouver son nom : ni le récit ni les répliques du héros ne le nomment, et s'il l'entend nommer, le nom lui glisse aussitôt.`; }
   if(ev) t += ` À L'INSTANT : ${ev} ; raconte-le.`;
   t += ` Mets "brume":"nulle|legere|dense|profonde|abyssale" à chaque réponse (densité de la brume là où se trouve le héros : nulle à l'abri d'un intérieur clos et éclairé ou d'un sanctuaire, legere sur les routes du soir, dense aux Sapins-Noirs, dans la clairière des Veilleurs ou au Puits-Gris, profonde dans les salles noyées, à la Porte grise ou au Gris-Monde, abyssale au Cœur de Brume). Quand le héros (et ceux qui l'accompagnent) entend la lanterne qui chuchote, touche un fil de brume, subit des dégâts psychiques de la brume, cède à la peur ou au charme d'un Veilleur, lit les carnets des noms ou assiste à une prise, mets "emprise":[{"cause":"lanterne|fil|psychique|peur|lecture|prise","qui":"tous|heros"}] ; une prière au sanctuaire de la Dame des Cendres (avec Mirelle), de la cendre bénite, une restauration : "emprise":[{"cause":"priere|cendre|restauration|restauration_sup"}]. Jamais autrement : la page tient la jauge, les sauvegardes et les repos.`;
   return t; }
@@ -8176,7 +8192,7 @@ function grender(){
   const next = G.niveau<MAXLVL ? XP_LVL[G.niveau] : null;
   const canLvl = G.lvlPending && !G.combat && !busy && G.statut==="ok" && !G.lu;
   let hud = `<div class="hud"><div class="who"><h2>${esc(h.nom)}${gsym(h.genre)}</h2><p>${h.peuple} · ${csym(G.cls, h.classe)} ${hudLv()}</p>${(h.alignement||G.build.align)?`<p class="align">${esc(h.alignement||G.build.align)}</p>`:""}</div>
-    <div class="hpbar"><div class="lbl"><span>Points de vie${G.forme?` · ${esc(G.forme.nom)} ${G.forme.pv}/${G.forme.pvmax}`:""}</span><b>${G.pv}/${G.pvmax}${G.pvtemp?` +${G.pvtemp}`:""}</b></div><div class="bar"><i class="${pct<=25?"crit":pct<=50?"low":""}" style="width:${pct}%"></i></div></div>
+    <div class="hpbar"><div class="lbl"><span>Points de vie${G.forme?` · ${esc(G.forme.nom)} ${G.forme.pv}/${G.forme.pvmax}`:""}</span><b>${G.pv}/${G.pvmax}${G.pvtemp?` +${G.pvtemp}`:""}</b></div><div class="bar"><i class="${pct<=25?"crit":pct<=50?"low":""}" style="width:${pct}%"></i></div>${empHud()}</div>
     <div class="stat"><small>CA</small><b>${curAC()}</b></div>
     <div class="stat xp"><small>XP</small><b>${G.xp}<span>${next?" / "+next:""}</span></b>${next?`<i class="xpbar"><i style="width:${Math.min(100,Math.round(100*G.xp/next))}%"></i></i>`:`<span class="lede" style="font-size:.7rem">niveau ${MAXLVL} atteint</span>`}</div>
     ${canLvl?`<button type="button" class="btn primary" data-g="lvl">Monter au niveau ${G.niveau+1}</button>`:""}

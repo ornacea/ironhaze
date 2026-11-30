@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.155.4 — 2026-11-30
+- Corrections et améliorations : l'Emprise gagnée par erreur pendant une nuit de repos est annulée
+
 ## 0.155.3 — 2026-11-30
 - Corrections et améliorations : une nuit de repos à l'abri ne fait plus monter l'Emprise
 

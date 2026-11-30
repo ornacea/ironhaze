@@ -500,7 +500,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.155.3</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.155.4</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -916,6 +916,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.155.4","d":"2026-11-30","items":["Corrections et améliorations : l'Emprise gagnée par erreur pendant une nuit de repos est annulée"]},
 {"v":"0.155.3","d":"2026-11-30","items":["Corrections et améliorations : une nuit de repos à l'abri ne fait plus monter l'Emprise"]},
 {"v":"0.155.2","d":"2026-11-30","items":["Corrections et améliorations : la jauge d'Emprise s'affiche en violet sous les points de vie, et le palier de l'Oubli efface un proche du carnet."]},
 {"v":"0.155.1","d":"2026-11-30","items":["Corrections et améliorations : zone d'un sanctuaire étendue à un lieu rattaché par bail ; tracé des cours d'eau et des sentiers de la carte de la vallée."]},
@@ -3385,6 +3386,10 @@ function migrate0(){
     h.ressources.forEach(r=>{ if(!G.res[r.nom]) G.res[r.nom] = {max:r.max, val:r.max, recup:r.recup}; });
   }
   G.used = G.used || {}; G.buffs = G.buffs || {}; G.reposOk = G.reposOk || [];
+  { const E = G.emp; if(!G.m1553){ G.m1553 = 1;   /* 0.155.4 : rend l'Emprise gagnée à tort par un repos sur la route de nuit (avant 0.155.3) */
+      if(E && !G.brume && E.v > 0 && (G.journal||[]).some(j=>/une nuit dans la brume, sans feu ni garde/.test(String(j.t||"")))){ const v0 = E.v;
+        if(E.v <= 2){ E.v = 0; E.pal = 0; } else E.v = Math.round((E.v - 1)*100)/100;
+        G.journal.push({k:"sys", t:`🌫️ Correctif : l'Emprise gagnée par erreur pendant ta nuit de repos est annulée (${String(v0).replace(".", ",")} → ${String(E.v).replace(".", ",")}/10).`, i:(G.jSeq=(G.jSeq||0)+1)}); } } }
   { const ss = G.res && G.res["Second souffle"]; if(ss && ss.recup==="court"){ const L = gclv("guerrier") || 1, m = L>=10 ? 4 : L>=4 ? 3 : 2;   /* Second souffle passé à la règle SRD 5.2 (0.140.12) */
       ss.val = Math.max(0, Math.min(m, ss.val + m - ss.max)); ss.max = m; ss.recup = "court1"; } }
   if(G.niveau<MAXLVL && G.xp>=XP_LVL[G.niveau]) G.lvlPending = true;

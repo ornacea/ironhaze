@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.152.0 — 2026-11-30
+- Corrections et améliorations : titres de campagne mieux reconnus et attribués
+
 ## 0.151.0 — 2026-11-29
 - Améliorations : un personnage change de nom ; les parties en cours sont mises à jour.
 

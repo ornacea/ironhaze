@@ -525,7 +525,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.10</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.11</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -941,6 +941,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.11","d":"2026-12-03","items":["Corrections et améliorations : les vivres reçus s'ajoutent à ton stock de rations."]},
 {"v":"0.156.10","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.9","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.8","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
@@ -3550,7 +3551,19 @@ function gainXP(n, suf){
   if(G.niveau<MAXLVL && G.xp>=XP_LVL[G.niveau] && !G.lvlPending){ G.lvlPending = true; logJ("sys",`Tu as assez d'expérience pour passer au niveau ${G.niveau+1}. Utilise « Monter de niveau » en haut de l'écran.`);
     try{ if(!G.mcHint && mcOpen() && mcChoices().some(x=>x.ok)){ G.mcHint = true; logJ("sys","Tes caractéristiques permettent désormais le <b>multiclassage</b> : tu pourras le choisir à ce passage de niveau ou à un suivant."); } }catch(e){} }
 }
-function addItem(it){ if(!it) return; const cv = coinValue(it); if(cv!=null){ G.cu = (G.cu||0) + cv; return; } G.inv.push(String(it)); (G.invNew = G.invNew||[]).push(String(it)); refreshGear(); }
+/* Vivres reçus (rations, vivres, provisions) : ils grossissent la pile « N rations » au lieu d'ajouter une ligne */
+function vivresQ(x){ const s = String(x||"").trim(), n = norm(s).replace(/[’`]/g,"'");
+  if(!/\b(rations?|vivres|provisions?)\b/.test(n) || packOf(s)) return 0;
+  const W = "(\\d+|" + Object.keys(QTY_W).join("|") + ")", v = w => /^\d+$/.test(w) ? +w : QTY_W[w];
+  const m = n.match(new RegExp("^" + W + "\\s")) || n.match(/[×x]\s*(\d+)\s*$/) || n.match(new RegExp("\\b" + W + "\\s*(?:jours?|repas)\\b"));
+  return Math.max(1, Math.min(99, m ? v(m[1]) || 1 : 1)); }
+function addVivres(it){ const q = vivresQ(it); if(!q) return 0;
+  const ks = G.inv.map((x,k)=>vivresQ(x) ? k : -1).filter(k=>k>=0), tot = q + ks.reduce((a,k)=>a + vivresQ(G.inv[k]), 0), nm = qtyStr(tot, "rations");
+  const old = ks.map(k=>String(G.inv[k]).trim());
+  if(ks.length){ G.inv[ks[0]] = nm; ks.slice(1).reverse().forEach(k=>G.inv.splice(k,1)); } else G.inv.push(nm);
+  if(G.sac && G.sac.some(y=>old.includes(String(y).trim()))) G.sac = G.sac.filter(y=>!old.includes(String(y).trim())).concat(nm);   /* la pile reste au sac */
+  G.invNew = (G.invNew||[]).filter(y=>!old.includes(y)).concat(nm); refreshGear(); return q; }
+function addItem(it){ if(!it) return; const cv = coinValue(it); if(cv!=null){ G.cu = (G.cu||0) + cv; return; } if(addVivres(it)) return; G.inv.push(String(it)); (G.invNew = G.invNew||[]).push(String(it)); refreshGear(); }
 const PACKS = {
  "sac d'explorateur":["Sac à dos","Sac de couchage","Gamelle","Boîte d'amadou","10 torches","10 rations","Outre","Corde de chanvre (15 m)"],
  "sac d'exploration souterraine":["Sac à dos","Pied-de-biche","Marteau (outil)","10 pitons","10 torches","Boîte d'amadou","10 rations","Outre","Corde de chanvre (15 m)"],
@@ -7008,7 +7021,7 @@ function applyMeta(m, said){
     const mg = x.match(/\+\s*(\d)/); const lim = G.niveau>=11 ? 3 : G.niveau>=5 ? 2 : 1;
     if(mg && +mg[1] > lim){ const y = x.replace(/\+\s*\d/, "+"+lim); logJ("sys", `Objet trop puissant pour ton niveau : « ${esc(x)} » devient « ${esc(y)} ».`); x = y; }
     if(encMode()!=="off"){ const e = encInfo(), w = kgOf(x); if(w > 0.2 && e.load + w > e.max){ logJ("sys", `Trop lourd : « ${esc(x)} » (${kgTxt(w)}) reste sur place ; tu portes déjà ${kgTxt(e.load)} et ne peux dépasser ${kgTxt(e.max)}. Allège-toi ou trouve une monture.`); return; } }
-    addItem(x); logJ("sys","Obtenu : "+esc(x)); });
+    const vq = vivresQ(x); addItem(x); logJ("sys", vq ? `Obtenu : ${esc(x)} (+${vq} ration${vq>1?"s":""}, stock : ${esc(G.inv.find(y=>/^\d+ rations?$/.test(y))||"")})` : "Obtenu : "+esc(x)); });
   armsMeta(m, said);
   /* Arme donnée ou confiée dans le récit sans "retirer" du MJ : la page la retire (sinon elle resterait utilisable en combat) */
   try{ const wq1 = G.inv.filter(isWeaponItem), gone = new Set(wq0.filter(x=>wq1.filter(y=>y===x).length < wq0.filter(y=>y===x).length).map(x=>itemBase(x).split(" ")[0]));
@@ -7168,7 +7181,7 @@ function rencName(R, art){ const s = R.nom.toLowerCase(), f = beastOf(R.nom).g==
   return art==="indef" ? (f ? "une " : "un ") + s : s; }
 function rencBest(names){ return names.map(n=>Object.assign({n}, checkBonus("competence", n))).sort((a,b)=>b.b-a.b)[0]; }
 function rationIdx(){ return G.inv.findIndex(x=>{ const c = consoOf(x); return c && c.meal; }); }
-function addRation(){ const k = G.inv.findIndex(x=>/^\d+ rations?$/i.test(String(x).trim())); if(k>=0){ G.inv[k] = (+String(G.inv[k]).match(/^\d+/)[0] + 1) + " rations"; refreshGear(); } else addItem("Ration (1 jour)"); }
+function addRation(){ addVivres("1 ration"); }
 /* Tirage : seulement hors des sentiers, plus souvent en voyage, la nuit et au repos long */
 function rencRoll(action){
   const route = G.terrain==="route"; if((!terrWild() && !route) || G.statut!=="ok") return null;

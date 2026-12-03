@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.156.11 — 2026-12-03
+- Corrections et améliorations : les vivres reçus s'ajoutent à ton stock de rations.
+
 ## 0.156.10 — 2026-12-03
 - Corrections et améliorations : écran de partie.
 

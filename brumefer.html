@@ -88,7 +88,7 @@ section.panel{min-width:0}
 .chip-al:hover{border-color:var(--al);background:color-mix(in srgb, var(--al) 20%, var(--surface))}
 .chip-al.al-mine{border-width:3px}
 .chip.sel{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.chip.fix{background:var(--sunk);border-style:dashed;cursor:default;color:var(--muted)}
+.chip.fix{background:transparent;border-color:color-mix(in srgb, var(--good) 55%, var(--line));cursor:default;color:var(--ink)}.chip.fix::before{content:"✓";color:var(--good);font-weight:700;margin-right:5px}
 .chip:disabled:not(.fix){opacity:.4;cursor:not-allowed}
 .chip small{opacity:.75}
 
@@ -500,7 +500,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.155.8</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.155.9</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -916,6 +916,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.155.9","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
 {"v":"0.155.8","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
 {"v":"0.155.7","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
 {"v":"0.155.6","d":"2026-12-03","items":["Corrections et améliorations : journal des versions."]},
@@ -2364,10 +2365,10 @@ function vSkills(){
   const c=C(), fixed=fixedSkills(), fixedN=new Set(fixed.map(x=>x[0])), fc=freeCount();
   let h=`<h2>Compétences</h2><p class="lede">Une compétence maîtrisée ajoute ton bonus de maîtrise (+2) aux tests concernés.</p>`;
   h+=`<div class="detail" style="margin-top:0"><div class="sub"><span class="lbl">Déjà acquises</span><div class="chips">${fixed.length?fixed.map(x=>`<span class="chip fix">${x[0]} <small>${x[1]}</small></span>`).join(""):`<span class="lede" style="margin:0">Aucune pour l'instant.</span>`}</div></div>`;
-  h+=`<div class="sub"><span class="lbl">Compétences de ${c.nom.toLowerCase()} <span class="counter ${S.cs.length===c.pick?"ok":""}">${S.cs.length}/${c.pick}</span></span><div class="chips">${c.list.map(s=>{ const fx=fixedN.has(s), on=S.cs.includes(s), inFree=S.fs.includes(s);
-    return `<button type="button" class="chip ${on?"sel":""} ${fx?"fix":""}" data-act="cs" data-v="${s}" ${fx||inFree||(!on&&S.cs.length>=c.pick)?"disabled":""}>${s} <small>${ABS[SKILLS.find(k=>k[0]===s)[1]]}</small></button>`; }).join("")}</div></div>`;
+  h+=`<div class="sub"><span class="lbl">Compétences de ${c.nom.toLowerCase()} <span class="counter ${S.cs.length===c.pick?"ok":""}">${S.cs.length}/${c.pick}</span></span><div class="chips">${c.list.map(s=>{ const inFree=S.fs.includes(s), fx=fixedN.has(s)||inFree, on=S.cs.includes(s);
+    return `<button type="button" class="chip ${on?"sel":""} ${fx?"fix":""}" data-act="cs" data-v="${s}" ${fx||(!on&&S.cs.length>=c.pick)?"disabled":""} ${fx?`title="Déjà maîtrisée"`:""}>${s} <small>${ABS[SKILLS.find(k=>k[0]===s)[1]]}</small></button>`; }).join("")}</div></div>`;
   if(fc) h+=`<div class="sub"><span class="lbl">Compétences libres <span class="counter ${S.fs.length===fc?"ok":""}">${S.fs.length}/${fc}</span></span><div class="chips">${SKN.map(s=>{ const fx=fixedN.has(s)||S.cs.includes(s), on=S.fs.includes(s);
-    return `<button type="button" class="chip ${on?"sel":""} ${fx?"fix":""}" data-act="fs" data-v="${s}" ${fx||(!on&&S.fs.length>=fc)?"disabled":""}>${s}</button>`; }).join("")}</div></div>`;
+    return `<button type="button" class="chip ${on?"sel":""} ${fx?"fix":""}" data-act="fs" data-v="${s}" ${fx||(!on&&S.fs.length>=fc)?"disabled":""} ${fx?`title="Déjà maîtrisée"`:""}>${s}</button>`; }).join("")}</div></div>`;
   if(c.expertise){ const ps=[...profSet()].sort((a,b)=>a.localeCompare(b,"fr"));
     h+=`<div class="sub"><span class="lbl">Expertise : bonus doublé (+4) <span class="counter ${S.ex.length===2?"ok":""}">${S.ex.length}/2</span></span><div class="chips">${ps.map(s=>`<button type="button" class="chip ${S.ex.includes(s)?"sel":""}" data-act="ex" data-v="${s}" ${!S.ex.includes(s)&&S.ex.length>=2?"disabled":""}>${s}</button>`).join("")}</div></div>`; }
   h+=`</div>`;

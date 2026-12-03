@@ -2,8 +2,11 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.155.6 — 2026-12-03
+- Corrections et améliorations : journal des versions.
+
 ## 0.155.5 — 2026-12-03
-- Maître du jeu : consignes allégées ; en narration Soignée, le récit s'étoffe quand la scène le mérite
+- Améliorations : le maître du jeu suit des consignes allégées ; en narration Soignée, le récit s'étoffe quand la scène le mérite.
 
 ## 0.155.4 — 2026-11-30
 - Corrections et améliorations : l'Emprise gagnée par erreur pendant une nuit de repos est annulée

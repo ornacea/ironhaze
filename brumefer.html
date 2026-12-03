@@ -228,16 +228,16 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .top-actions .chips{margin-right:6px}
 
 /* ===== Partie ===== */
-.hud{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding-block:14px;border-bottom:1px solid var(--line);margin-bottom:14px}
-.hud .who h2{font-size:1.5rem}
+.hud{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding-block:8px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.hud .who{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline}.hud .who>*{grid-column:1/-1}.hud .who h2{grid-column:1;font-size:var(--fs-lg);line-height:1.2}.hud .who .align{grid-row:1;grid-column:2;white-space:nowrap}
 .hud .who p{margin:0;color:var(--muted);font-size:var(--fs-ui)}
 .hpbar{min-width:180px;flex:1 1 180px;max-width:320px}
 .hpbar .lbl{display:flex;justify-content:space-between;font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
-.hpbar .bar{height:10px;border-radius:999px;background:var(--sunk);overflow:hidden;border:1px solid var(--line)}
+.hpbar .bar{height:8px;border-radius:999px;background:var(--sunk);overflow:hidden;border:1px solid var(--line)}
 .hpbar .bar i{display:block;height:100%;background:var(--good);transition:width .3s}
 .hpbar .bar i.low{background:var(--warn)}
 .hpbar .bar i.crit{background:var(--accent)}
-.hpbar .emp-lbl{margin-top:6px;cursor:help}
+.hpbar .emp-lbl{margin-top:3px;cursor:help}
 .nent-oubli{color:var(--muted);filter:blur(.3px);cursor:help}
 .stat{display:grid;text-align:center;font-variant-numeric:tabular-nums}
 .stat small{font-size:var(--fs-sm);font-family:var(--f-label);letter-spacing:.03em;color:var(--muted)}
@@ -252,7 +252,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .gnotes,.gside{grid-template-columns:minmax(0,1fr);overflow-x:hidden}
 .gnotes h4{font-family:var(--f-display);font-size:var(--fs-md);color:var(--brass);border-bottom:1px solid var(--line);padding-bottom:2px;margin:4px 0 6px}
 .tbox{display:flex;gap:10px;align-items:center;border-radius:var(--r);padding:8px 10px;margin-bottom:10px;border:1px solid var(--line);color:#1C2130}
-.hud .tbox{margin-bottom:0;padding:6px 10px;flex:0 1 auto}
+.hud .tbox{margin-bottom:0;padding:4px 10px;flex:0 1 auto}.hud .tic{font-size:1.6rem;width:2rem}
 .tbox b{display:block;font-size:var(--fs-ui);line-height:1.2}.tbox small{display:block;font-size:var(--fs-xs);opacity:.85;line-height:1.3}.tbox .tmet{font-style:italic}
 .tic{position:relative;font-size:1.9rem;line-height:1;flex-shrink:0;width:2.3rem;text-align:center}.twi{position:absolute;right:-6px;bottom:-6px;font-size:1.05rem}
 .tbox{background:linear-gradient(135deg,var(--t1),var(--t2))}
@@ -358,6 +358,11 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .play{min-width:0;display:grid;gap:12px}
 /* écran large : la colonne de jeu occupe au moins la hauteur de l'écran ; la narration garde sa hauteur habituelle et s'allonge dans la place que le dock laisse */
 @media (min-width:901px){.play{display:flex;flex-direction:column;min-height:calc(100vh - 24px);min-height:calc(100dvh - 24px)}.play>.journal{flex:1 0 min(58vh,620px);height:auto}}
+@media (min-width:901px) and (min-height:760px){.play{position:sticky;top:calc(var(--hudH,0px) + 12px);min-height:0;height:calc(100vh - var(--hudH,0px) - 24px);height:calc(100dvh - var(--hudH,0px) - 24px)}.play>.journal{flex:1 1 0;min-height:220px}.play>:not(.journal){flex-shrink:0}}
+/* écran large et assez haut (760 px) : le HUD reste en haut, les colonnes se calent dessous et remplissent l'écran ; la molette ne passe plus d'une colonne à la page (--hudH : hauteur du HUD, posée par grender) */
+@media (min-width:901px) and (min-height:760px){#game .hud{position:sticky;top:0;z-index:5;background:var(--bg)}#game .gside{top:calc(var(--hudH,0px) + 12px);max-height:calc(100vh - var(--hudH,0px) - 24px);max-height:calc(100dvh - var(--hudH,0px) - 24px);overscroll-behavior:contain}#game .journal{overscroll-behavior:contain}}
+@media (min-width:901px){#game .gside,#game .journal{overscroll-behavior:contain}}@media (min-width:1200px){#game .gnotes{overscroll-behavior:contain}}
+@media (min-width:1200px) and (min-height:760px){#game .gnotes{top:calc(var(--hudH,0px) + 12px);max-height:calc(100vh - var(--hudH,0px) - 24px);max-height:calc(100dvh - var(--hudH,0px) - 24px);overscroll-behavior:contain}}
 .journal{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;height:min(58vh,620px);min-height:280px;overflow-y:auto;overflow-anchor:none;display:flex;flex-direction:column;gap:10px}
 .j-mj{font-size:var(--fs-md);line-height:1.62;max-width:68ch}
 .j-mj p{margin:0 0 8px}
@@ -941,7 +946,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
-{"v":"0.156.11","d":"2026-12-03","items":["Corrections et améliorations : les vivres reçus s'ajoutent à ton stock de rations."]},
+{"v":"0.156.11","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.10","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.9","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.8","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
@@ -3551,19 +3556,7 @@ function gainXP(n, suf){
   if(G.niveau<MAXLVL && G.xp>=XP_LVL[G.niveau] && !G.lvlPending){ G.lvlPending = true; logJ("sys",`Tu as assez d'expérience pour passer au niveau ${G.niveau+1}. Utilise « Monter de niveau » en haut de l'écran.`);
     try{ if(!G.mcHint && mcOpen() && mcChoices().some(x=>x.ok)){ G.mcHint = true; logJ("sys","Tes caractéristiques permettent désormais le <b>multiclassage</b> : tu pourras le choisir à ce passage de niveau ou à un suivant."); } }catch(e){} }
 }
-/* Vivres reçus (rations, vivres, provisions) : ils grossissent la pile « N rations » au lieu d'ajouter une ligne */
-function vivresQ(x){ const s = String(x||"").trim(), n = norm(s).replace(/[’`]/g,"'");
-  if(!/\b(rations?|vivres|provisions?)\b/.test(n) || packOf(s)) return 0;
-  const W = "(\\d+|" + Object.keys(QTY_W).join("|") + ")", v = w => /^\d+$/.test(w) ? +w : QTY_W[w];
-  const m = n.match(new RegExp("^" + W + "\\s")) || n.match(/[×x]\s*(\d+)\s*$/) || n.match(new RegExp("\\b" + W + "\\s*(?:jours?|repas)\\b"));
-  return Math.max(1, Math.min(99, m ? v(m[1]) || 1 : 1)); }
-function addVivres(it){ const q = vivresQ(it); if(!q) return 0;
-  const ks = G.inv.map((x,k)=>vivresQ(x) ? k : -1).filter(k=>k>=0), tot = q + ks.reduce((a,k)=>a + vivresQ(G.inv[k]), 0), nm = qtyStr(tot, "rations");
-  const old = ks.map(k=>String(G.inv[k]).trim());
-  if(ks.length){ G.inv[ks[0]] = nm; ks.slice(1).reverse().forEach(k=>G.inv.splice(k,1)); } else G.inv.push(nm);
-  if(G.sac && G.sac.some(y=>old.includes(String(y).trim()))) G.sac = G.sac.filter(y=>!old.includes(String(y).trim())).concat(nm);   /* la pile reste au sac */
-  G.invNew = (G.invNew||[]).filter(y=>!old.includes(y)).concat(nm); refreshGear(); return q; }
-function addItem(it){ if(!it) return; const cv = coinValue(it); if(cv!=null){ G.cu = (G.cu||0) + cv; return; } if(addVivres(it)) return; G.inv.push(String(it)); (G.invNew = G.invNew||[]).push(String(it)); refreshGear(); }
+function addItem(it){ if(!it) return; const cv = coinValue(it); if(cv!=null){ G.cu = (G.cu||0) + cv; return; } G.inv.push(String(it)); (G.invNew = G.invNew||[]).push(String(it)); refreshGear(); }
 const PACKS = {
  "sac d'explorateur":["Sac à dos","Sac de couchage","Gamelle","Boîte d'amadou","10 torches","10 rations","Outre","Corde de chanvre (15 m)"],
  "sac d'exploration souterraine":["Sac à dos","Pied-de-biche","Marteau (outil)","10 pitons","10 torches","Boîte d'amadou","10 rations","Outre","Corde de chanvre (15 m)"],
@@ -7021,7 +7014,7 @@ function applyMeta(m, said){
     const mg = x.match(/\+\s*(\d)/); const lim = G.niveau>=11 ? 3 : G.niveau>=5 ? 2 : 1;
     if(mg && +mg[1] > lim){ const y = x.replace(/\+\s*\d/, "+"+lim); logJ("sys", `Objet trop puissant pour ton niveau : « ${esc(x)} » devient « ${esc(y)} ».`); x = y; }
     if(encMode()!=="off"){ const e = encInfo(), w = kgOf(x); if(w > 0.2 && e.load + w > e.max){ logJ("sys", `Trop lourd : « ${esc(x)} » (${kgTxt(w)}) reste sur place ; tu portes déjà ${kgTxt(e.load)} et ne peux dépasser ${kgTxt(e.max)}. Allège-toi ou trouve une monture.`); return; } }
-    const vq = vivresQ(x); addItem(x); logJ("sys", vq ? `Obtenu : ${esc(x)} (+${vq} ration${vq>1?"s":""}, stock : ${esc(G.inv.find(y=>/^\d+ rations?$/.test(y))||"")})` : "Obtenu : "+esc(x)); });
+    addItem(x); logJ("sys","Obtenu : "+esc(x)); });
   armsMeta(m, said);
   /* Arme donnée ou confiée dans le récit sans "retirer" du MJ : la page la retire (sinon elle resterait utilisable en combat) */
   try{ const wq1 = G.inv.filter(isWeaponItem), gone = new Set(wq0.filter(x=>wq1.filter(y=>y===x).length < wq0.filter(y=>y===x).length).map(x=>itemBase(x).split(" ")[0]));
@@ -7181,7 +7174,7 @@ function rencName(R, art){ const s = R.nom.toLowerCase(), f = beastOf(R.nom).g==
   return art==="indef" ? (f ? "une " : "un ") + s : s; }
 function rencBest(names){ return names.map(n=>Object.assign({n}, checkBonus("competence", n))).sort((a,b)=>b.b-a.b)[0]; }
 function rationIdx(){ return G.inv.findIndex(x=>{ const c = consoOf(x); return c && c.meal; }); }
-function addRation(){ addVivres("1 ration"); }
+function addRation(){ const k = G.inv.findIndex(x=>/^\d+ rations?$/i.test(String(x).trim())); if(k>=0){ G.inv[k] = (+String(G.inv[k]).match(/^\d+/)[0] + 1) + " rations"; refreshGear(); } else addItem("Ration (1 jour)"); }
 /* Tirage : seulement hors des sentiers, plus souvent en voyage, la nuit et au repos long */
 function rencRoll(action){
   const route = G.terrain==="route"; if((!terrWild() && !route) || G.statut!=="ok") return null;
@@ -8286,8 +8279,15 @@ function jWire(j){ if(j._wired) return; j._wired = true;
 function setView(v){
   VIEW = v; $("forge").hidden = v!=="forge"; $("game").hidden = v!=="jeu"; $("forge-actions").hidden = v!=="forge";
   $("nav-forge").classList.toggle("sel", v==="forge"); const ng = $("nav-game"); ng.hidden = !G; const gs = $("nav-set"); if(gs) gs.hidden = !G; const gv = $("nav-sav"); if(gv) gv.hidden = !G; const gm = $("nav-mem"); if(gm) gm.hidden = !G; ng.classList.toggle("sel", v==="jeu");
-  slotsView(); if(v==="jeu") grender(); window.scrollTo({top:0});
+  slotsView(); if(v==="jeu") grender();
+  /* partie sur écran large : la page se place sur le HUD, les colonnes remplissent le reste de l'écran */
+  const hd = v==="jeu" && shellOn() ? document.querySelector("#game .hud") : null;
+  window.scrollTo({top: hd ? Math.max(0, hd.getBoundingClientRect().top + scrollY) : 0});
 }
+/* hauteur du HUD, pour caler les colonnes de la partie dessous */
+function shellOn(){ return innerWidth > 900 && innerHeight >= 760; }
+function hudH(){ const hd = document.querySelector("#game .hud"); document.documentElement.style.setProperty("--hudH", (hd && shellOn() ? hd.offsetHeight : 0) + "px"); }
+window.addEventListener("resize", ()=>{ if(G) hudH(); });
 function grender(){
   if(!G){ setView("forge"); return; }
   { const sd = document.getElementById("set-dlg"); if(sd && sd.open) setFill(); }
@@ -8314,6 +8314,7 @@ function grender(){
   jfill(oldJ, jPos);
   keep.forEach(([id,v,f])=>{ const el = document.getElementById(id); if(el && !el.value){ el.value = v; if(f){ el.focus(); try{ el.setSelectionRange(v.length, v.length); }catch(e){} } } });
   const dk = document.getElementById("dock"); if(dk) autogrow(dk);
+  hudH();
 }
 const jrow = x=>`<div class="j-${x.k}">${x.t}</div>`;
 function jfill(old, pos){ const el = document.getElementById("journal"); if(!el) return; const J = G.journal;

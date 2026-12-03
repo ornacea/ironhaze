@@ -500,7 +500,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.155.10</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.155.11</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -916,6 +916,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.155.11","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
 {"v":"0.155.10","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
 {"v":"0.155.9","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
 {"v":"0.155.8","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
@@ -1779,8 +1780,8 @@ const CU_PA = 100, CU_PO = 10000;
 function moneySplit(cu){ cu = Math.max(0, Math.round(+cu||0)); return {po:Math.floor(cu/CU_PO), pa:Math.floor(cu%CU_PO/CU_PA), pc:cu%CU_PA}; }
 function money(cu){ const m = moneySplit(cu), parts = [];
   if(m.po) parts.push(`<span class="mn">${m.po.toLocaleString("fr-FR")}<i class="coin po" aria-hidden="true"></i></span>`);
-  if(m.po||m.pa) parts.push(`<span class="mn">${m.pa}<i class="coin pa" aria-hidden="true"></i></span>`);
-  parts.push(`<span class="mn">${m.pc}<i class="coin pc" aria-hidden="true"></i></span>`);
+  if(m.pa) parts.push(`<span class="mn">${m.pa}<i class="coin pa" aria-hidden="true"></i></span>`);
+  if(m.pc||!parts.length) parts.push(`<span class="mn">${m.pc}<i class="coin pc" aria-hidden="true"></i></span>`);
   return `<span class="money" title="${moneyTxt(cu)}" aria-label="${moneyTxt(cu)}">${parts.join("")}</span>`; }
 function moneyTxt(cu){ const m = moneySplit(cu), p = []; if(m.po) p.push(m.po+" po"); if(m.pa) p.push(m.pa+" pa"); if(m.pc||!p.length) p.push(m.pc+" pc"); return p.join(" "); }
 const COIN_RE = /^\s*(\d+)\s*(pi[eè]ces?\s+d['’]\s*or|po|pi[eè]ces?\s+d['’]\s*argent|pa|pi[eè]ces?\s+de\s+cuivre|pc)\s*$/i;
@@ -2261,20 +2262,20 @@ function render(){
   if(S.step>lim) S.step=lim;
   $("steps").innerHTML = STEPS.map((n,i)=>`<button type="button" class="step ${i===S.step?"cur":""} ${i<lim&&i!==S.step?"done":""}" data-act="goto" data-v="${i}" ${i>lim?"disabled":""}><b>${i+1}</b>${n}</button>`).join("");
   const libre = typeof G!=="undefined" && !G && S.step===0 && !(S.name && S.name.trim()) && !S.race;
-  $("panel").innerHTML = (libre ? `<div class="detail io loadbox"><h3>Récupérer une partie</h3><p class="lede" style="margin:0">L'emplacement ${SLOT} est libre. Charge un fichier de sauvegarde (.txt, téléchargé depuis Sauvegarde dans la partie) ou un fichier de héros pour le reprendre dans cet emplacement. Sinon, forge un nouveau héros ci-dessous.</p><div class="top-actions">${fileBtn("slot", "Charger un fichier .txt dans l'emplacement "+SLOT)}</div></div>` : "")
+  $("panel").innerHTML = (libre ? `<div class="detail io loadbox"><h3>Charger une partie</h3><p class="lede" style="margin:0">L'emplacement ${SLOT} est libre. Charge un fichier de sauvegarde (.txt, téléchargé depuis Sauvegarde dans la partie) ou un fichier de héros pour le reprendre dans cet emplacement. Sinon, forge un nouveau héros ci-dessous.</p><div class="top-actions">${fileBtn("slot", "Charger un fichier .txt dans l'emplacement "+SLOT)}</div></div>` : "")
     + [vRace,vClass,vAbil,vBg,vSkills,vEquip,vSpells,vId,vSheet][S.step]() + (S.step<8?navRow():"");
   autogrow($("panel"));
   ledger();
 }
 function autogrow(root){ (root||document).querySelectorAll("textarea.autogrow").forEach(t=>{ t.style.height="auto"; t.style.height=(t.scrollHeight+2)+"px"; }); }
 window.addEventListener("resize", ()=>autogrow());
-function navRow(){ const w=why(S.step); return `<div class="navrow"><button type="button" class="btn ghost" data-act="prev" ${S.step===0?"disabled":""}>Retour</button><span class="why">${esc(w)}</span><button type="button" class="btn primary" data-act="next" ${w?"disabled":""}>${S.step===7?"Voir la fiche":"Continuer"}</button></div>`; }
+function navRow(){ const w=why(S.step); return `<div class="navrow"><button type="button" class="btn ghost" data-act="prev" ${S.step===0?'disabled style="visibility:hidden"':""}>Retour</button><span class="why">${esc(w)}</span><button type="button" class="btn primary" data-act="next" ${w?"disabled":""}>${S.step===7?"Voir la fiche":"Continuer"}</button></div>`; }
 function bonusText(b){ if(Object.keys(b).length===6) return "+1 partout"; return Object.entries(b).map(([k,v])=>ABS[k]+" +"+v).join(", "); }
 
 function vRace(){
   const r=R();
   let h=`<h2>Ton peuple</h2><p class="lede">${S.bg52 ? "Ton peuple fixe ta vitesse, ta taille et quelques dons de naissance. Tes bonus de caractéristiques viennent de ton historique." : "Ton peuple fixe tes bonus de caractéristiques, ta vitesse et quelques dons de naissance."}</p><div class="cards races">`;
-  h+=raceList().map(x=>`<button type="button" class="card ${S.race===x.id?"sel":""}" data-act="race" data-v="${x.id}">${S.bg52 ? "" : `<span class="tag">${bonusText(x.bonus)+(x.heChoice?", +1 ×2 au choix":"")}</span>`}<h3>${x.nom}</h3><p>${x.desc}</p><span class="meta">${String(x.vit).replace(".",",")} m · taille ${x.taille}${x.vision?` · vision ${x.vision} m`:""}</span></button>`).join("");
+  h+=raceList().map(x0=>{ const x = S.bg52 && RACE52[x0.id] ? Object.assign({}, x0, RACE52[x0.id]) : x0; return `<button type="button" class="card ${S.race===x.id?"sel":""}" data-act="race" data-v="${x.id}">${S.bg52 ? "" : `<span class="tag">${bonusText(x.bonus)+(x.heChoice?", +1 ×2 au choix":"")}</span>`}<h3>${x.nom}</h3><p>${x.desc}</p><span class="meta">${String(x.vit).replace(".",",")} m · taille ${x.taille}${x.vision?` · vision ${x.vision} m`:""}</span></button>`; }).join("");
   h+=`</div>`;
   if(r){
     h+=`<div class="detail"><h3>${r.nom}</h3><ul class="traits">${raceTraits(r).map(t=>`<li><b>${t[0]}.</b> ${t[1]}</li>`).join("")}<li><b>Langues.</b> ${r.langues}</li></ul>`;
@@ -2337,7 +2338,7 @@ function vAbil(){
 
 function vBg(){
   const b=BG(), r=R();
-  let h=`<h2>Genre, alignement et historique</h2><p class="lede">Qui tu es et d'où tu viens. Ton genre, ton alignement, puis 2 compétences et 2 maîtrises d'outils ou langues du Manuel des joueurs déterminent le nom de ton archétype d'historique et ta bourse de départ.</p>`;
+  let h=`<h2>Ton historique</h2><p class="lede">Qui tu es et d'où tu viens. Ton genre, ton alignement, puis 2 compétences et 2 maîtrises d'outils ou langues du Manuel des joueurs déterminent le nom de ton archétype d'historique et ta bourse de départ.</p>`;
   h+=`<div class="sub"><span class="lbl">Genre</span><div class="chips">${GENRES.map(g=>`<button type="button" class="chip ${S.genre===g?"sel":""}" data-act="sgenre" data-v="${g}">${g}</button>`).join("")}</div></div>`;
   h+=`<div class="sub" style="margin-top:10px"><span class="lbl">Alignement</span><div class="align-grid">${ALIGN.map(a=>`<button type="button" class="al-c ${S.align===a?"sel":""}" style="${alStyle(a)}" data-act="salign" data-v="${a}"><b><span class="al-sw"></span>${a}</b><small>${ALIGN_TXT[a]}</small></button>`).join("")}</div></div>`;
   const rs=r?r.skills:[], bs=bgSkills(), bt=bgTools(), kl=knownLangs();
@@ -2412,6 +2413,7 @@ function vEquip(){
 function vSpells(){
   const c=C(), r=R(), ca=CA(), n=spellNeeds();
   let h=`<h2>Sorts</h2>`;
+  if(ca || (r&&r.cantrip)) h+=`<p class="lede">Choisis les sorts de ton héros. Chaque compteur indique combien en prendre.</p>`;
   if(ca){
     const mode = ca.mode==="connus"?"Sorts connus":ca.mode==="prepares"?"Sorts préparés (tu pourras en changer après un repos long)":"Grimoire : six sorts inscrits";
     h+=`<div class="detail"><h3>Magie</h3><p class="lede" style="margin:0">Tu lances tes sorts avec ${ABN[ca.ab].toLowerCase()} : DD de sauvegarde ${8+PROF+M(ca.ab)}, attaque ${sg(PROF+M(ca.ab))}. ${ca.slots} emplacement${ca.slots>1?"s":""} de niveau 1.</p>`;
@@ -2422,7 +2424,7 @@ function vSpells(){
   } else if(c.id==="paladin"||c.id==="rodeur"){
     h+=`<p class="lede">Ta magie s'éveillera au niveau 2.</p>`;
   }
-  if(r&&r.cantrip) h+=`<div class="detail"><div class="sub"><span class="lbl">${S.bg52 ? `Sort mineur du lignage (${ABN[linAb()]})` : "Sort mineur elfique (Intelligence)"}</span><div class="spells">${WIZ0.map(s=>spellBtn(s,"rc",S.rc===s,S.cantrips.includes(s))).join("")}</div></div></div>`;
+  if(r&&r.cantrip) h+=`<div class="detail"><div class="sub"><span class="lbl">${S.bg52 ? `Sort mineur du lignage (${ABN[linAb()]})` : "Sort mineur elfique (Intelligence)"} <span class="counter ${S.rc?"ok":""}">${S.rc?1:0}/1</span></span><div class="spells">${WIZ0.map(s=>spellBtn(s,"rc",S.rc===s,S.cantrips.includes(s))).join("")}</div></div></div>`;
   if(!ca && !(c.id==="paladin"||c.id==="rodeur") && !(r&&r.cantrip)) h+=`<p class="lede">Ta classe ne lance pas de sorts. Tu peux continuer.</p>`;
   return h;
 }
@@ -2893,7 +2895,7 @@ function vSheet(){
   const pr=ch.perso; if(pr.apparence||pr.trait||pr.ideal||pr.lien||pr.defaut) h+=`<div class="blk"><h4>Personnalité</h4><div class="prose">${[["Apparence",pr.apparence],["Trait",pr.trait],["Idéal",pr.ideal],["Lien",pr.lien],["Défaut",pr.defaut]].filter(x=>x[1]).map(x=>`<p><b>${x[0]} :</b> ${esc(x[1])}</p>`).join("")}</div></div>`;
   h+=`</div></div></div>`;
   h+=`<div class="navrow"><button type="button" class="btn ghost" data-act="prev">Modifier</button><div class="top-actions"><button type="button" class="btn" data-act="herodl">Télécharger le héros (.txt)</button><button type="button" class="btn primary" data-act="enter">Entrer à Brumefer</button></div></div>`;
-  h+=`<div class="detail io"><h3>Fichier du héros</h3><p class="lede" style="margin:0">Ton héros est gardé automatiquement, sur cet appareil et en ligne quand la pastille ☁ En ligne s'affiche. Télécharge-le en fichier .txt pour le garder ailleurs, ou charge un fichier de héros pour le reprendre.</p><div class="top-actions">${fileBtn("hero", "Importer un héros (.txt)")}</div></div>`;
+  h+=`<div class="detail io"><h3>Fichier du héros</h3><p class="lede" style="margin:0">Ton héros est gardé automatiquement, sur cet appareil et en ligne quand la pastille ☁ En ligne s'affiche. Télécharge-le en fichier .txt pour le garder ailleurs, ou charge un fichier de héros pour le reprendre.</p><div class="top-actions">${fileBtn("hero", "Charger un héros (.txt)")}</div></div>`;
   return h;
 }
 
@@ -3068,7 +3070,7 @@ document.addEventListener("click",e=>{
       if(o && o.hero && Array.isArray(o.journal)){ jSan(o); G = o; busy = false; try{ migrate(); }catch(err){ console.error(err); } gsave(); slotSum(); setView("jeu"); grender(); toast(`Partie de ${G.hero.nom||"ton héros"} chargée dans l'emplacement ${SLOT}.`); return; }
       const st = o && (o._creation || o); if(st && typeof st==="object" && "race" in st){ S = Object.assign(blank(), st); S.step = reach(); toast("Héros chargé dans la forge : entre à Brumefer pour commencer."); break; }
       toast("Ce fichier n'est ni une sauvegarde ni un héros de Brumefer."); return; }
-    case "import": { try{ const o=el._data; const st=o._creation||o; if(!st||!("race" in st)) throw 0; S=Object.assign(blank(),st); S.step=reach(); toast("Héros importé."); }catch(err){ toast("Ce fichier n'est pas un héros de Brumefer valide."); return; } break; }
+    case "import": { try{ const o=el._data; const st=o._creation||o; if(!st||!("race" in st)) throw 0; S=Object.assign(blank(),st); S.step=reach(); toast("Héros chargé."); }catch(err){ toast("Ce fichier n'est pas un héros de Brumefer valide."); return; } break; }
     default: return;
   }
   render();

@@ -276,7 +276,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .j-check{font-size:.8rem;color:var(--muted);margin-top:6px}
 .sp-grp .arms-btn{float:right;margin-top:-3px}
 .inv-dep{opacity:.8}
-.alsec{--alhm:#1D5FD1;margin-top:14px}.alsec .alhm{filter:saturate(.72)}.res-note{margin:6px 0 0;font-size:var(--fs-sm)}.res-note b{font-weight:600;color:var(--ink)}
+.alsec{--alhm:#1D5FD1;margin-top:14px}.alsec .alhm{filter:saturate(.72)}.ndom{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.res-note{margin:6px 0 0;font-size:var(--fs-sm)}.res-note b{font-weight:600;color:var(--ink)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .alsec{--alhm:#4C8DF6}}:root[data-theme="dark"] .alsec{--alhm:#4C8DF6}
 .alhm-wrap{margin:4px 0 6px}
 .alhm{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
@@ -531,7 +531,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.14</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.15</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -947,6 +947,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.15","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.14","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.13","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.12","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
@@ -5694,7 +5695,6 @@ function notesView(){ const N = notesG(), isNew = isNewNote;
   else { const mp = N.cartes[cur];
     h += `<div class="maptabs">${mapSelect(M, cur, N.cur)}${mp.atlas?"":`<button type="button" class="ndel" data-g="ndel" data-v="c:${esc(cur)}" title="Supprimer la carte ${esc(mp.nom)}" aria-label="Supprimer la carte ${esc(mp.nom)}">×</button>`}</div>`;
     h += `<div class="mapbox"><button type="button" class="btn sm mapbig" data-g="mapbig">Agrandir</button>${mapBody(mp)}`; }
-  { let dv = ""; try{ dv = domView(); }catch(e){} if(dv || (G && G.hero)) h += `<div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn sm ghost" data-g="domwin" data-v="reputation" title="Ton prestige et ton infamie à Brumefer">Réputation</button>${dv ? `<button type="button" class="btn sm ghost" data-g="domwin" data-v="titres" title="Tes titres et leurs avantages">Titres <small>${titres().length}</small></button>` : ""}</div>${dv ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn sm ghost" data-g="domwin" data-v="domaines" title="Tes domaines, les biens à vendre et le travail sur place">Domaines <small>${doms().length}</small></button></div>` : ""}`; }
   h += `</details>`;
   SEC.map = h; h = h0; }
   SEC.lieux = `<details class="nsec" open><summary>Lieux <small>${Lx.length}</small></summary>${Lx.length?Lx.map(([k,l])=>`<div class="nent"><button type="button" class="ndel" data-g="ndel" data-v="l:${esc(k)}" title="Retirer ${esc(l.nom)} du carnet et des cartes" aria-label="Retirer ${esc(l.nom)}">×</button><b>${esc(l.nom)}</b>${l.etat?` <small class="ltag">${ATL_LBL[l.etat]}</small>`:""}${isNew("l:"+k)||(l.nw&&isNew(l.nw))?` <span class="badge-new">nouveau</span>`:""}${l.info||l.carte?`<small>${esc(l.info||"")}${l.carte?`${l.info?" · ":""}carte : ${esc(l.carte)}`:""}</small>`:""}</div>`).join(""):`<p class="lede">Aucun lieu noté.</p>`}</details>`;
@@ -5704,8 +5704,10 @@ function notesView(){ const N = notesG(), isNew = isNewNote;
     const zb = prisClos() ? 0 : prisCount().zz, zh = hg ? prisHGCount() : 0;
     const grp = (id, t, n, body) => { const shut = (N.pg||{})[id]; return `<details class="ngrpd" ${shut?"":"open"}><summary class="sp-grp ngrp" data-g="pgrp" data-v="${id}">${t}${n ? ` <small title="encore sous son emprise">${n}</small>` : ""}</summary>${body}</details>`; };
     SEC.pris = bf || hg ? `<details class="nsec" open><summary>Pris de la Brume${zb ? ` <small>${zb} sous son emprise</small>` : ""}</summary>${hg ? grp("pris-bf", "Brumefer", zb, bf) + grp("pris-hg", "Haut-Givre", zh, hg) : bf}</details>` : ""; }
-  /* Ordre du carnet : Divers, Cartes, Intrigue, Pris de la Brume, Personnages, Lieux, Corriger le carnet (l'alignement est sur la fiche du héros) */
-  h += SEC.div + SEC.map + SEC.intr + SEC.pris + SEC.pnj + SEC.lieux + SEC.corr;
+  /* Réputation, titres et domaines : une rangée sous le titre du carnet, hors des cartes */
+  { let dv = ""; try{ dv = domView(); }catch(e){} SEC.dom = dv || (G && G.hero) ? `<div class="ndom"><button type="button" class="btn sm ghost" data-g="domwin" data-v="reputation" title="Ton prestige et ton infamie à Brumefer">Réputation</button>${dv ? `<button type="button" class="btn sm ghost" data-g="domwin" data-v="titres" title="Tes titres et leurs avantages">Titres <small>${titres().length}</small></button><button type="button" class="btn sm ghost" data-g="domwin" data-v="domaines" title="Tes domaines, les biens à vendre et le travail sur place">Domaines <small>${doms().length}</small></button>` : ""}</div>` : ""; }
+  /* Ordre du carnet : Intrigue (l'objectif en cours d'abord), Cartes, Pris de la Brume, Personnages, Lieux, Divers, Corriger le carnet (l'alignement est sur la fiche du héros) */
+  h += SEC.dom + SEC.intr + SEC.map + SEC.pris + SEC.pnj + SEC.lieux + SEC.div + SEC.corr;
   return h; }
 /* Boutons de zoom, carte et légende (carnet et carte agrandie) */
 function mapBody(mp){ return `<div class="mapzoom"><button type="button" class="btn sm" data-mz="1" title="Zoomer" aria-label="Zoomer">+</button><button type="button" class="btn sm" data-mz="-1" title="Dézoomer" aria-label="Dézoomer">−</button>${mp.type==="region"&&mp.atlas?`<button type="button" class="btn sm" data-mz="0" title="Recentrer sur ce que tu connais" aria-label="Recentrer">⌖</button>`:""}</div>${mapSVG(mp)}</div><div class="maplg"><span><i class="lg lg-visite"></i>visité</span><span><i class="lg lg-connu"></i>connu</span><span><i class="lg lg-rumeur"></i>rumeur</span><span><i class="lg lg-here"></i>toi</span>${(mp.eaux||[]).length?`<span><i class="lg lg-eau"></i>eau</span>`:""}${sanctZones(mp).length?`<span><i class="lg lg-sanct"></i>sanctuaire</span>`:""}${(mp.reliefs||[]).some(z=>z.type==="foret"||z.type==="clairiere")?`<span><i class="lg lg-foret"></i>forêt</span>`:""}${(mp.reliefs||[]).some(z=>z.type==="montagne"||z.type==="colline")?`<span><i class="lg lg-mont"></i>relief</span>`:""}</div>`; }

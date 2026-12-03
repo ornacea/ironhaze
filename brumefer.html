@@ -419,7 +419,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .pips i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--brass);display:inline-block}
 .pips i.on{background:var(--brass)}
 .pips b{margin-left:4px}
-.sac-box>summary{cursor:pointer;list-style:revert}.sac-box[open]>summary{margin-bottom:2px}.sac-box .inv-it{padding-left:10px}
+.sac-box>summary,.inv-fold>summary{cursor:pointer;list-style:revert}.sac-box[open]>summary,.inv-fold[open]>summary{margin-bottom:2px}.inv-fold>summary small{text-transform:none;letter-spacing:0;font-weight:400;margin-left:4px}.sac-box .inv-it{padding-left:10px}
 .sp-grp{font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;margin-top:4px}
 .sp-row{display:grid;gap:1px;padding:4px 0;border-bottom:1px dashed var(--line)}
 .sp-row small{font-size:.78rem}
@@ -427,6 +427,10 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .sp-ok{color:var(--good);font-weight:700}
 .sp-no{color:var(--warn);font-weight:700}
 .sp-desc{color:var(--muted)}
+/* colonne de droite compacte : descriptions de sorts, choix de maîtrises et capacités repliables (état mémorisé) */
+.sp-row>.kv{align-items:flex-start;gap:8px}.sp-d{flex:1;min-width:0}.sp-d>summary{cursor:pointer;list-style:none}.sp-d>summary::-webkit-details-marker{display:none}.sp-d>summary small{margin-left:4px}.sp-d[open]>summary{margin-bottom:2px}.sp-d .sp-desc{display:block;font-size:.78rem}
+.sdsec>summary{list-style:none;cursor:pointer}.sdsec>summary::-webkit-details-marker{display:none}.sdsec>summary h4{display:flex;justify-content:space-between;align-items:baseline}.sdsec>summary h4::after{content:"▸";font-size:.8em;color:var(--muted)}.sdsec[open]>summary h4::after{content:"▾"}.sdsec>summary h4 small{font-family:var(--f-body);color:var(--muted);font-size:.75rem;margin-left:6px;margin-right:auto}
+.wm-edit{margin-top:4px}.wm-edit>summary{cursor:pointer;font-size:.85rem;color:var(--muted)}.wm-edit[open]>summary{margin-bottom:6px}
 .chip.rest{border-style:dashed;border-color:var(--good);color:var(--good)}
 .stat.xp b span{font-size:.8rem;color:var(--muted);font-family:var(--f-body);font-weight:500}
 .xpbar{display:block;width:84px;height:5px;border-radius:999px;background:var(--sunk);overflow:hidden;margin:2px auto 0}
@@ -510,7 +514,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.4</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.5</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -926,6 +930,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.5","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.4","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.3","d":"2026-12-03","items":["Corrections et améliorations : carnet."]},
 {"v":"0.156.2","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
@@ -5679,6 +5684,9 @@ function invView(){
   const ac = acInfoSafe();
   let t = `<h4>Inventaire</h4><div class="kv"><span>Bourse</span><b>${money(G.cu)}</b></div>` + encGauge();
   const sec = (title, arr, fn) => { if(arr.length) t += `<div class="sp-grp">${title}</div>` + arr.map(fn).join(""); };
+  /* groupe repliable (consommables, objets) : le titre donne le nombre d'objets et signale les nouveaux ; l'état ouvert est mémorisé */
+  const fold = (title, k, def, arr, fn, extra) => { const nb = arr.reduce((a,it)=>a+it.q, 0), nn = arr.filter(it=>isNew(it.n)).length;
+    return `<details class="inv-fold" data-sk="${k}"${sdOpen(k, def)}><summary class="sp-grp">${title} <small>${nb}${nn ? ` · ${nn} nouveau${nn>1?"x":""}` : ""}</small>${extra||""}</summary>${arr.map(fn).join("")}</details>`; };
   { const un = (h.attaques||[]).find(a=>/mains nues/i.test(a.n)), armed = groups.arme.length>0, dep = G.depot||[];
     const rw = !G.combat ? retiredWeapons() : [];
     t += `<div class="sp-grp">Armes${(armed || rw.length) && !G.combat ? ` <button type="button" class="btn sm ghost arms-btn" data-g="armsdep" ${busy?"disabled":""} title="Retirer toutes tes armes et munitions de l'inventaire (dépôt, confiscation)">Déposer mes armes</button>` : ""}</div>`;
@@ -5699,16 +5707,16 @@ function invView(){
       c.meal ? `Hors combat, un repas utile entre deux repos${G.repas?" (déjà pris)":""}.` : ""); };
   const objRow = it => { if(regIs(it.n)) return line(it, `<button type="button" class="btn sm" data-g="registre" title="Ouvrir le registre">Consulter</button>`); const p = packOf(it.n); if(!p) return line(it);
     return line(it, `<button type="button" class="btn sm" data-g="unpack" data-v="${esc(it.n)}" ${busy?"disabled":""} title="Sortir le contenu dans l'inventaire">Déballer</button>`, "Contient : " + p.map(esc).join(", ")); };
-  sec("Consommables", groups.conso, consoRow);
+  if(groups.conso.length) t += fold("Consommables", "inv:conso", true, groups.conso, consoRow);
   groups.objet.sort((x, y)=>(+regIs(y.n)) - (+regIs(x.n)));   /* le registre des pleurés en tête des objets */
   { const loose = groups.objet.concat(groups.conso).some(it=>sacRangeable(it.n)) || G.inv.some(x=>{ const p = packOf(x); return p && p.some(y=>SAC_NOM.test(norm(y))); });
     const rb = (sacHas() || sacPack()) && loose && !G.combat ? ` <button type="button" class="btn sm ghost arms-btn" data-g="sacin" ${busy?"disabled":""} title="Mettre dans le sac à dos le reste du paquetage et tous les petits objets ; armes, armure et munitions restent à portée de main">Ranger mon sac</button>` : "";
-    if(groups.objet.length) t += `<div class="sp-grp">Objets${rb}</div>` + groups.objet.map(objRow).join("");
+    if(groups.objet.length) t += fold("Objets", "inv:obj", false, groups.objet, objRow, rb);
     else if(rb) t += `<div class="sp-grp">Objets${rb}</div>`; }
   if(sacOn && bagIt.length){ const nb = bagIt.reduce((a,it)=>a+it.q, 0);
     bagIt.sort((x, y)=>(+regIs(y.n)) - (+regIs(x.n)) || x.n.localeCompare(y.n, "fr"));
     const skg = bagIt.reduce((a,it)=>a + kgOf(it.n)*it.q, 0), over = encMode()!=="off" && skg > 15;
-    t += `<details class="sac-box"><summary class="sp-grp">🎒 Sac à dos <small>${nb} objet${nb>1?"s":""}${encMode()!=="off" ? ` · ${kgTxt(skg)} / 15 kg` : ""}</small>${over ? ` <small title="Un sac à dos contient 15 kg : le surplus est porté attaché au sac, sans autre malus" style="color:#c8902a">plein, ${kgTxt(skg-15)} attachés dehors</small>` : ""} <button type="button" class="btn sm ghost arms-btn" data-g="sacout" ${busy?"disabled":""} title="Ressortir tout le contenu du sac dans l'inventaire">Tout sortir</button></summary>`
+    t += `<details class="sac-box" data-sk="inv:sac"${sdOpen("inv:sac", false)}><summary class="sp-grp">🎒 Sac à dos <small>${nb} objet${nb>1?"s":""}${encMode()!=="off" ? ` · ${kgTxt(skg)} / 15 kg` : ""}</small>${over ? ` <small title="Un sac à dos contient 15 kg : le surplus est porté attaché au sac, sans autre malus" style="color:#c8902a">plein, ${kgTxt(skg-15)} attachés dehors</small>` : ""} <button type="button" class="btn sm ghost arms-btn" data-g="sacout" ${busy?"disabled":""} title="Ressortir tout le contenu du sac dans l'inventaire">Tout sortir</button></summary>`
        + bagIt.map(it=>invCat(it.n)==="conso" ? consoRow(it) : objRow(it)).join("") + `</details>`; }
   if(!G.inv.length) t += `<p class="lede" style="margin:0">Sac vide.</p>`;
   if((G.invLost||[]).length) t += `<small class="lede">Perdu ou utilisé récemment : ${G.invLost.map(esc).join(", ")}</small>`;
@@ -7484,7 +7492,7 @@ function wmPanel(){ if(!G || !G.build) return ""; const n = withS(G.build, ()=>w
   const L = G.hero.maitrises_armes || [], edit = !G.combat && G.wmChg!==false && !busy;
   let t = `<h4>Maîtrise des armes · ${L.length}/${n}</h4>` + L.map(x=>`<details><summary>${esc(x.arme)} <small>${esc(x.maitrise)}</small></summary><p>${esc(WM_TXT[WMAST[x.id]][1])}</p></details>`).join("");
   if(edit){ const O = withS(G.build, ()=>wmOpts()), ids = L.map(x=>x.id);
-    t += `<p class="lede" style="margin:4px 0;font-size:.85rem">Tu peux changer tes maîtrises jusqu'à ton prochain combat.</p><div class="chips">` + O.map(id=>`<button type="button" class="chip ${ids.includes(id)?"sel":""}" data-g="wm" data-v="${id}" ${!ids.includes(id) && ids.length>=n ? "disabled" : ""}>${esc(W[id].n)} · ${WM_TXT[WMAST[id]][0]}</button>`).join("") + `</div>`; }
+    t += `<details class="wm-edit" data-sk="wm"${sdOpen("wm", L.length < n)}><summary>Changer mes maîtrises (possible jusqu'à ton prochain combat)</summary><div class="chips">` + O.map(id=>`<button type="button" class="chip ${ids.includes(id)?"sel":""}" data-g="wm" data-v="${id}" ${!ids.includes(id) && ids.length>=n ? "disabled" : ""}>${esc(W[id].n)} · ${WM_TXT[WMAST[id]][0]}</button>`).join("") + `</div></details>`; }
   else t += `<p class="lede" style="margin:4px 0;font-size:.85rem">Tu pourras en changer après ton prochain repos long.</p>`;
   return t; }
 /* Combat à deux armes en jeu : choix de l'arme principale et de l'arme secondaire parmi les armes de l'inventaire (style pris au niveau 2 du rôdeur, don Ambidextre…) */
@@ -8536,6 +8544,10 @@ function combatDock(){
    <div class="row"><input type="text" id="g-free" placeholder="Autre action : fuir, parlementer, renverser une table…" style="flex:1 1 220px"><button type="button" class="btn sm" data-g="free" ${AA?"disabled":""}>Tenter</button></div>
    <div class="row" style="justify-content:space-between"><span class="lede" style="margin:0">${noAtk?"Action utilisée.":c.atkLeft>0?"Attaques en cours.":"Action disponible."} ${B?"Action bonus utilisée.":"Action bonus disponible."}</span><button type="button" class="btn primary" data-g="end">Fin du tour</button></div>`;
 }
+/* ouverture des volets repliables de la colonne de droite, gardée d'un rendu à l'autre et d'une visite à l'autre */
+const SIDE_OPEN = (()=>{ try{ return JSON.parse(localStorage.getItem("bf-side-open")||"{}") || {}; }catch(e){ return {}; } })();
+const sdOpen = (k, def) => ((k in SIDE_OPEN) ? SIDE_OPEN[k] : def) ? " open" : "";
+document.addEventListener("toggle", e=>{ const d = e.target; if(!d || !d.dataset || !d.dataset.sk) return; SIDE_OPEN[d.dataset.sk] = d.open; try{ localStorage.setItem("bf-side-open", JSON.stringify(SIDE_OPEN)); }catch(err){} }, true);
 function side(){
   const h = G.hero, ok = !G.combat && !busy && G.statut==="ok" && !G.test && !G.lu, L = G.niveau;
   let t = alignView() + `<h4>Caractéristiques</h4><div class="mini-ab">${AB.map(a=>`<div><small>${ABS[a]}</small><b>${sg(h.mods[a])}</b></div>`).join("")}</div>`;
@@ -8561,7 +8573,7 @@ function side(){
     const lv = (h.sorts?h.sorts.prepares:[]).filter((v,i,a)=>a.indexOf(v)===i);
     const row = n => { const l = spLvl(n), noSlot = l && !pickSlot(l) && !recallOk(l), k = used[n]||0;
       const st = l ? (noSlot ? `<span class="sp-no">plus d'emplacement</span>` : `<span class="sp-ok">disponible</span>`) : `<span class="sp-ok">à volonté</span>`;
-      return `<div class="sp-row ${noSlot?"off":""}"><div class="kv"><span><b>${esc(n)}</b></span><button type="button" class="btn sm" data-g="cast" data-v="${esc(n)}" ${!ok||noSlot?"disabled":""}>Lancer</button></div><small>${st}${k?` · lancé ${k} fois depuis le dernier repos`:""}</small><small class="sp-desc">${spText(n)}</small></div>`; };
+      return `<div class="sp-row ${noSlot?"off":""}"><div class="kv"><details class="sp-d" data-sk="sp:${esc(n)}"${sdOpen("sp:"+n, false)}><summary title="Afficher ou masquer la description"><b>${esc(n)}</b> <small>${st}${k?` · lancé ${k} fois depuis le dernier repos`:""}</small></summary><small class="sp-desc">${spText(n)}</small></details><button type="button" class="btn sm" data-g="cast" data-v="${esc(n)}" ${!ok||noSlot?"disabled":""}>Lancer</button></div></div>`; };
     t += `<h4>Sorts${h.sorts?` · DD ${h.sorts.dd}, att. ${sg(h.sorts.attaque)}`:""}</h4>`;
     slotLevels().forEach(k=>{ const s = G.slots[k]; t += `<div class="kv"><span>Emplacements niv. ${k}${s.arc ? " (arcanum mystique, repos long)" : s.pmax ? (s.pmax>=s.max ? " (pacte, repos court)" : ` (dont pacte ${s.p||0}/${s.pmax}, repos court)`) : ""}</span><span class="pips" aria-label="${s.val} sur ${s.max}">${Array.from({length:Math.max(s.max,s.val)},(_,i)=>`<i class="${i<s.val?"on":""}"></i>`).join("")} <b>${s.val}/${s.max}</b></span></div>`; });
     if(slotLevels().length>1) t += `<div class="kv"><span>Lancer avec</span>${slotSelect()}</div>`;
@@ -8576,7 +8588,7 @@ function side(){
   if(fx.length || G.pvtemp) t += `<h4>Effets actifs</h4><div style="font-size:.88rem">${fx.concat(G.pvtemp?[G.pvtemp+" PV temporaires"]:[]).join(" · ")}</div>`;
   t += wmPanel();
   t += twfPanel();
-  t += `<h4>Capacités</h4><div class="caps">${h.capacites.map(f=>`<details><summary>${esc(f.nom)} <small>${esc(f.source)}</small></summary><p>${esc(f.texte)}</p></details>`).join("")}</div>`;
+  t += `<details class="sdsec" data-sk="caps"${sdOpen("caps", false)}><summary><h4>Capacités <small>${h.capacites.length}</small></h4></summary><div class="caps">${h.capacites.map(f=>`<details><summary>${esc(f.nom)} <small>${esc(f.source)}</small></summary><p>${esc(f.texte)}</p></details>`).join("")}</div></details>`;
   t += `<h4>Repos</h4><p class="lede" style="margin:0;font-size:.85rem">Quand l'endroit est sûr, le maître du jeu ajoute le repos court ou long aux choix de réponse. Tu peux aussi le demander en écrivant ton action.</p>`;
   return t;
 }

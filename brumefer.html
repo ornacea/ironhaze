@@ -533,7 +533,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.18</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.19</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -949,6 +949,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.19","d":"2026-12-03","items":["Corrections et améliorations : création de personnage."]},
 {"v":"0.156.18","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.17","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.16","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
@@ -1937,14 +1938,20 @@ function origFeats(){ if(!S.bg52) return []; const o = []; const f = bgFeat(bgSk
   if(S.race==="humain" && S.hfeat && (S.hfeat!==f || S.hfeat==="Doué")) o.push(S.hfeat); return o; }
 function miOf(l){ S.mi = S.mi || {}; const m = S.mi[l] = S.mi[l] || {c:[], s:null, ab:MI_LISTS[l][1]}; return m; }
 function miOpts(l){ const ca = CAST[l]; return {c:ca.l0.filter(s=>SP[s] && spLvl(s)===0), s:ca.l1.filter(s=>SP[s] && spLvl(s)===1)}; }
-function miAuto(l){ const m = miOf(l), o = miOpts(l); m.c = m.c.filter(x=>o.c.includes(x)); while(m.c.length<2){ const x = pick(o.c.filter(y=>!m.c.includes(y) && !(S.cantrips||[]).includes(y))); if(!x) break; m.c.push(x); } if(!o.s.includes(m.s)) m.s = pick(o.s); }
+function miAuto(l){ const m = miOf(l), o = miOpts(l); m.c = m.c.filter(x=>o.c.includes(x) && !spellTaken(x, 0, l)); if(m.s && spellTaken(m.s, 1, l)) m.s = null; while(m.c.length<2){ const x = pick(o.c.filter(y=>!m.c.includes(y) && !spellTaken(y, 0, l))); if(!x) break; m.c.push(x); } if(!o.s.includes(m.s)) m.s = pick(o.s.filter(y=>!spellTaken(y, 1, l))) || pick(o.s); }
 function miIssue(){ for(const f of origFeats()){ const l = featList(f); if(!l) continue; const m = miOf(l); if(m.c.length<2) return `Initié à la magie (${MI_LISTS[l][0].toLowerCase()}) : choisis 2 sorts mineurs.`; if(!m.s) return `Initié à la magie (${MI_LISTS[l][0].toLowerCase()}) : choisis un sort de niveau 1.`; } return ""; }
+/* un sort déjà acquis ailleurs (classe ou autre Initié à la magie) ne se reprend pas : renvoie d'où il vient, ou "" ; skip = la liste qu'on affiche ("classe", "rc" ou la liste du don) */
+function spellTaken(s, lvl, skip){
+  if(skip!=="classe" && (lvl ? S.spells||[] : S.cantrips||[]).includes(s)) return "déjà choisi pour ta classe";
+  for(const f of origFeats()){ const l = featList(f); if(!l || l===skip || !S.mi || !S.mi[l]) continue; const m = S.mi[l]; if(lvl ? m.s===s : m.c.includes(s)) return "déjà appris (Initié à la magie)"; }
+  return ""; }
+const miBtn = (s, l, lvl, on, full)=>{ const t = on ? "" : spellTaken(s, lvl, l); return t ? spellBtn(s, "", false, false, t) : spellBtn(s, lvl?"mis":"mic", on, full).replace(`data-v="${esc(s)}"`, `data-v="${l}|${esc(s)}"`); };
 function featView(f, src){ const l = featList(f), base = featBase(f);
   let t = `<div class="sub" style="margin-top:8px"><span class="lbl">Don d'origine${src?" ("+src+")":""} : ${esc(f)}</span><p class="lede" style="margin:0 0 6px">${ORIG_FEATS[base]||""}</p>`;
   if(l){ const m = miOf(l), o = miOpts(l);
     t += `<small class="lede" style="display:block;margin:4px 0">Caractéristique d'incantation</small><div class="chips">${["int","sag","cha"].map(a=>`<button type="button" class="chip ${m.ab===a?"sel":""}" data-act="mia" data-v="${l}|${a}">${ABN[a]}</button>`).join("")}</div>`;
-    t += `<small class="lede" style="display:block;margin:6px 0 4px">Sorts mineurs <span class="counter ${m.c.length===2?"ok":""}">${m.c.length}/2</span></small><div class="spells">${o.c.map(s=>spellBtn(s,"mic",m.c.includes(s),!m.c.includes(s)&&m.c.length>=2).replace(`data-v="${esc(s)}"`, `data-v="${l}|${esc(s)}"`)).join("")}</div>`;
-    t += `<small class="lede" style="display:block;margin:6px 0 4px">Sort de niveau 1, une fois par repos long <span class="counter ${m.s?"ok":""}">${m.s?1:0}/1</span></small><div class="spells">${o.s.map(s=>spellBtn(s,"mis",m.s===s,false).replace(`data-v="${esc(s)}"`, `data-v="${l}|${esc(s)}"`)).join("")}</div>`; }
+    t += `<small class="lede" style="display:block;margin:6px 0 4px">Sorts mineurs <span class="counter ${m.c.length===2?"ok":""}">${m.c.length}/2</span></small><div class="spells">${o.c.map(s=>miBtn(s, l, 0, m.c.includes(s), !m.c.includes(s)&&m.c.length>=2)).join("")}</div>`;
+    t += `<small class="lede" style="display:block;margin:6px 0 4px">Sort de niveau 1, une fois par repos long <span class="counter ${m.s?"ok":""}">${m.s?1:0}/1</span></small><div class="spells">${o.s.map(s=>miBtn(s, l, 1, m.s===s, false)).join("")}</div>`; }
   return t + `</div>`; }
 function bgAbilTxt(sk){ const a = bgAbil(sk); return a ? `${a.map(x=>ABS[x]).join(", ")} : +2 à l'une et +1 à une autre, ou +1 à chacune (la première est la plus naturelle)` : ""; }
 const BG_TL = {charlatan:["Kit de déguisement","Kit de contrefaçon"],etranger:["Flûte","Géant"],acolyte:["Céleste","Elfique"],soldat:["Dés","Véhicules terrestres"],criminel:["Outils de voleur","Cartes"],sage:["Draconique","Elfique"],artisan:["Outils de forgeron","Nain"],ermite:["Matériel d'herboriste","Sylvestre"],heros:["Outils de charpentier","Véhicules terrestres"],noble:["Échecs des dragons","Elfique"],saltimbanque:["Kit de déguisement","Luth"],gamin:["Kit de déguisement","Outils de voleur"],marin:["Instruments de navigateur","Véhicules marins"]};
@@ -2307,8 +2314,8 @@ function prune(){
   const ps=profSet(); S.ex = c&&c.expertise ? S.ex.filter(s=>ps.has(s)).slice(0,c.expertise) : [];
   const ca=CA(); if((S.lvl||1)>1){ if(S.rc && S.cantrips.includes(S.rc)) S.rc=null; return; }
   if(!ca){ S.cantrips=[]; S.spells=[]; S.prep=[]; }
-  else { const n=spellNeeds(); S.cantrips=S.cantrips.filter(s=>ca.l0.includes(s)).slice(0,n.c); S.spells=S.spells.filter(s=>ca.l1.includes(s)).slice(0,n.n); S.prep = n.p ? S.prep.filter(s=>S.spells.includes(s)).slice(0,n.p) : []; }
-  if(S.rc && S.cantrips.includes(S.rc)) S.rc=null;
+  else { const n=spellNeeds(); S.cantrips=S.cantrips.filter(s=>ca.l0.includes(s) && !spellTaken(s,0,"classe")).slice(0,n.c); S.spells=S.spells.filter(s=>ca.l1.includes(s) && !spellTaken(s,1,"classe")).slice(0,n.n); S.prep = n.p ? S.prep.filter(s=>S.spells.includes(s)).slice(0,n.p) : []; }
+  if(S.rc && spellTaken(S.rc,0,"rc")) S.rc=null;
 }
 
 /* ===================== Rendu ===================== */
@@ -2400,24 +2407,26 @@ function vBg(){
   h+=`<div class="sub" style="margin-top:10px"><span class="lbl">Alignement</span><div class="align-grid">${ALIGN.map(a=>`<button type="button" class="al-c ${S.align===a?"sel":""}" style="${alStyle(a)}" data-act="salign" data-v="${a}"><b><span class="al-sw"></span>${a}</b><small>${ALIGN_TXT[a]}</small></button>`).join("")}</div></div>`;
   const rs=r?r.skills:[], bs=bgSkills(), bt=bgTools(), kl=knownLangs();
   const done = bs.length===2 && bt.length===2;
-  h+=`<div class="bg-arch ${b?"on":""}">${b?`<span class="lbl">${done?"Ton archétype":"Archétype pressenti"}</span><h3>${b.nom}</h3><p>${b.desc}</p>${!S.bg52 && bgAbil(bs.length===2?bs:b.skills)?`<span class="meta">Caractéristiques d'historique (règle 5.2) : ${bgAbilTxt(bs.length===2?bs:b.skills)}</span>`:""}<span class="meta">Bourse de départ : ${b.po} po${bs.length<2?" · encore "+(2-bs.length)+" compétence(s) pour fixer ton archétype":""}</span>`:`<span class="lbl">Archétype</span><p class="lede" style="margin:0">Il apparaîtra dès ton premier choix.</p>`}</div>`;
+  /* les choix (compétences, outils) passent avant ce qui en découle (archétype, bonus, don et ses sorts) : un clic n'agrandit que le bas de la page, le bouton cliqué ne bouge pas */
+  let after = "";
+  after+=`<div class="bg-arch ${b?"on":""}">${b?`<span class="lbl">${done?"Ton archétype":"Archétype pressenti"}</span><h3>${b.nom}</h3><p>${b.desc}</p>${!S.bg52 && bgAbil(bs.length===2?bs:b.skills)?`<span class="meta">Caractéristiques d'historique (règle 5.2) : ${bgAbilTxt(bs.length===2?bs:b.skills)}</span>`:""}<span class="meta">Bourse de départ : ${b.po} po${bs.length<2?" · encore "+(2-bs.length)+" compétence(s) pour fixer ton archétype":""}</span>`:`<span class="lbl">Archétype</span><p class="lede" style="margin:0">Il apparaîtra dès ton premier choix.</p>`}</div>`;
   if(S.bg52){ const sp = bgSplit(), sc = scores();
-    h+=`<div class="detail"><div class="sub"><span class="lbl">Bonus de caractéristiques de l'historique (règle 5.2)</span>${!sp ? `<p class="lede" style="margin:0">Choisis tes 2 compétences d'historique : elles fixent les 3 caractéristiques que tu peux augmenter.</p>` :
+    after+=`<div class="detail"><div class="sub"><span class="lbl">Bonus de caractéristiques de l'historique (règle 5.2)</span>${!sp ? `<p class="lede" style="margin:0">Choisis tes 2 compétences d'historique, plus haut : elles fixent les 3 caractéristiques que tu peux augmenter.</p>` :
       `<p class="lede" style="margin:0 0 6px">${sp.a.map(x=>ABN[x]).join(", ")} : +2 à l'une et +1 à une autre, ou +1 à chacune.</p>
       <div class="chips"><button type="button" class="chip ${sp.m==="21"?"sel":""}" data-act="bgm" data-v="21">+2 / +1</button><button type="button" class="chip ${sp.m==="111"?"sel":""}" data-act="bgm" data-v="111">+1 / +1 / +1</button></div>
       ${sp.m==="21" ? `<small class="lede" style="display:block;margin:6px 0 4px">+2</small><div class="chips">${sp.a.map(x=>`<button type="button" class="chip ${sp.p2===x?"sel":""}" data-act="bg2" data-v="${x}">${ABN[x]}</button>`).join("")}</div>
       <small class="lede" style="display:block;margin:6px 0 4px">+1</small><div class="chips">${sp.a.map(x=>`<button type="button" class="chip ${sp.p1===x?"sel":""}" data-act="bg1" data-v="${x}" ${x===sp.p2?"disabled":""}>${ABN[x]}</button>`).join("")}</div>` : ""}
       <p class="lede" style="margin:6px 0 0">Bonus : <b>${bgBonusTxt()}</b>${AB.some(a=>sc[a]!=null) ? ` · ${sp.a.map(x=>`${ABS[x]} ${sc[x]??"—"}`).join(", ")}` : ""}</p>`}</div></div>`; }
   if(S.bg52 && S.race==="humain"){ const f = bgFeat(bgSkills()), opts = ["Vigilant","Attaquant sauvage","Doué","Initié à la magie (clerc)","Initié à la magie (druide)","Initié à la magie (magicien)"].filter(x=>x!==f || x==="Doué");
-    h+=`<div class="detail"><div class="sub"><span class="lbl">Polyvalent (humain) : un don d'origine de plus</span><div class="chips">${opts.map(x=>`<button type="button" class="chip ${S.hfeat===x?"sel":""}" data-act="hfeat" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>${S.hfeat && opts.includes(S.hfeat) ? featView(S.hfeat, "Polyvalent") : ""}</div>`; }
-  if(S.bg52){ const f = bgFeat(bgSkills()); h+=`<div class="detail">${f ? featView(f) : `<div class="sub"><span class="lbl">Don d'origine</span><p class="lede" style="margin:0">Il dépend de tes 2 compétences d'historique.</p></div>`}</div>`; }
+    after+=`<div class="detail"><div class="sub"><span class="lbl">Polyvalent (humain) : un don d'origine de plus</span><div class="chips">${opts.map(x=>`<button type="button" class="chip ${S.hfeat===x?"sel":""}" data-act="hfeat" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>${S.hfeat && opts.includes(S.hfeat) ? featView(S.hfeat, "Polyvalent") : ""}</div>`; }
+  if(S.bg52){ const f = bgFeat(bgSkills()); after+=`<div class="detail">${f ? featView(f) : `<div class="sub"><span class="lbl">Don d'origine</span><p class="lede" style="margin:0">Il dépend de tes 2 compétences d'historique, plus haut.</p></div>`}</div>`; }
   h+=`<div class="detail"><div class="sub"><span class="lbl">Compétences d'historique <span class="counter ${bs.length===2?"ok":""}">${bs.length}/2</span></span><div class="chips">${SKN.map(s=>{ const fx=rs.includes(s), on=bs.includes(s);
     return `<button type="button" class="chip ${on?"sel":""} ${fx?"fix":""}" data-act="bgs" data-v="${s}" ${fx||(!on&&bs.length>=2)?"disabled":""} ${fx?`title="Déjà donnée par ton peuple"`:""}>${s} <small>${ABS[SKILLS.find(k=>k[0]===s)[1]]}</small></button>`; }).join("")}</div></div>`;
   h+=`<div class="sub"><span class="lbl">Outils ou langues <span class="counter ${bt.length===2?"ok":""}">${bt.length}/2</span></span>`;
   TL_GROUPS.forEach(([g,list])=>{ h+=`<small class="lede" style="display:block;margin:6px 0 4px">${g}</small><div class="chips">${list.map(x=>{ const fx=kl.includes(x), on=bt.includes(x);
     return `<button type="button" class="chip ${on?"sel":""} ${fx?"fix":""}" data-act="bgx" data-v="${x}" ${fx||(!on&&bt.length>=2)?"disabled":""} ${fx?`title="Langue déjà connue"`:""}>${x}</button>`; }).join("")}</div>`; });
   h+=`</div>${bs.length||bt.length?`<div class="row" style="margin-top:8px"><button type="button" class="btn sm ghost" data-act="bgclear">Tout décocher</button></div>`:""}</div>`;
-  return h;
+  return h + after;
 }
 
 function vSkills(){
@@ -2434,7 +2443,7 @@ function vSkills(){
   return h;
 }
 
-function spellBtn(name,act,sel,dis,fix){ return `<button type="button" class="spell ${sel?"sel":""} ${fix?"fix":""}" data-act="${act}" data-v="${esc(name)}" ${dis||fix?"disabled":""}><b>${name}${fix?" · toujours préparé":""}</b><span>${spText(name)}</span></button>`; }
+function spellBtn(name,act,sel,dis,fix){ return `<button type="button" class="spell ${sel?"sel":""} ${fix?"fix":""}" data-act="${act}" data-v="${esc(name)}" ${dis||fix?"disabled":""}><b>${name}${fix?" · "+(fix===true?"toujours préparé":fix):""}</b><span>${spText(name)}</span></button>`; }
 function vEquip(){
   const c=C(), b=BG();
   let h=`<h2>Équipement</h2><p class="lede">Prends le paquetage prévu pour ta classe, ou utilise la règle officielle de la richesse de départ pour acheter toi-même ton matériel.</p>`;
@@ -2474,14 +2483,14 @@ function vSpells(){
   if(ca){
     const mode = ca.mode==="connus"?"Sorts connus":ca.mode==="prepares"?"Sorts préparés (tu pourras en changer après un repos long)":"Grimoire : six sorts inscrits";
     h+=`<div class="detail"><h3>Magie</h3><p class="lede" style="margin:0">Tu lances tes sorts avec ${ABN[ca.ab].toLowerCase()} : DD de sauvegarde ${8+PROF+M(ca.ab)}, attaque ${sg(PROF+M(ca.ab))}. ${ca.slots} emplacement${ca.slots>1?"s":""} de niveau 1.</p>`;
-    h+=`<div class="sub"><span class="lbl">Sorts mineurs, à volonté <span class="counter ${S.cantrips.length===n.c?"ok":""}">${S.cantrips.length}/${n.c}</span></span><div class="spells">${ca.l0.map(s=>spellBtn(s,"cantrip",S.cantrips.includes(s),!S.cantrips.includes(s)&&S.cantrips.length>=n.c)).join("")}</div></div>`;
-    h+=`<div class="sub"><span class="lbl">${mode} <span class="counter ${S.spells.length===n.n?"ok":""}">${S.spells.length}/${n.n}</span></span><div class="spells">${(ca.fixed||[]).map(s=>spellBtn(s,"",false,false,true)).join("")}${ca.l1.map(s=>spellBtn(s,"spell",S.spells.includes(s),!S.spells.includes(s)&&S.spells.length>=n.n)).join("")}</div></div>`;
+    h+=`<div class="sub"><span class="lbl">Sorts mineurs, à volonté <span class="counter ${S.cantrips.length===n.c?"ok":""}">${S.cantrips.length}/${n.c}</span></span><div class="spells">${ca.l0.map(s=>{ const t = spellTaken(s,0,"classe"); return t ? spellBtn(s,"",false,false,t) : spellBtn(s,"cantrip",S.cantrips.includes(s),!S.cantrips.includes(s)&&S.cantrips.length>=n.c); }).join("")}</div></div>`;
+    h+=`<div class="sub"><span class="lbl">${mode} <span class="counter ${S.spells.length===n.n?"ok":""}">${S.spells.length}/${n.n}</span></span><div class="spells">${(ca.fixed||[]).map(s=>spellBtn(s,"",false,false,true)).join("")}${ca.l1.map(s=>{ const t = spellTaken(s,1,"classe"); return t ? spellBtn(s,"",false,false,t) : spellBtn(s,"spell",S.spells.includes(s),!S.spells.includes(s)&&S.spells.length>=n.n); }).join("")}</div></div>`;
     if(n.p) h+=`<div class="sub"><span class="lbl">Sorts préparés aujourd'hui <span class="counter ${S.prep.length===n.p?"ok":""}">${S.prep.length}/${n.p}</span></span><div class="chips">${S.spells.length?S.spells.map(s=>`<button type="button" class="chip ${S.prep.includes(s)?"sel":""}" data-act="prep" data-v="${esc(s)}" ${!S.prep.includes(s)&&S.prep.length>=n.p?"disabled":""}>${s}</button>`).join(""):`<span class="lede" style="margin:0">Inscris d'abord des sorts dans ton grimoire.</span>`}</div></div>`;
     h+=`</div>`;
   } else if(c.id==="paladin"||c.id==="rodeur"){
     h+=`<p class="lede">Ta magie s'éveillera au niveau 2.</p>`;
   }
-  if(r&&r.cantrip) h+=`<div class="detail"><div class="sub"><span class="lbl">${S.bg52 ? `Sort mineur du lignage (${ABN[linAb()]})` : "Sort mineur elfique (Intelligence)"} <span class="counter ${S.rc?"ok":""}">${S.rc?1:0}/1</span></span><div class="spells">${WIZ0.map(s=>spellBtn(s,"rc",S.rc===s,S.cantrips.includes(s))).join("")}</div></div></div>`;
+  if(r&&r.cantrip) h+=`<div class="detail"><div class="sub"><span class="lbl">${S.bg52 ? `Sort mineur du lignage (${ABN[linAb()]})` : "Sort mineur elfique (Intelligence)"} <span class="counter ${S.rc?"ok":""}">${S.rc?1:0}/1</span></span><div class="spells">${WIZ0.map(s=>spellBtn(s,"rc",S.rc===s,!!spellTaken(s,0,"rc"))).join("")}</div></div></div>`;
   if(!ca && !(c.id==="paladin"||c.id==="rodeur") && !(r&&r.cantrip)) h+=`<p class="lede">Ta classe ne lance pas de sorts. Tu peux continuer.</p>`;
   return h;
 }

@@ -444,6 +444,8 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .sp-desc{color:var(--muted)}
 /* colonne de droite compacte : descriptions de sorts, choix de maîtrises et capacités repliables (état mémorisé) */
 .sp-row>.kv{align-items:flex-start;gap:8px}.sp-d{flex:1;min-width:0}/* replis de la partie : au moins 24 px de hauteur cliquable (WCAG 2.5.8) ; :where garde la spécificité basse pour que les règles propres à chaque repli l'emportent */
+/* titre d'étape de la forge : reçoit le focus après Continuer ou Retour, sans contour (ce n'est pas une commande) */
+#panel h2[tabindex="-1"]:focus{outline:none}
 :where(#game) summary{min-height:24px;box-sizing:border-box;padding-block:1px}
 .sp-d>summary{cursor:pointer;list-style:none}.sp-d>summary::-webkit-details-marker{display:none}.sp-d>summary small{margin-left:4px}.sp-d[open]>summary{margin-bottom:2px}.sp-d .sp-desc{display:block;font-size:var(--fs-sm)}
 .sdsec>summary{list-style:none;cursor:pointer}.sdsec>summary::-webkit-details-marker{display:none}.sdsec>summary h4{display:flex;justify-content:space-between;align-items:baseline}.sdsec>summary h4::after{content:"▸";font-size:.8em;color:var(--muted)}.sdsec[open]>summary h4::after{content:"▾"}.sdsec>summary h4 small{font-family:var(--f-body);color:var(--muted);font-size:var(--fs-xs);margin-left:6px;margin-right:auto}
@@ -533,7 +535,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.20</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.21</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -949,6 +951,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.21","d":"2026-12-03","items":["Corrections et améliorations : création de personnage."]},
 {"v":"0.156.20","d":"2026-12-03","items":["Corrections et améliorations : création de personnage."]},
 {"v":"0.156.19","d":"2026-12-03","items":["Corrections et améliorations : création de personnage."]},
 {"v":"0.156.18","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
@@ -2320,7 +2323,16 @@ function prune(){
 }
 
 /* ===================== Rendu ===================== */
+/* le rendu remplace le panneau : sans ça, le focus clavier retomberait en haut de la page après chaque choix */
+function focusKey(){ const ae = document.activeElement; if(!ae || ae===document.body || !ae.dataset || !ae.dataset.act) return null; return {act:ae.dataset.act, v:ae.dataset.v, d:ae.dataset.d}; }
+function focusBack(k){ if(!k) return;
+  /* Continuer et Retour mènent au titre de la nouvelle étape ; sinon on revient sur le même bouton, ou au titre s'il a disparu */
+  let el = null;
+  if(k.act!=="next" && k.act!=="prev") el = document.querySelector(`[data-act="${CSS.escape(k.act)}"]` + (k.v!=null ? `[data-v="${CSS.escape(k.v)}"]` : "") + (k.d!=null ? `[data-d="${CSS.escape(k.d)}"]` : ""));
+  if(!el || el.disabled || el.offsetParent===null){ el = document.querySelector("#panel h2"); if(el) el.tabIndex = -1; }
+  if(el && document.activeElement!==el) try{ el.focus({preventScroll:true}); }catch(e){} }
 function render(){
+  const fk = focusKey();
   prune(); persist();
   const lim=reach();
   if(S.step>lim) S.step=lim;
@@ -2331,6 +2343,7 @@ function render(){
   autogrow($("panel"));
   $("panel").parentNode.classList.toggle("sheet", S.step===8); /* la fiche montre déjà tout : pas de résumé à côté */
   ledger();
+  focusBack(fk);
 }
 function autogrow(root){ (root||document).querySelectorAll("textarea.autogrow").forEach(t=>{ t.style.height="auto"; t.style.height=(t.scrollHeight+2)+"px"; }); }
 window.addEventListener("resize", ()=>autogrow());

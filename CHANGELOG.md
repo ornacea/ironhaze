@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.156.21 — 2026-12-03
+- Corrections et améliorations : création de personnage.
+
 ## 0.156.20 — 2026-12-03
 - Corrections et améliorations : création de personnage.
 

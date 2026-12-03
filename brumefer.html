@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400&family=Alegreya+SC:wght@500;700;800&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400&family=Alegreya+SC:wght@500;700;800&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans+SC:wght@500;700&display=swap">
 <style>
 /* Layout : grimoire de forge — colonne de travail à gauche, registre du héros épinglé à droite, bandeau d'étapes en tête */
 :root{
@@ -10,6 +10,7 @@
   --accent:#972A3B; --accent-ink:#FFFFFF; --brass:#8E6A22; --good:#2E7449; --warn:#A75A16; --target:#D11F1F; --pleure:#8A6BD1; --malus:#B3261E;
   --f-display:"Alegreya SC", "Palatino Linotype", Palatino, Georgia, serif;
   --f-body:"Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --f-label:"Alegreya Sans SC", "Alegreya Sans", "Segoe UI", system-ui, sans-serif; /* étiquettes en petites capitales (vraies petites capitales, pas de capitales forcées) */
   --r:6px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -86,7 +87,7 @@ section.panel{min-width:0}
 .chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:.9rem}
 .chip:hover{border-color:var(--brass)}
 .chip-al{border:2px solid var(--al);box-shadow:0 0 0 1px var(--line);background:color-mix(in srgb, var(--al) 10%, var(--surface));color:var(--ink);border-radius:8px;padding:5px 12px;text-align:left;display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px}
-.chip-al small{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;background:var(--al);color:var(--al-ink);font-weight:700;border-radius:4px;padding:1px 6px;box-shadow:0 0 0 1px var(--line)}
+.chip-al small{font-size:.76rem;font-family:var(--f-label);letter-spacing:.03em;background:var(--al);color:var(--al-ink);font-weight:700;border-radius:4px;padding:1px 6px;box-shadow:0 0 0 1px var(--line)}
 .chip-al:hover{border-color:var(--al);background:color-mix(in srgb, var(--al) 20%, var(--surface))}
 .chip-al.al-mine{border-width:3px}
 .chip.sel{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -136,7 +137,7 @@ textarea.autogrow{min-height:0;resize:none;overflow:hidden;line-height:1.4}
 .cmp-up{color:var(--cmp-up);font-weight:700}
 .cmp-down{color:var(--cmp-down);font-weight:700}
 .cmp-eq{color:var(--muted);border-color:var(--line)}
-.shop-row .tagw{font-size:.7rem;color:var(--warn);font-weight:700;text-transform:uppercase}
+.shop-row .tagw{font-size:.8rem;color:var(--warn);font-weight:700;font-family:var(--f-label);letter-spacing:.03em}
 .shop-sum{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:10px}
 .shop-sum .bad{color:var(--accent);font-weight:700}
 .shop-sum .die{display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid var(--line);border-radius:4px;margin-right:2px;font-weight:700}
@@ -182,7 +183,7 @@ aside.ledger{position:sticky;top:12px;background:var(--surface);border:1px solid
 .mini-ab b{font-family:var(--f-display);font-size:1.05rem}
 .vitals{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
 .vitals div{border:1px solid var(--line);border-radius:4px;padding:4px 0}
-.vitals small{display:block;font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.vitals small{display:block;font-size:.78rem;color:var(--muted);font-family:var(--f-label);letter-spacing:.03em}
 .vitals b{font-family:var(--f-display);font-size:1.3rem}
 
 /* Fiche */
@@ -198,7 +199,7 @@ aside.ledger{position:sticky;top:12px;background:var(--surface);border:1px solid
 .seal span{font-size:.85rem;font-variant-numeric:tabular-nums}
 .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
 .strip div{border-top:2px solid var(--brass);padding-top:4px}
-.strip small{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.strip small{display:block;font-size:.82rem;font-family:var(--f-label);letter-spacing:.03em;color:var(--muted)}
 .strip b{font-family:var(--f-display);font-size:1.35rem;font-variant-numeric:tabular-nums}
 .cols{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px}
 @media (max-width:720px){.cols{grid-template-columns:minmax(0,1fr)}}
@@ -212,7 +213,7 @@ aside.ledger{position:sticky;top:12px;background:var(--surface);border:1px solid
 .list .v{min-width:28px;font-weight:700}
 .list .src{margin-left:auto;font-size:.75rem;color:var(--muted)}
 table.atk{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
-table.atk th{text-align:left;font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line)}
+table.atk th{text-align:left;font-size:.84rem;font-family:var(--f-label);letter-spacing:.03em;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line)}
 table.atk td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 table.atk td small{color:var(--muted)}
 .prose p{margin:0 0 6px;font-size:.94rem}
@@ -237,7 +238,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .hpbar .emp-lbl{margin-top:6px;cursor:help}
 .nent-oubli{color:var(--muted);filter:blur(.3px);cursor:help}
 .stat{display:grid;text-align:center;font-variant-numeric:tabular-nums}
-.stat small{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.stat small{font-size:.8rem;font-family:var(--f-label);letter-spacing:.03em;color:var(--muted)}
 .stat b{font-family:var(--f-display);font-size:1.25rem}
 .quest{flex:1 1 260px;font-size:.88rem;min-width:0}
 .quest b{color:var(--brass)}
@@ -364,7 +365,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .j-sys{font-size:.84rem;text-align:center;color:var(--brass);font-weight:700}
 .j-live{color:var(--muted);font-style:italic}
 .j-q{align-self:flex-end;max-width:85%;border:1px dashed var(--brass);border-radius:var(--r) var(--r) 2px var(--r);padding:6px 12px;font-size:.92rem}
-.j-q::before,.j-r::before{display:block;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--brass);margin-bottom:2px}
+.j-q::before,.j-r::before{display:block;font-size:.82rem;font-weight:700;font-family:var(--f-label);letter-spacing:.03em;color:var(--brass);margin-bottom:2px}
 .j-q::before{content:"Question au MJ (hors jeu)"}
 .j-r{max-width:68ch;font-size:.95rem;line-height:1.55;background:var(--sunk);border-left:3px solid var(--brass);border-radius:2px var(--r) var(--r) 2px;padding:8px 12px}
 .j-r::before{content:"Réponse du MJ (hors jeu)"}
@@ -385,7 +386,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .renc-opts{display:flex;flex-wrap:wrap;gap:6px}
 .renc-b{display:inline-flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.25}
 .renc-b small{font-size:.72rem;opacity:.8;font-weight:400}
-.renc-b.al-pick{border:3px solid var(--al)}.renc-b .al-tag{font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;background:var(--al);color:var(--al-ink);font-weight:700;border-radius:4px;padding:0 5px;margin-bottom:2px}
+.renc-b.al-pick{border:3px solid var(--al)}.renc-b .al-tag{font-size:.74rem;font-family:var(--f-label);letter-spacing:.03em;background:var(--al);color:var(--al-ink);font-weight:700;border-radius:4px;padding:0 5px;margin-bottom:2px}
 .terr{display:block;font-size:.75rem;color:var(--brass);font-weight:400}
 .comp-tr{font-size:.8rem;margin:4px 0 6px;line-height:1.35}.comp-tr .off{opacity:.5}
 .comp-c{margin-top:6px;font-size:.85rem}
@@ -425,8 +426,8 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .pips i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--brass);display:inline-block}
 .pips i.on{background:var(--brass)}
 .pips b{margin-left:4px}
-.sac-box>summary,.inv-fold>summary{cursor:pointer;list-style:revert}.sac-box[open]>summary,.inv-fold[open]>summary{margin-bottom:2px}.inv-fold>summary small{text-transform:none;letter-spacing:0;font-weight:400;margin-left:4px}.sp-grp::after{content:"";display:block;clear:both}.sac-box .inv-it{padding-left:10px}
-.sp-grp{font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;margin-top:4px}
+.sac-box>summary,.inv-fold>summary{cursor:pointer;list-style:revert}.sac-box[open]>summary,.inv-fold[open]>summary{margin-bottom:2px}.inv-fold>summary small{font-family:var(--f-body);letter-spacing:0;font-weight:400;margin-left:4px}.sp-grp .btn{font-family:var(--f-body);letter-spacing:0}.sp-grp::after{content:"";display:block;clear:both}.sac-box .inv-it{padding-left:10px}
+.sp-grp{font-size:.84rem;font-family:var(--f-label);letter-spacing:.03em;color:var(--muted);font-weight:700;margin-top:4px}
 .sp-row{display:grid;gap:1px;padding:4px 0;border-bottom:1px dashed var(--line)}
 .sp-row small{font-size:.78rem}
 .sp-row.off b{color:var(--muted)}
@@ -477,7 +478,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .mem-book .mem-orn{text-align:center;font-size:1.4rem;color:var(--muted);margin:28px 0 6px}
 .cl-dlg section{margin-top:12px}.cl-dlg h4{margin:0 0 4px;font-size:.95rem}.cl-dlg h4 small{color:var(--muted);font-weight:400}
 .cl-dlg ul{margin:0;padding-left:18px}.cl-dlg li{margin:2px 0;font-size:.88rem;line-height:1.4}
-.cl-dlg .cl-now{color:var(--accent);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-left:6px}
+.cl-dlg .cl-now{color:var(--accent);font-size:.82rem;font-family:var(--f-label);letter-spacing:.03em;font-weight:700;margin-left:6px}
 .shopov{position:fixed;inset:0;z-index:60;background:rgba(10,12,18,.55);display:grid;place-items:center;padding:16px}
 .shopbox{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);width:min(780px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
 .shopbox .tabs{display:flex;gap:6px;flex-wrap:wrap}
@@ -520,7 +521,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.8</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.9</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -936,6 +937,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.9","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.8","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.7","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.6","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
@@ -4673,7 +4675,12 @@ function prisSvOrd(){ const P = Object.values(prisG()), sv = P.filter(x=>x.e==="
 /* Quête des pris achevée : le carnet n'en garde que les sanctuaires et le renoncement de la Brume, jusqu'à ce que le héros apprenne son retour */
 function prisClos(){ try{ const O = objG(); return O.some(o=>o && o.pris && o.e==="fait") && !O.some(o=>o && o.pris && o.e==="actif") && (G.brumeRepos || !G.brumeSu); }catch(e){ return false; } }
 function prisHGView(){ if(partCur()<2) return ""; const V = Object.values(prisHGG()), sv = V.filter(x=>x.e==="sauve"), pd = V.filter(x=>x.e==="perdu");
-  return `<h4 style="margin-top:8px">Pris de Haut-Givre</h4><small class="lede" style="display:block;margin:0 0 4px">${V.filter(x=>x.e==="pris").length} sous l'emprise sur ${V.length} habitants emportés${sv.length ? ` ; rendus à leur nom : ${sv.map(x=>esc(x.nom)).join(", ")}` : ""}${pd.length ? ` ; morts sous l'emprise : ${pd.map(x=>esc(prisDn(x))).join(", ")}` : ""}.</small>`; }
+  /* même présentation que les pris de Brumefer : des lignes chiffrées, puis les noms ; le titre est posé par le carnet (sous-groupe « Haut-Givre ») */
+  return `<div class="kv"><span>Encore sous son emprise</span><b>${V.filter(x=>x.e==="pris").length}</b></div><div class="kv"><span>Habitants emportés</span><b>${V.length}</b></div>`
+    + (sv.length ? `<div class="kv"><span>Rendus à leur nom</span><b>${sv.length}</b></div>` : "") + (pd.length ? `<div class="kv"><span>Morts sous son emprise</span><b>${pd.length}</b></div>` : "")
+    + (sv.length ? `<small class="lede" style="display:block;margin:2px 0 6px">Rendus à leur nom : ${sv.map(x=>esc(x.nom)).join(", ")}.</small>` : "")
+    + (pd.length ? `<small class="lede" style="display:block;margin:2px 0 6px">Morts sous son emprise : ${pd.map(x=>`† ${esc(prisDn(x))} †`).join(", ")}.</small>` : ""); }
+function prisHGCount(){ try{ return partCur()<2 ? 0 : Object.values(prisHGG()).filter(x=>x.e==="pris").length; }catch(e){ return 0; } }
 function prisView(){ const P = Object.values(prisG()), n = prisCount(), sv = prisSvOrd(), lb = P.filter(x=>x.e==="libere"), pd = P.filter(x=>x.e==="perdu");
   if(prisClos()){ const sc = sanctOn(); return `<h4>Pris de la Brume</h4>${sc.length ? `<small class="lede" style="display:block;margin:2px 0 6px"><b>Sanctuaires :</b> ${sc.map(x=>esc(x.nom) + (x.perm ? "" : " 🔥")).join(", ")}.</small>` : ""}<small class="lede" style="display:block;margin:0 0 6px">La Brume a renoncé : elle ne prendra plus personne.</small>`; }
   let t = `<h4>Pris de la Brume</h4><div class="kv"><span>Encore sous son emprise</span><b>${n.zz}</b></div><div class="kv"><span>Habitants sauvés</span><b>${n.sauve}</b></div>`;
@@ -5662,8 +5669,11 @@ function notesView(){ const N = notesG(), isNew = isNewNote;
   SEC.map = h; h = h0; }
   SEC.lieux = `<details class="nsec" open><summary>Lieux <small>${Lx.length}</small></summary>${Lx.length?Lx.map(([k,l])=>`<div class="nent"><button type="button" class="ndel" data-g="ndel" data-v="l:${esc(k)}" title="Retirer ${esc(l.nom)} du carnet et des cartes" aria-label="Retirer ${esc(l.nom)}">×</button><b>${esc(l.nom)}</b>${l.etat?` <small class="ltag">${ATL_LBL[l.etat]}</small>`:""}${isNew("l:"+k)||(l.nw&&isNew(l.nw))?` <span class="badge-new">nouveau</span>`:""}${l.info||l.carte?`<small>${esc(l.info||"")}${l.carte?`${l.info?" · ":""}carte : ${esc(l.carte)}`:""}</small>`:""}</div>`).join(""):`<p class="lede">Aucun lieu noté.</p>`}</details>`;
   SEC.corr = `<details class="nsec ncorr" open><summary>Corriger le carnet</summary><p class="lede">Une consigne de correction : le carnet est réécrit en la suivant.</p><div class="ninfo ncorr-f"><select id="n-corr-cat" aria-label="Catégorie à corriger">${NCORR.map(c=>`<option ${c===corrCat?"selected":""}>${c}</option>`).join("")}</select><textarea id="notes-info" rows="2" maxlength="1500" placeholder="Ex. : Hob est un nain, pas un halfelin ; la tour est au nord du village…">${esc(notesDraft)}</textarea><button type="button" class="btn sm" data-g="notesinfo" ${notesBusy||busy?"disabled":""}>Corriger</button></div></details>`;
-  { let pv = ""; try{ pv = G.pris ? prisView() + prisHGView() : ""; }catch(e){}
-    SEC.pris = pv ? `<details class="nsec" open><summary>Pris de la Brume${prisClos() ? "" : ` <small>${prisCount().zz} sous son emprise</small>`}</summary>${pv.replace(/^<h4>Pris de la Brume<\/h4>/, "")}</details>` : ""; }
+  /* Pris de la Brume : un seul volet ; quand Haut-Givre a aussi ses pris, deux sous-groupes repliables (Brumefer, Haut-Givre) au niveau des groupes de Personnages */
+  { let bf = "", hg = ""; try{ if(G.pris){ bf = prisView().replace(/^<h4>Pris de la Brume<\/h4>/, ""); hg = prisHGView(); } }catch(e){}
+    const zb = prisClos() ? 0 : prisCount().zz, zh = hg ? prisHGCount() : 0;
+    const grp = (id, t, n, body) => { const shut = (N.pg||{})[id]; return `<details class="ngrpd" ${shut?"":"open"}><summary class="sp-grp ngrp" data-g="pgrp" data-v="${id}">${t}${n ? ` <small title="encore sous son emprise">${n}</small>` : ""}</summary>${body}</details>`; };
+    SEC.pris = bf || hg ? `<details class="nsec" open><summary>Pris de la Brume${zb ? ` <small>${zb} sous son emprise</small>` : ""}</summary>${hg ? grp("pris-bf", "Brumefer", zb, bf) + grp("pris-hg", "Haut-Givre", zh, hg) : bf}</details>` : ""; }
   /* Ordre du carnet : Divers, Cartes, Intrigue, Pris de la Brume, Personnages, Lieux, Corriger le carnet (l'alignement est sur la fiche du héros) */
   h += SEC.div + SEC.map + SEC.intr + SEC.pris + SEC.pnj + SEC.lieux + SEC.corr;
   return h; }

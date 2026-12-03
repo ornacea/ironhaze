@@ -56,7 +56,7 @@ section.panel{min-width:0}
 @media (max-width:900px){.cards.races{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:460px){.cards.races{grid-template-columns:1fr}}
 .card{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:border-color .15s, transform .15s}
-.card:hover{border-color:var(--brass)}
+.card:hover{border-color:color-mix(in srgb, var(--ink) 40%, var(--line))}
 .card.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .card h3{font-size:1.15rem}
 .card .tag{font-size:.8rem;color:var(--brass);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
@@ -500,7 +500,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.155.9</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.155.10</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -916,6 +916,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.155.10","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
 {"v":"0.155.9","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
 {"v":"0.155.8","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
 {"v":"0.155.7","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
@@ -2260,7 +2261,7 @@ function render(){
   if(S.step>lim) S.step=lim;
   $("steps").innerHTML = STEPS.map((n,i)=>`<button type="button" class="step ${i===S.step?"cur":""} ${i<lim&&i!==S.step?"done":""}" data-act="goto" data-v="${i}" ${i>lim?"disabled":""}><b>${i+1}</b>${n}</button>`).join("");
   const libre = typeof G!=="undefined" && !G && S.step===0 && !(S.name && S.name.trim()) && !S.race;
-  $("panel").innerHTML = (libre ? `<div class="detail io loadbox"><h3>Récupérer une partie</h3><p class="lede" style="margin:0">L'emplacement ${SLOT} est libre. Charge un fichier de sauvegarde (.txt, téléchargé depuis Sauvegarde dans la partie) ou un fichier de héros pour le reprendre dans cet emplacement. Sinon, forge un nouveau héros ci-dessous.</p><div class="top-actions">${fileBtn("slot", "Charger un fichier .txt dans l'emplacement "+SLOT, true)}</div></div>` : "")
+  $("panel").innerHTML = (libre ? `<div class="detail io loadbox"><h3>Récupérer une partie</h3><p class="lede" style="margin:0">L'emplacement ${SLOT} est libre. Charge un fichier de sauvegarde (.txt, téléchargé depuis Sauvegarde dans la partie) ou un fichier de héros pour le reprendre dans cet emplacement. Sinon, forge un nouveau héros ci-dessous.</p><div class="top-actions">${fileBtn("slot", "Charger un fichier .txt dans l'emplacement "+SLOT)}</div></div>` : "")
     + [vRace,vClass,vAbil,vBg,vSkills,vEquip,vSpells,vId,vSheet][S.step]() + (S.step<8?navRow():"");
   autogrow($("panel"));
   ledger();
@@ -2431,7 +2432,7 @@ function vId(){
   return `<h2>Identité</h2><p class="lede">Qui est ce héros ? Ces détails nourriront l'histoire de ton aventure en solo.</p>
   <div class="grid2"><div class="field"><label for="f-name">Nom<button type="button" class="dicebtn" data-act="rname">Tirer au sort</button></label><input type="text" id="f-name" data-field="name" value="${esc(S.name)}" placeholder="Nom du personnage" autocomplete="off"></div>
   <div class="field"><label for="f-age">Âge<button type="button" class="dicebtn" data-act="rage">Tirer au sort</button></label><input type="text" id="f-age" data-field="age" value="${esc(S.age)}" placeholder="${S.race && AGES[S.race] ? "ex. "+(AGES[S.race][0]+5)+" ans" : "ex. 27 ans"}"><small class="lede" id="age-hint" style="display:block;margin-top:4px">${esc(ageHintForge(S.race, S.age, S.genre))}</small></div></div>
-  <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn primary" data-act="genperso" ${persoBusy?"disabled":""}>${persoBusy?"Claude écrit…":"Remplir selon mon personnage"}</button><small class="lede" style="margin:0;flex:1;min-width:200px">Trait, idéal, lien et défaut écrits à partir de ton peuple, ta classe, tes deux meilleures caractéristiques, ton genre, ton alignement, ton archétype, tes compétences et tes sorts. Tu peux ensuite les modifier.</small></div>
+  <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn" data-act="genperso" ${persoBusy?"disabled":""}>${persoBusy?"Claude écrit…":"Remplir selon mon personnage"}</button><small class="lede" style="margin:0;flex:1;min-width:200px">Trait, idéal, lien et défaut écrits à partir de ton peuple, ta classe, tes deux meilleures caractéristiques, ton genre, ton alignement, ton archétype, tes compétences et tes sorts. Tu peux ensuite les modifier.</small></div>
   <div class="grid2" style="margin-top:6px">${f("look","Apparence",false,"Cicatrice, tenue, regard…")}${f("trait","Trait de personnalité",1)}${f("ideal","Idéal",1)}${f("bond","Lien",1)}${f("flaw","Défaut",1)}</div>`;
 }
 
@@ -8658,6 +8659,7 @@ document.addEventListener("keydown", e=>{
 
 try{ migrate(); }catch(err){ console.error(err); }
 setView(VIEW);
+if(VIEW==="forge") render();
 </script>
 <dialog class="cl-dlg" id="cl-dlg" aria-labelledby="cl-t"></dialog>
 <dialog class="cl-dlg set-dlg" id="set-dlg" aria-labelledby="set-t"></dialog><dialog class="cl-dlg set-dlg" id="sav-dlg" aria-labelledby="sav-t"></dialog><dialog class="cl-dlg mem-dlg" id="mem-dlg" aria-labelledby="mem-t"></dialog>

@@ -443,7 +443,9 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .sp-no{color:var(--warn);font-weight:700}
 .sp-desc{color:var(--muted)}
 /* colonne de droite compacte : descriptions de sorts, choix de maîtrises et capacités repliables (état mémorisé) */
-.sp-row>.kv{align-items:flex-start;gap:8px}.sp-d{flex:1;min-width:0}.sp-d>summary{cursor:pointer;list-style:none}.sp-d>summary::-webkit-details-marker{display:none}.sp-d>summary small{margin-left:4px}.sp-d[open]>summary{margin-bottom:2px}.sp-d .sp-desc{display:block;font-size:var(--fs-sm)}
+.sp-row>.kv{align-items:flex-start;gap:8px}.sp-d{flex:1;min-width:0}/* replis de la partie : au moins 24 px de hauteur cliquable (WCAG 2.5.8) ; :where garde la spécificité basse pour que les règles propres à chaque repli l'emportent */
+:where(#game) summary{min-height:24px;box-sizing:border-box;padding-block:1px}
+.sp-d>summary{cursor:pointer;list-style:none}.sp-d>summary::-webkit-details-marker{display:none}.sp-d>summary small{margin-left:4px}.sp-d[open]>summary{margin-bottom:2px}.sp-d .sp-desc{display:block;font-size:var(--fs-sm)}
 .sdsec>summary{list-style:none;cursor:pointer}.sdsec>summary::-webkit-details-marker{display:none}.sdsec>summary h4{display:flex;justify-content:space-between;align-items:baseline}.sdsec>summary h4::after{content:"▸";font-size:.8em;color:var(--muted)}.sdsec[open]>summary h4::after{content:"▾"}.sdsec>summary h4 small{font-family:var(--f-body);color:var(--muted);font-size:var(--fs-xs);margin-left:6px;margin-right:auto}
 .wm-edit{margin-top:4px}.wm-edit>summary{cursor:pointer;font-size:var(--fs-sm);color:var(--muted)}.wm-edit[open]>summary{margin-bottom:6px}
 .chip.rest{border-style:dashed;border-color:var(--good);color:var(--good)}
@@ -531,7 +533,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.17</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.18</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -947,6 +949,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.18","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.17","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.16","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.15","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
@@ -8336,12 +8339,25 @@ function grender(){
   else play = `<div class="journal" id="journal" aria-live="polite"></div><div class="dock" id="dock">${dock()}</div>`;
   const oldJ = document.getElementById("journal"), jPos = oldJ ? [oldJ.scrollTop] : null;
   const keep = ["g-act","g-free","g-q"].map(id=>{ const el = document.getElementById(id); return el && el.value ? [id, el.value, document.activeElement===el] : null; }).filter(Boolean);
-  $("game").innerHTML = hud + `<div class="game"><aside class="ledger gnotes" aria-label="Carnet de notes">${notesView()}</aside><div class="play">${banner}${play}</div><aside class="ledger gside">${side()}</aside></div>` + (G.shop && !G.combat ? shopModal() : "") + bigMapModal() + regModal() + domModal();
+  const html = hud + `<div class="game"><aside class="ledger gnotes" aria-label="Carnet de notes">${notesView()}</aside><div class="play">${banner}${play}</div><aside class="ledger gside">${side()}</aside></div>` + (G.shop && !G.combat ? shopModal() : "") + bigMapModal() + regModal() + domModal();
+  gswap($("game"), html, oldJ);
   jfill(oldJ, jPos);
   keep.forEach(([id,v,f])=>{ const el = document.getElementById(id); if(el && !el.value){ el.value = v; if(f){ el.focus(); try{ el.setSelectionRange(v.length, v.length); }catch(e){} } } });
   const dk = document.getElementById("dock"); if(dk) autogrow(dk);
   hudH();
 }
+/* le journal reste en place pendant le rendu : détaché puis rattaché, ses centaines d'entrées seraient restylées à chaque clic. On remplace autour de lui, de son parent jusqu'à #game. */
+function gswap(root, html, oldJ){
+  const T = document.createElement("div"); T.innerHTML = html; const nj = T.querySelector("#journal");
+  if(!oldJ || !nj || oldJ._g!==G || !root.contains(oldJ)){ root.replaceChildren(...T.childNodes); return; }
+  let L = oldJ, N = nj;
+  while(L !== root){ const P = L.parentNode, Q = N.parentNode;
+    while(P.firstChild !== L) P.firstChild.remove();
+    while(L.nextSibling) L.nextSibling.remove();
+    while(Q.firstChild !== N) P.insertBefore(Q.firstChild, L);
+    while(N.nextSibling) P.appendChild(N.nextSibling);
+    if(P !== root){ [...P.attributes].forEach(a=>{ if(!Q.hasAttribute(a.name)) P.removeAttribute(a.name); }); [...Q.attributes].forEach(a=>{ if(P.getAttribute(a.name)!==a.value) P.setAttribute(a.name, a.value); }); }
+    L = P; N = Q; } }
 const jrow = x=>`<div class="j-${x.k}">${x.t}</div>`;
 function jfill(old, pos){ const el = document.getElementById("journal"); if(!el) return; const J = G.journal;
   if(old){ const lv = old.querySelector("#live"); if(lv) lv.remove(); }
@@ -8350,7 +8366,7 @@ function jfill(old, pos){ const el = document.getElementById("journal"); if(!el)
   if(R && (!R.length || last>=0) && last < R.length){
     for(let d = R.length-(last+1); d>0; d--){ if(old.firstElementChild) old.firstElementChild.remove(); R.shift(); }
     const add = J.slice(last+1); if(add.length) old.insertAdjacentHTML("beforeend", add.map(jrow).join("")); R.push(...add);
-    el.replaceWith(old); box = old; added = add.length;
+    if(el !== old) el.replaceWith(old); box = old; added = add.length;
   } else { el.innerHTML = J.map(jrow).join(""); el._g = G; el._items = J.slice(); }
   if(busy){ const v = visibleNarr(liveText); box.insertAdjacentHTML("beforeend", `<div id="live" class="${v?"j-mj":"j-live"}">${v?fmtNarr(v):`<span class="spin"></span>Le maître du jeu réfléchit…`}</div>`); }
   jWire(box); if(added && pos) jStick = true;

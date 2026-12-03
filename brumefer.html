@@ -381,11 +381,11 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .j-r .qfix{margin-top:6px;font-size:var(--fs-sm);color:var(--muted)}
 .j-r .qfix b{color:var(--ink)}
 .slots .chip b{font-weight:700}.slots .chip{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dock{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;gap:10px}
+.dock{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:grid;gap:8px}
 .dock .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .dock textarea{min-height:52px}
 /* dock compact : choix resserrés, saisie d'une ligne qui s'agrandit, bouton d'envoi à côté */
-.dock .chips .chip{padding:3px 12px;line-height:1.35;text-align:left}
+.dock .chips{display:grid;gap:1px}.dock .chips .chip{display:block;width:100%;padding:2px 10px;line-height:1.4;min-height:24px;text-align:left;font-size:var(--fs-ui);color:var(--ink);background:transparent;border:0;border-radius:6px;box-shadow:inset 2px 0 0 var(--line)}.dock .chips .chip:hover,.dock .chips .chip:focus-visible{background:color-mix(in srgb, var(--accent) 9%, transparent);box-shadow:inset 2px 0 0 var(--accent)}@media (max-width:600px){.dock .xl{display:none}}.dock .btn.rest{border-style:dashed;border-color:var(--good);color:var(--good)}
 .dock .compose{display:flex;gap:8px;align-items:flex-end}.dock .compose textarea{flex:1;min-width:0;min-height:0}.dock .compose textarea.autogrow{max-height:40vh;overflow-y:auto}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .dock h4{font-family:var(--f-display);font-size:1rem;color:var(--brass)}
@@ -531,7 +531,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.15</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.16</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -947,6 +947,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.16","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.15","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.14","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.13","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
@@ -8360,15 +8361,16 @@ function dock(){
     return `<div class="testbox"><p><b>Jet de ${esc(label)} (${sg(b)})</b> contre DD ${t.dd}${t.mode==="avantage"?", avec avantage":t.mode==="desavantage"?", avec désavantage":""}${t.cause?` (${esc(t.cause)})`:""}<br><span class="lede">${esc(t.raison)}${t.inf ? ` · Influencer ${esc(t.inf.cible)} : DD ${t.dd} (${t.inf.int>15 ? "Intelligence "+t.inf.int : "15 de base"}), attitude ${({amicale:"amicale", indifferente:"indifférente", hostile:"hostile"})[t.inf.att]}` : ""} · chances de réussite : ${Math.round(100*testChance(b, t.dd, t.mode))} %</span></p><button type="button" class="btn primary" data-g="test">Lancer le d20</button></div>`; }
   if(c) return combatDock();
   if(G.rencontre) return rencDock();
-  const restLbl = {court:"Prendre un repos court (1 h)", long:"Prendre un repos long (8 h)"}; try{ if(campOk()) restLbl.long = `Camper : feu et tour de garde, repos long (8 h)`; }catch(e){}
+  const restLbl = {court:"Repos court (1 h)", long:"Repos long (8 h)"}, restTip = {court:"Prendre un repos court d'une heure", long:"Prendre un repos long de huit heures"}; try{ if(campOk()){ restLbl.long = "Camper, repos long (8 h)"; restTip.long = "Camper : feu et tour de garde, puis repos long de huit heures"; } }catch(e){}
   const al = heroAlign();
   /* L'alignement de chaque action reste connu de la page (décompte), mais n'est jamais affiché : le joueur choisit sans être influencé */
-  const ch = choixList().map((c,i)=>`<button type="button" class="chip" data-g="choix" data-v="${i}">${esc(c.a)}</button>`).join("")
-    + (G.reposOk||[]).filter(k=>!restBlock(k)).map(k=>`<button type="button" class="chip rest" data-g="dorest" data-v="${k}">${restLbl[k]}</button>`).join("");
+  const ch = choixList().map((c,i)=>`<button type="button" class="chip" data-g="choix" data-v="${i}">${esc(c.a)}</button>`).join("");
+  /* le repos est une action de jeu, pas une réplique : il rejoint la rangée des boutons, sous la saisie */
+  const rest = (G.reposOk||[]).filter(k=>!restBlock(k)).map(k=>`<button type="button" class="btn sm rest" data-g="dorest" data-v="${k}" title="${restTip[k]}">${restLbl[k]}</button>`).join("");
   const mc = shopMerchant();
   const shopBtn = mc ? `<button type="button" class="btn sm shop-open" data-g="shopopen">Commercer avec ${esc(mc.nom)}</button>` : "";
   return (shopBtn?`<div class="row" style="margin-bottom:8px">${shopBtn}</div>`:"") + townRow() + `${ch?`<div class="chips">${ch}</div>`:""}${askMode ? `<div class="field"><label for="g-act">Question au MJ (hors jeu : l'histoire n'avance pas)</label><div class="compose"><textarea id="g-act" class="autogrow" rows="1" placeholder="Une règle, un rappel, une incohérence à signaler…"></textarea><button type="button" class="btn primary" data-g="ask">Demander</button></div></div><div class="row"><button type="button" class="btn sm ghost" data-g="askoff">← Revenir à l'action</button></div>`
-  : `<div class="field"><label for="g-act" class="sr-only">Que fais-tu ?</label><div class="compose"><textarea id="g-act" class="autogrow" rows="1" placeholder="Que fais-tu ? Ex. : « Je demande au tavernier s'il a vu les mineurs. »"></textarea><button type="button" class="btn primary" data-g="send">Agir</button></div></div><div class="row"><span class="row">${G.journal.some(x=>x.k==="joueur")?`<button type="button" class="btn sm ghost" data-g="undo" title="Revenir avant ta dernière action ; le MJ reprend ensuite l'histoire de façon cohérente">${undoArmed?"Confirmer l'annulation":"↶ Annuler ma dernière action"}</button>`:""}<button type="button" class="btn sm ghost" data-g="askon" title="Poser une question hors jeu : règle, rappel, ou incohérence à faire corriger">? Question au MJ</button></span></div>`}`;
+  : `<div class="field"><label for="g-act" class="sr-only">Que fais-tu ?</label><div class="compose"><textarea id="g-act" class="autogrow" rows="1" placeholder="Que fais-tu ? Ex. : « Je demande au tavernier s'il a vu les mineurs. »"></textarea><button type="button" class="btn primary" data-g="send">Agir</button></div></div><div class="row"><span class="row">${rest}${G.journal.some(x=>x.k==="joueur")?`<button type="button" class="btn sm ghost" data-g="undo" title="Revenir avant ta dernière action ; le MJ reprend ensuite l'histoire de façon cohérente">${undoArmed?"Confirmer l'annulation":"↶ Annuler<span class=\"xl\"> ma dernière action</span>"}</button>`:""}<button type="button" class="btn sm ghost" data-g="askon" title="Poser une question hors jeu : règle, rappel, ou incohérence à faire corriger">? Question au MJ</button></span></div>`}`;
 }
 /* ===================== Commerce ===================== */
 const SHOP_RE = /armurier|forgeron|forge|marchand|boutique|echoppe|apothicaire|alchimiste|colporteur|herboriste|bazar|comptoir|marche/;

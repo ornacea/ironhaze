@@ -500,7 +500,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.155.6</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.155.7</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -916,6 +916,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.155.7","d":"2026-12-03","items":["Corrections : forge vide au premier lancement."]},
 {"v":"0.155.6","d":"2026-12-03","items":["Corrections et améliorations : journal des versions."]},
 {"v":"0.155.5","d":"2026-12-03","items":["Améliorations : le maître du jeu suit des consignes allégées ; en narration Soignée, le récit s'étoffe quand la scène le mérite."]},
 {"v":"0.155.4","d":"2026-11-30","items":["Corrections et améliorations : l'Emprise gagnée par erreur pendant une nuit de repos est annulée"]},
@@ -1765,7 +1766,7 @@ let S = blankNew();
 try{ const raw = LS.get(skey(KEY)); if(raw) S = Object.assign(blank(), JSON.parse(raw)); if(S.race==="aasimar") S.race = "ardent"; }catch(e){}
 if(window.claude && window.claude.hot && window.claude.hot.data && window.claude.hot.data.S && (window.claude.hot.data.SLOT||1)===SLOT) S = Object.assign(blank(), window.claude.hot.data.S);
 window.claude?.hot?.snapshot?.(()=>({S}));
-function persist(){ try{ LS.set(skey(KEY), JSON.stringify(S)); }catch(e){} if(typeof G!=="undefined") slotSum(); cloudDirty(); }
+function persist(){ try{ LS.set(skey(KEY), JSON.stringify(S)); }catch(e){} if(typeof G!=="undefined") slotSum(); if(typeof cloudDirty==="function") cloudDirty(); }
 function slotSum(){ try{ const g = typeof G!=="undefined" ? G : null; const t = g && g.hero ? `${g.hero.nom} · ${g.hero.classe} niv. ${g.niveau}` : (S.name && S.name.trim() ? `${S.name.trim()} (en création)` : "");
   LS.set(skey("brumefer.sum"), t); }catch(e){} }
 
@@ -3340,7 +3341,7 @@ function refreshGear(){ if(!G || !G.hero || !G.build) return; try{ const h = her
   { const ep = (h.sorts && h.sorts.emplPacte) || {}; for(const k in ns){ const pm = ep[k]||0, o = G.slots && G.slots[k]; ns[k].pmax = pm; ns[k].p = Math.min(pm, ns[k].val, o && o.p!=null ? o.p + Math.max(0, pm-(o.pmax||0)) : pm); } }
   G.slots = ns; G.hero = h;
 }
-function migrate(){ migrate0(); try{ if(G.hero && G.build && !G.hero.maitrises_armes) refreshGear(); }catch(e){} try{ fixJoueur(); prisG(); prisObjSync(); }catch(e){ console.error(e); } try{ objDedup(); objPurgeVague(); }catch(e){} try{ compPastMig(); }catch(e){} try{ actMig(); partSync(); }catch(e){} try{ if(G.mem && G.mem.p && G.mem.p.length) memFixAll(); }catch(e){} try{ if(G.notes) neufPrune(G.notes); }catch(e){}
+function migrate(){ if(!G) return; migrate0(); try{ if(G.hero && G.build && !G.hero.maitrises_armes) refreshGear(); }catch(e){} try{ fixJoueur(); prisG(); prisObjSync(); }catch(e){ console.error(e); } try{ objDedup(); objPurgeVague(); }catch(e){} try{ compPastMig(); }catch(e){} try{ actMig(); partSync(); }catch(e){} try{ if(G.mem && G.mem.p && G.mem.p.length) memFixAll(); }catch(e){} try{ if(G.notes) neufPrune(G.notes); }catch(e){}
   try{ (G.journal||[]).forEach(x=>{ if(x && typeof x.t==="string"){ if(x.t.includes("[[")) x.t = noSpk(x.t); if(x.t.includes('class="spk"')) x.t = x.t.replace(/<span class="spk" data-spk="[^"]*"><\/span>/g,""); } }); (G.hist||[]).forEach(h=>{ if(h && typeof h.m==="string" && h.m.includes("[[")) h.m = noSpk(h.m); }); }catch(e){} try{ giftMig(); }catch(e){ console.error(e); } try{ refreshGear(); }catch(e){} try{ notesG(); pnjSync(); prisCarnetFuse(); pnjSync(); atlReorph(); atlSync(); }catch(e){ console.error(e); } }
 function migrate0(){
   if(!G) return;

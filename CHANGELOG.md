@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.155.7 — 2026-12-03
+- Corrections : forge vide au premier lancement.
+
 ## 0.155.6 — 2026-12-03
 - Corrections et améliorations : journal des versions.
 

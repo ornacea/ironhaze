@@ -47,6 +47,7 @@ nav.steps{display:flex;gap:4px;overflow-x:auto;padding-block:12px;scrollbar-widt
 /* Grille principale */
 .main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start;margin-top:8px}
 @media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.main.sheet{grid-template-columns:minmax(0,1fr)}.main.sheet > aside.ledger{display:none}
 section.panel{min-width:0}
 .panel>h2{font-size:1.7rem;margin-bottom:4px}
 .lede{color:var(--muted);margin:0 0 18px;max-width:65ch}
@@ -502,7 +503,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.1</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.2</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -918,6 +919,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.2","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
 {"v":"0.156.1","d":"2026-12-03","items":["Corrections et améliorations : affichage sur mobile."]},
 {"v":"0.156.0","d":"2026-12-03","items":["Améliorations : combat, inventaire et équipement."]},
 {"v":"0.155.12","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
@@ -2270,6 +2272,7 @@ function render(){
   $("panel").innerHTML = (libre ? `<div class="detail io loadbox"><h3>Charger une partie</h3><p class="lede" style="margin:0">L'emplacement ${SLOT} est libre. Charge un fichier de sauvegarde (.txt, téléchargé depuis Sauvegarde dans la partie) ou un fichier de héros pour le reprendre dans cet emplacement. Sinon, forge un nouveau héros ci-dessous.</p><div class="top-actions">${fileBtn("slot", "Charger un fichier .txt dans l'emplacement "+SLOT)}</div></div>` : "")
     + [vRace,vClass,vAbil,vBg,vSkills,vEquip,vSpells,vId,vSheet][S.step]() + (S.step<8?navRow():"");
   autogrow($("panel"));
+  $("panel").parentNode.classList.toggle("sheet", S.step===8); /* la fiche montre déjà tout : pas de résumé à côté */
   ledger();
 }
 function autogrow(root){ (root||document).querySelectorAll("textarea.autogrow").forEach(t=>{ t.style.height="auto"; t.style.height=(t.scrollHeight+2)+"px"; }); }

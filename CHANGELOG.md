@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.156.2 — 2026-12-03
+- Corrections et améliorations : création du héros.
+
 ## 0.156.1 — 2026-12-03
 - Corrections et améliorations : affichage sur mobile.
 

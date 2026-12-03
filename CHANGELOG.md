@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.156.0 — 2026-12-03
+- Combat à deux armes : choix de l'arme principale et de l'arme de la main gauche depuis la fiche, en cours de partie.
+
 ## 0.155.12 — 2026-12-03
 - Corrections et améliorations : création du héros.
 

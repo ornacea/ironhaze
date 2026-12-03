@@ -500,7 +500,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.155.12</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.0</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -916,6 +916,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.0","d":"2026-12-03","items":["Combat à deux armes : choix de l'arme principale et de l'arme de la main gauche depuis la fiche, en cours de partie."]},
 {"v":"0.155.12","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
 {"v":"0.155.11","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
 {"v":"0.155.10","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
@@ -7461,6 +7462,18 @@ function wmPanel(){ if(!G || !G.build) return ""; const n = withS(G.build, ()=>w
     t += `<p class="lede" style="margin:4px 0;font-size:.85rem">Tu peux changer tes maîtrises jusqu'à ton prochain combat.</p><div class="chips">` + O.map(id=>`<button type="button" class="chip ${ids.includes(id)?"sel":""}" data-g="wm" data-v="${id}" ${!ids.includes(id) && ids.length>=n ? "disabled" : ""}>${esc(W[id].n)} · ${WM_TXT[WMAST[id]][0]}</button>`).join("") + `</div>`; }
   else t += `<p class="lede" style="margin:4px 0;font-size:.85rem">Tu pourras en changer après ton prochain repos long.</p>`;
   return t; }
+/* Combat à deux armes en jeu : choix de l'arme principale et de l'arme secondaire parmi les armes de l'inventaire (style pris au niveau 2 du rôdeur, don Ambidextre…) */
+function twfPanel(){ if(!G || !G.build || !Array.isArray(G.inv) || G.forme) return ""; const k = invKit(G.inv); KIT_OVR = k;
+  try{ return withS(G.build, ()=>{ if(!twfOn()) return ""; const P = twfPair(k), edit = !G.combat && !busy, amb = hasFeat("Ambidextre");
+    let t = `<h4>Combat à deux armes</h4>`;
+    if(!P) return t + `<p class="lede" style="margin:4px 0;font-size:.85rem">Aucune arme ${amb ? "de corps à corps à une main" : "légère de corps à corps"} dans ton inventaire.</p>`;
+    const lbl = x => `${esc(x.n)} (${x.w.d} ${x.w.t}${x.q>1?", × "+x.q:""})`, offs = P.L.filter(x=>x.n!==P.main.n || x.q>=2), dis = edit ? "" : "disabled";
+    t += `<div class="kv"><span>Arme principale</span><select data-g="twfm" ${dis} aria-label="Arme principale">${P.L.map(x=>`<option value="${esc(x.n)}" ${x.n===P.main.n?"selected":""}>${lbl(x)}</option>`).join("")}</select></div>`;
+    t += `<div class="kv"><span>Main gauche</span><select data-g="twfo" ${dis} aria-label="Arme secondaire">${offs.map(x=>`<option value="${esc(x.n)}" ${P.off && x.n===P.off.n?"selected":""}>${lbl(x)}${x.n===P.main.n?" — la seconde":""}</option>`).join("")}<option value="aucune" ${!P.off?"selected":""}>Aucune : une seule arme${k.shield?", bouclier au bras":""}</option></select></div>`;
+    if(!offs.length) t += `<p class="lede" style="margin:4px 0;font-size:.85rem">Il te faut une seconde arme ${amb ? "de corps à corps à une main" : "légère de corps à corps"} (ou un deuxième exemplaire de ${esc(P.main.n)}).</p>`;
+    else if(P.off && k.shield) t += `<p class="lede" style="margin:4px 0;font-size:.85rem">Avec une arme dans chaque main, ton bouclier reste rangé : il ne compte pas dans ta CA.</p>`;
+    if(!edit) t += `<p class="lede" style="margin:4px 0;font-size:.85rem">Tu pourras changer d'armes après le combat.</p>`;
+    return t; }); } finally { KIT_OVR = null; } }
 function nickOk(){ const c = G.combat; return !!c && !G.forme && c.nickR!==c.round && (G.hero.attaques||[]).some(a=>a.mast==="coup" && atkHeld(a)); }
 /* Maîtrise des armes : effet de la propriété après le jet d'attaque */
 function wmApply(a, e, r, c){ const h = G.hero, k = a.mast, m = (h.mods||{})[a.ab || atkAb(a)] || 0; let t = "";
@@ -8536,6 +8549,7 @@ function side(){
   if(G.buffs.marque) fx.push("Marque du chasseur"); if(G.buffs.malef) fx.push("Maléfice"); if(G.aide) fx.push(`Aide (+${G.aide} PV max)`); if(G.forme) fx.push(`Forme de ${G.forme.nom.toLowerCase()}`);
   if(fx.length || G.pvtemp) t += `<h4>Effets actifs</h4><div style="font-size:.88rem">${fx.concat(G.pvtemp?[G.pvtemp+" PV temporaires"]:[]).join(" · ")}</div>`;
   t += wmPanel();
+  t += twfPanel();
   t += `<h4>Capacités</h4><div class="caps">${h.capacites.map(f=>`<details><summary>${esc(f.nom)} <small>${esc(f.source)}</small></summary><p>${esc(f.texte)}</p></details>`).join("")}</div>`;
   t += `<h4>Repos</h4><p class="lede" style="margin:0;font-size:.85rem">Quand l'endroit est sûr, le maître du jeu ajoute le repos court ou long aux choix de réponse. Tu peux aussi le demander en écrivant ton action.</p>`;
   return t;
@@ -8647,6 +8661,7 @@ document.addEventListener("click", e=>{
 document.addEventListener("change", e=>{
   const el = e.target;
   if(el.dataset.g==="clvl"){ castLvl = +el.value; if(G) grender(); }
+  if((el.dataset.g==="twfm" || el.dataset.g==="twfo") && G && G.build && !G.combat && !busy){ G.build.twf = Object.assign({}, G.build.twf, {[el.dataset.g==="twfm" ? "main" : "off"]:el.value}); refreshGear(); saveRender(); }
   if(el.dataset.g==="mapview" && G){ notesG().view = el.value; saveRender(); }
 });
 document.addEventListener("keydown", e=>{

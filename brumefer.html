@@ -533,7 +533,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.19</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.20</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -949,6 +949,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.20","d":"2026-12-03","items":["Corrections et améliorations : création de personnage."]},
 {"v":"0.156.19","d":"2026-12-03","items":["Corrections et améliorations : création de personnage."]},
 {"v":"0.156.18","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.17","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
@@ -3049,17 +3050,23 @@ function suggestions(id){ const b = BG(), out = [];
   const L = [...new Set(out.map(gtxt))]; if(L.length<=4) return L;
   const n = 4, st = ((S.sugSeed||0)*n) % L.length; return Array.from({length:n},(_,i)=>L[(st+i)%L.length]); }
 
-function randomAll(){
+/* un héros tiré au sort doit être complet : quelques tirages incompatibles sont refaits plutôt que de laisser une étape bloquée */
+function randomAll(){ for(let t=0; t<30; t++){ randomOnce(); prune(); let ok = true; for(let k=0; k<8; k++) if(why(k)){ ok = false; break; } if(ok) return; } }
+function randomOnce(){
   S=blankNew();
   const r=pick(raceList()); S.race=r.id;
-  if(S.bg52 && LIGNAGES[r.id]) S.lin = pick(Object.keys(LIGNAGES[r.id].opts)); if(S.bg52 && r.id==="elfe") S.ksense = pick(["Perception","Perspicacité","Survie"]); S.rlang = raceFreeLang(r) ? pick(raceLangOpts()) : null;
+  if(S.bg52 && LIGNAGES[r.id]) S.lin = pick(Object.keys(LIGNAGES[r.id].opts)); if(S.bg52 && r.id==="elfe") S.ksense = pick(["Perception","Perspicacité","Survie"]);
   if(r.dragonChoice) S.dragon=pick(DRAGONS)[0];
   if(r.heChoice) S.he=shuffle(AB.filter(a=>a!=="cha")).slice(0,2);
   const c=pick(CLASSES); S.cls=c.id;
+  /* la langue offerte dépend aussi de la classe (draconique) : on la tire une fois la classe connue */
+  S.rlang = raceFreeLang(r) ? pick(raceLangOpts()) : null;
   if(c.id==="guerrier") S.style=pick(STYLES.filter(SOLO_STYLES))[0];
   if(c.id==="rodeur"){ S.enemy=pick(ENEMIES); S.terrain=pick(TERRAINS); }
   S.method="standard"; autoAssign();
   S.bg=null; bgDefaults(pick(BGS)); { const rs=R().skills; while(S.bgs.length<2) S.bgs.push(pick(SKN.filter(x=>!rs.includes(x)&&!S.bgs.includes(x)))); }
+  /* le don d'origine de l'humain avant les compétences : Doué ajoute 3 compétences libres */
+  if(S.bg52 && S.race==="humain"){ const f = bgFeat(bgSkills()); S.hfeat = pick(["Vigilant","Attaquant sauvage","Doué","Initié à la magie (clerc)","Initié à la magie (druide)","Initié à la magie (magicien)"].filter(x=>x!==f)); }
   const fixed=new Set(fixedSkills().map(x=>x[0]));
   S.cs=shuffle(c.list.filter(s=>!fixed.has(s))).slice(0,c.pick);
   S.fs=shuffle(SKN.filter(s=>!fixed.has(s)&&!S.cs.includes(s))).slice(0,freeCount());
@@ -3067,14 +3074,13 @@ function randomAll(){
   S.equipMode="pack"; S.wealth=null; S.wroll=null; S.buy={}; S.pack=Math.floor(Math.random()*c.packs.length);
   const ca=CA(); if(ca){ const n=spellNeeds(); S.cantrips=shuffle(ca.l0).slice(0,n.c); S.spells=shuffle(ca.l1).slice(0,n.n); if(n.p) S.prep=shuffle(S.spells).slice(0,n.p); }
   if(R().cantrip) S.rc=pick(WIZ0.filter(s=>!S.cantrips.includes(s)));
-  if(S.bg52 && S.race==="humain"){ const f = bgFeat(bgSkills()); S.hfeat = pick(["Vigilant","Attaquant sauvage","Doué","Initié à la magie (clerc)","Initié à la magie (druide)","Initié à la magie (magicien)"].filter(x=>x!==f)); }
   origFeats().forEach(f=>{ const l = featList(f); if(l) miAuto(l); });
   S.name=randName(); S.genre=pick(GENRES); S.align=pick(ALIGN); S.age=ageRandom(S.race);
   S.trait=pick(TRAITS); S.ideal=persoPick("ideal"); S.bond=pick(BONDS); S.flaw=persoPick("flaw");
   S.step=8;
 }
 
-let resetArmed=false;
+let resetArmed=false, randArmed=false;
 function toast(t, act){ const el=$("toast"); el.textContent=t;
   if(act){ const b=document.createElement("button"); b.type="button"; b.className="toast-act"; b.textContent=act.label; b.addEventListener("click", ()=>{ clearTimeout(toast._t); el.hidden=true; act.fn(); }); el.append(" ", b); }
   el.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>el.hidden=true, act ? 8000 : 2200); }
@@ -3128,7 +3134,10 @@ document.addEventListener("click",e=>{
     case "rage": S.age=ageRandom(S.race); break;
     case "rf": S[v]=persoPick(v); break;
     case "genperso": genPerso(); return;
-    case "random": randomAll(); toast("Un héros se présente à la forge."); window.scrollTo({top:0}); break;
+    case "random":
+      /* un héros déjà commencé n'est pas écrasé d'un seul clic */
+      if(!randArmed && (S.race || S.cls || (S.name && S.name.trim()))){ randArmed=true; el.textContent="Confirmer : remplacer ce héros"; clearTimeout(el._t); el._t=setTimeout(()=>{ randArmed=false; el.textContent="Héros tiré au sort"; },3500); return; }
+      randArmed=false; clearTimeout(el._t); el.textContent="Héros tiré au sort"; randomAll(); toast("Un héros se présente à la forge."); window.scrollTo({top:0}); break;
     case "reset-ask":
       if(!resetArmed){ resetArmed=true; el.textContent="Confirmer : tout effacer"; setTimeout(()=>{ resetArmed=false; el.textContent="Recommencer"; },3500); return; }
       resetArmed=false; el.textContent="Recommencer"; S=blankNew(); toast("Fiche effacée."); break;

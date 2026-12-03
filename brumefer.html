@@ -385,7 +385,20 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .dock .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .dock textarea{min-height:52px}
 /* dock compact : choix resserrés, saisie d'une ligne qui s'agrandit, bouton d'envoi à côté */
-.dock .chips{display:grid;gap:1px}.dock .chips .chip{display:block;width:100%;padding:2px 10px;line-height:1.4;min-height:24px;text-align:left;font-size:var(--fs-ui);color:var(--ink);background:transparent;border:0;border-radius:6px;box-shadow:inset 2px 0 0 var(--line)}.dock .chips .chip:hover,.dock .chips .chip:focus-visible{background:color-mix(in srgb, var(--accent) 9%, transparent);box-shadow:inset 2px 0 0 var(--accent)}@media (max-width:600px){.dock .xl{display:none}}.dock .btn.rest{border-style:dashed;border-color:var(--good);color:var(--good)}
+.dock .chips{display:grid;gap:1px}.dock .chips .chip{display:block;width:100%;padding:2px 10px;line-height:1.4;min-height:24px;text-align:left;font-size:var(--fs-ui);color:var(--ink);background:transparent;border:0;border-radius:6px;box-shadow:inset 2px 0 0 var(--line)}.dock .chips .chip:hover,.dock .chips .chip:focus-visible{background:color-mix(in srgb, var(--accent) 9%, transparent);box-shadow:inset 2px 0 0 var(--accent)}@media (max-width:600px){.dock .xl{display:none}}
+.gtabs{display:none}
+@media (max-width:900px){
+  /* HUD + narration + saisie sur un écran ; la barre d'accès prend 52 px en bas */
+  #game .play{display:flex;flex-direction:column;gap:10px;height:calc(100vh - var(--hudM,0px) - 76px);height:calc(100dvh - var(--hudM,0px) - 76px);min-height:360px}
+  #game .play>.journal{flex:1 1 0;height:auto;min-height:140px}
+  #game .play>:not(.journal){flex-shrink:0}
+  .dock .sugg>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
+  .dock .sugg[open]>summary{margin-bottom:6px}
+  #game .gtabs{display:flex;justify-content:center;gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+  #game .gtabs .chip{flex:1;max-width:140px;justify-content:center;min-height:36px}
+  #game{padding-bottom:64px}
+  body:has(#g-act:focus) #game .gtabs{display:none}
+}.dock .btn.rest{border-style:dashed;border-color:var(--good);color:var(--good)}
 .dock .compose{display:flex;gap:8px;align-items:flex-end}.dock .compose textarea{flex:1;min-width:0;min-height:0}.dock .compose textarea.autogrow{max-height:40vh;overflow-y:auto}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .dock h4{font-family:var(--f-display);font-size:1rem;color:var(--brass)}
@@ -535,7 +548,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.23</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.24</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -951,6 +964,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.24","d":"2026-12-03","items":["Corrections et améliorations : sur téléphone, la saisie est visible dès l'ouverture de la partie et une barre en bas mène à la partie, à la fiche et au carnet."]},
 {"v":"0.156.23","d":"2026-12-03","items":["Corrections et améliorations : création de personnage."]},
 {"v":"0.156.22","d":"2026-12-03","items":["Corrections et améliorations : création de personnage sur téléphone."]},
 {"v":"0.156.21","d":"2026-12-03","items":["Corrections et améliorations : création de personnage."]},
@@ -8370,8 +8384,16 @@ function setView(v){
 }
 /* hauteur du HUD, pour caler les colonnes de la partie dessous */
 function shellOn(){ return innerWidth > 900 && innerHeight >= 760; }
-function hudH(){ const hd = document.querySelector("#game .hud"); document.documentElement.style.setProperty("--hudH", (hd && shellOn() ? hd.offsetHeight : 0) + "px"); }
-window.addEventListener("resize", ()=>{ if(G){ hudH(); if(VIEW==="jeu") scrollJ(); } });
+function hudH(){ const hd = document.querySelector("#game .hud"); document.documentElement.style.setProperty("--hudH", (hd && shellOn() ? hd.offsetHeight : 0) + "px"); document.documentElement.style.setProperty("--hudM", (hd && phoneOn() ? hd.offsetHeight : 0) + "px"); }
+/* téléphone : HUD, narration et saisie tiennent sur un écran ; les suggestions se replient ; une barre en bas mène à la partie, à la fiche ou au carnet */
+function phoneOn(){ return innerWidth <= 900; }
+let sugOpen = false, wasPhone = null;
+function gjump(v){ const t = v==="fiche" ? document.querySelector("#game .gside") : v==="carnet" ? document.querySelector("#game .gnotes") : document.querySelector("#game .hud"); if(t) window.scrollTo({top: Math.max(0, t.getBoundingClientRect().top + scrollY - (v==="partie" ? 0 : 8))}); gtabsSync(); }
+function gtabsSync(){ const n = document.querySelector("#game .gtabs"); if(!n) return; const mid = innerHeight*0.4, s = document.querySelector("#game .gside"), c = document.querySelector("#game .gnotes");
+  const cur = c && c.getBoundingClientRect().top < mid ? "carnet" : s && s.getBoundingClientRect().top < mid ? "fiche" : "partie";
+  n.querySelectorAll("button").forEach(x=>{ const on = x.dataset.v===cur; x.classList.toggle("sel", on); if(on) x.setAttribute("aria-current", "true"); else x.removeAttribute("aria-current"); }); }
+window.addEventListener("scroll", ()=>{ if(VIEW==="jeu" && phoneOn()) gtabsSync(); }, {passive:true});
+window.addEventListener("resize", ()=>{ if(G){ const ph = phoneOn(); if(VIEW==="jeu" && wasPhone!==null && ph!==wasPhone && !busy) grender(); wasPhone = ph; hudH(); if(VIEW==="jeu") scrollJ(); } });
 function grender(){
   if(!G){ setView("forge"); return; }
   { const sd = document.getElementById("set-dlg"); if(sd && sd.open) setFill(); }
@@ -8394,12 +8416,15 @@ function grender(){
   else play = `<div class="journal" id="journal" aria-live="polite"></div><div class="dock" id="dock">${dock()}</div>`;
   const oldJ = document.getElementById("journal"), jPos = oldJ ? [oldJ.scrollTop] : null;
   const keep = ["g-act","g-free","g-q"].map(id=>{ const el = document.getElementById(id); return el && el.value ? [id, el.value, document.activeElement===el] : null; }).filter(Boolean);
-  const html = hud + `<div class="game"><aside class="ledger gnotes" aria-label="Carnet de notes">${notesView()}</aside><div class="play">${banner}${play}</div><aside class="ledger gside">${side()}</aside></div>` + (G.shop && !G.combat ? shopModal() : "") + bigMapModal() + regModal() + domModal();
+  const html = hud + `<div class="game"><aside class="ledger gnotes" aria-label="Carnet de notes">${notesView()}</aside><div class="play">${banner}${play}</div><aside class="ledger gside">${side()}</aside></div>` + (G.shop && !G.combat ? shopModal() : "") + bigMapModal() + regModal() + domModal()
+    + `<nav class="gtabs" aria-label="Aller à"><button type="button" class="chip" data-g="gjump" data-v="partie">Partie</button><button type="button" class="chip" data-g="gjump" data-v="fiche">Fiche</button><button type="button" class="chip" data-g="gjump" data-v="carnet">Carnet</button></nav>`;
   gswap($("game"), html, oldJ);
   jfill(oldJ, jPos);
   keep.forEach(([id,v,f])=>{ const el = document.getElementById(id); if(el && !el.value){ el.value = v; if(f){ el.focus(); try{ el.setSelectionRange(v.length, v.length); }catch(e){} } } });
   const dk = document.getElementById("dock"); if(dk) autogrow(dk);
-  hudH();
+  { const sg = dk && dk.querySelector("details.sugg"); if(sg) sg.addEventListener("toggle", ()=>{ sugOpen = sg.open; }); }
+  wasPhone = phoneOn();
+  hudH(); gtabsSync();
 }
 /* le journal reste en place pendant le rendu : détaché puis rattaché, ses centaines d'entrées seraient restylées à chaque clic. On remplace autour de lui, de son parent jusqu'à #game. */
 function gswap(root, html, oldJ){
@@ -8444,8 +8469,8 @@ function dock(){
   const rest = (G.reposOk||[]).filter(k=>!restBlock(k)).map(k=>`<button type="button" class="btn sm rest" data-g="dorest" data-v="${k}" title="${restTip[k]}">${restLbl[k]}</button>`).join("");
   const mc = shopMerchant();
   const shopBtn = mc ? `<button type="button" class="btn sm shop-open" data-g="shopopen">Commercer avec ${esc(mc.nom)}</button>` : "";
-  return (shopBtn?`<div class="row" style="margin-bottom:8px">${shopBtn}</div>`:"") + townRow() + `${ch?`<div class="chips">${ch}</div>`:""}${askMode ? `<div class="field"><label for="g-act">Question au MJ (hors jeu : l'histoire n'avance pas)</label><div class="compose"><textarea id="g-act" class="autogrow" rows="1" placeholder="Une règle, un rappel, une incohérence à signaler…"></textarea><button type="button" class="btn primary" data-g="ask">Demander</button></div></div><div class="row"><button type="button" class="btn sm ghost" data-g="askoff">← Revenir à l'action</button></div>`
-  : `<div class="field"><label for="g-act" class="sr-only">Que fais-tu ?</label><div class="compose"><textarea id="g-act" class="autogrow" rows="1" placeholder="Que fais-tu ? Ex. : « Je demande au tavernier s'il a vu les mineurs. »"></textarea><button type="button" class="btn primary" data-g="send">Agir</button></div></div><div class="row"><span class="row">${rest}${G.journal.some(x=>x.k==="joueur")?`<button type="button" class="btn sm ghost" data-g="undo" title="Revenir avant ta dernière action ; le MJ reprend ensuite l'histoire de façon cohérente">${undoArmed?"Confirmer l'annulation":"↶ Annuler<span class=\"xl\"> ma dernière action</span>"}</button>`:""}<button type="button" class="btn sm ghost" data-g="askon" title="Poser une question hors jeu : règle, rappel, ou incohérence à faire corriger">? Question au MJ</button></span></div>`}`;
+  return (shopBtn?`<div class="row" style="margin-bottom:8px">${shopBtn}</div>`:"") + townRow() + `${ch ? (phoneOn() ? `<details class="sugg"${sugOpen?" open":""}><summary>Suggestions <small>${choixList().length}</small></summary><div class="chips">${ch}</div></details>` : `<div class="chips">${ch}</div>`) : ""}${askMode ? `<div class="field"><label for="g-act">Question au MJ (hors jeu : l'histoire n'avance pas)</label><div class="compose"><textarea id="g-act" class="autogrow" rows="1" placeholder="Une règle, un rappel, une incohérence à signaler…"></textarea><button type="button" class="btn primary" data-g="ask">Demander</button></div></div><div class="row"><button type="button" class="btn sm ghost" data-g="askoff">← Revenir à l'action</button></div>`
+  : `<div class="field"><label for="g-act" class="sr-only">Que fais-tu ?</label><div class="compose"><textarea id="g-act" class="autogrow" rows="1" placeholder="Que fais-tu ? Ex. : « Je demande au tavernier s'il a vu les mineurs. »"></textarea><button type="button" class="btn primary" data-g="send">Agir</button></div></div><div class="row"><span class="row">${rest}${G.journal.some(x=>x.k==="joueur")?`<button type="button" class="btn sm ghost" data-g="undo" title="Revenir avant ta dernière action ; le MJ reprend ensuite l'histoire de façon cohérente">${undoArmed?"Confirmer l'annulation":"↶ Annuler<span class=\"xl\"> ma dernière action</span>"}</button>`:""}<button type="button" class="btn sm ghost" data-g="askon" title="Poser une question hors jeu : règle, rappel, ou incohérence à faire corriger">? Question<span class="xl"> au MJ</span></button></span></div>`}`;
 }
 /* ===================== Commerce ===================== */
 const SHOP_RE = /armurier|forgeron|forge|marchand|boutique|echoppe|apothicaire|alchimiste|colporteur|herboriste|bazar|comptoir|marche/;
@@ -8738,6 +8763,7 @@ document.addEventListener("click", e=>{
   const el = e.target.closest("[data-g]"); if(!el || el.disabled || el.tagName==="SELECT" || el.tagName==="INPUT") return;
   const a = el.dataset.g, v = el.dataset.v;
   if(/^(dom|act$)/.test(a) && G && domClick(a, v, el)) return;
+  if(a==="gjump"){ gjump(v); return; }
   if(a==="setopen"){ if(G) setOpen(); return; }
   if(a==="setclose"){ const d = document.getElementById("set-dlg"); if(d) d.close(); return; }
   if(a==="savopen"){ if(G) savOpen(); return; }

@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.156.24 — 2026-12-03
+- Corrections et améliorations : sur téléphone, la saisie est visible dès l'ouverture de la partie et une barre en bas mène à la partie, à la fiche et au carnet.
+
 ## 0.156.23 — 2026-12-03
 - Corrections et améliorations : création de personnage.
 

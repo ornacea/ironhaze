@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.156.14 — 2026-12-03
+- Corrections et améliorations : écran de partie.
+
 ## 0.156.13 — 2026-12-03
 - Corrections et améliorations : écran de partie.
 

@@ -276,7 +276,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .j-check{font-size:.8rem;color:var(--muted);margin-top:6px}
 .sp-grp .arms-btn{float:right;margin-top:-3px}
 .inv-dep{opacity:.8}
-.alsec{--alhm:#1D5FD1;margin-top:14px}.alsec .alhm{filter:saturate(.72)}.ndom{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.res-note{margin:6px 0 0;font-size:var(--fs-sm)}.res-note b{font-weight:600;color:var(--ink)}
+.alsec{--alhm:#1D5FD1;margin-top:14px}.alsec .alhm{filter:saturate(.72)}@media (max-width:600px){#game .hud .stat-bourse{flex:1 1 100%;display:flex;gap:10px;align-items:baseline;text-align:left}#game .hud .terr{display:inline;margin-left:8px}#game .hud{gap:6px 16px}}.ndom{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.res-note{margin:6px 0 0;font-size:var(--fs-sm)}.res-note b{font-weight:600;color:var(--ink)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .alsec{--alhm:#4C8DF6}}:root[data-theme="dark"] .alsec{--alhm:#4C8DF6}
 .alhm-wrap{margin:4px 0 6px}
 .alhm{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
@@ -531,7 +531,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.16</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.17</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -947,6 +947,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.17","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.16","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.15","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.14","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
@@ -8292,24 +8293,27 @@ function luView(){
 
 /* ---------- Rendu ---------- */
 let jStick = true;
-function scrollJ(force){ const j = document.getElementById("journal"); if(!j) return; if(force) jStick = true; if(jStick)j.scrollTop = j.scrollHeight; }
+function jBox(j){ return j.clientWidth + "x" + j.clientHeight; }
+function scrollJ(force){ const j = document.getElementById("journal"); if(!j) return; if(force) jStick = true; if(jStick)j.scrollTop = j.scrollHeight; j._box = jBox(j); }
 function jWire(j){ if(j._wired) return; j._wired = true;
-  j.addEventListener("scroll", ()=>{ jStick = j.scrollHeight - j.scrollTop - j.clientHeight < 40; }, {passive:true});
-  const glue = ()=>{ if(jStick && j.isConnected)j.scrollTop = j.scrollHeight; };
+  /* un défilement causé par la mise en page (rotation, fenêtre redimensionnée, texte qui se réagence) ne décroche pas la narration du dernier message : seul le joueur la décroche */
+  j._box = jBox(j);
+  j.addEventListener("scroll", ()=>{ const b = jBox(j), moved = b !== j._box; j._box = b; if(moved && jStick){ j.scrollTop = j.scrollHeight; return; } jStick = j.scrollHeight - j.scrollTop - j.clientHeight < 40; }, {passive:true});
+  const glue = ()=>{ if(jStick && j.isConnected)j.scrollTop = j.scrollHeight; j._box = jBox(j); };
   if(window.MutationObserver) new MutationObserver(glue).observe(j, {childList:true, subtree:true, characterData:true});
   if(window.ResizeObserver) new ResizeObserver(glue).observe(j); }
 function setView(v){
   VIEW = v; $("forge").hidden = v!=="forge"; $("game").hidden = v!=="jeu"; $("forge-actions").hidden = v!=="forge";
   $("nav-forge").classList.toggle("sel", v==="forge"); const ng = $("nav-game"); ng.hidden = !G; const gs = $("nav-set"); if(gs) gs.hidden = !G; const gv = $("nav-sav"); if(gv) gv.hidden = !G; const gm = $("nav-mem"); if(gm) gm.hidden = !G; ng.classList.toggle("sel", v==="jeu");
   slotsView(); if(v==="jeu") grender();
-  /* partie sur écran large : la page se place sur le HUD, les colonnes remplissent le reste de l'écran */
-  const hd = v==="jeu" && shellOn() ? document.querySelector("#game .hud") : null;
+  /* partie sur écran large : la page se place sur le HUD, les colonnes remplissent le reste de l'écran ; sur téléphone aussi, pour que la narration arrive vite */
+  const hd = v==="jeu" && (shellOn() || innerWidth <= 900) ? document.querySelector("#game .hud") : null;
   window.scrollTo({top: hd ? Math.max(0, hd.getBoundingClientRect().top + scrollY) : 0});
 }
 /* hauteur du HUD, pour caler les colonnes de la partie dessous */
 function shellOn(){ return innerWidth > 900 && innerHeight >= 760; }
 function hudH(){ const hd = document.querySelector("#game .hud"); document.documentElement.style.setProperty("--hudH", (hd && shellOn() ? hd.offsetHeight : 0) + "px"); }
-window.addEventListener("resize", ()=>{ if(G) hudH(); });
+window.addEventListener("resize", ()=>{ if(G){ hudH(); if(VIEW==="jeu") scrollJ(); } });
 function grender(){
   if(!G){ setView("forge"); return; }
   { const sd = document.getElementById("set-dlg"); if(sd && sd.open) setFill(); }
@@ -8321,7 +8325,7 @@ function grender(){
     <div class="stat"><small>CA</small><b>${curAC()}</b></div>
     <div class="stat xp"><small>XP</small><b>${G.xp}<span>${next?" / "+next:""}</span></b>${next?`<i class="xpbar"><i style="width:${Math.min(100,Math.round(100*G.xp/next))}%"></i></i>`:`<span class="lede" style="font-size:var(--fs-xs)">niveau ${MAXLVL} atteint</span>`}</div>
     ${canLvl?`<button type="button" class="btn primary" data-g="lvl">Monter au niveau ${G.niveau+1}</button>`:""}
-    <div class="stat"><small>Bourse</small><b>${money(G.cu)}</b></div>
+    <div class="stat stat-bourse"><small>Bourse</small><b>${money(G.cu)}</b></div>
     ${timeView()}
     <div class="quest"><b>${esc(G.lieu)}</b>${G.compagnon && G.compagnon.monte ? `<small class="terr">${gi("fer")} en selle sur ${esc(G.compagnon.nom)}</small>` : ""}${terrWild()?`<small class="terr" title="Hors des sentiers battus : des bêtes sauvages peuvent surgir">${gi("sapin")} ${G.terrain==="profond"?"terres sauvages":"hors des sentiers"}</small>`:""}</div></div>`;
   let banner = "";
@@ -8350,7 +8354,7 @@ function jfill(old, pos){ const el = document.getElementById("journal"); if(!el)
   } else { el.innerHTML = J.map(jrow).join(""); el._g = G; el._items = J.slice(); }
   if(busy){ const v = visibleNarr(liveText); box.insertAdjacentHTML("beforeend", `<div id="live" class="${v?"j-mj":"j-live"}">${v?fmtNarr(v):`<span class="spin"></span>Le maître du jeu réfléchit…`}</div>`); }
   jWire(box); if(added && pos) jStick = true;
-  const top = pos ? pos[0] : 0, put = ()=>{ if(box.isConnected) box.scrollTop = jStick ? box.scrollHeight : top; };
+  const top = pos ? pos[0] : 0, put = ()=>{ if(box.isConnected){ box.scrollTop = jStick ? box.scrollHeight : top; box._box = jBox(box); } };
   put(); setTimeout(put, 0); requestAnimationFrame(put); }
 function dock(){
   const c = G.combat;

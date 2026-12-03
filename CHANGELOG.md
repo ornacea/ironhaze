@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.156.22 — 2026-12-03
+- Corrections et améliorations : création de personnage sur téléphone.
+
 ## 0.156.21 — 2026-12-03
 - Corrections et améliorations : création de personnage.
 

@@ -173,7 +173,7 @@ textarea.autogrow{min-height:0;resize:none;overflow:hidden;line-height:1.4}
 
 /* Registre (aside) */
 aside.ledger{position:sticky;top:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:10px}
-@media (max-width:900px){aside.ledger{position:static}}
+@media (max-width:900px){aside.ledger{position:static;order:-1;padding:8px 12px}.ld-more>summary{cursor:pointer;line-height:1.35}.ld-more .ld-nom{font-family:var(--f-display);font-size:1.1rem}.ld-more .who{margin:0;display:inline}.ld-more .ld-body{display:grid;gap:10px;margin-top:10px}}
 .ledger h3{font-size:1.25rem}
 .ledger .who{color:var(--muted);font-size:.9rem;margin-top:-6px}
 .ledger dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:.9rem}
@@ -535,7 +535,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.21</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.22</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -951,6 +951,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.22","d":"2026-12-03","items":["Corrections et améliorations : création de personnage sur téléphone."]},
 {"v":"0.156.21","d":"2026-12-03","items":["Corrections et améliorations : création de personnage."]},
 {"v":"0.156.20","d":"2026-12-03","items":["Corrections et améliorations : création de personnage."]},
 {"v":"0.156.19","d":"2026-12-03","items":["Corrections et améliorations : création de personnage."]},
@@ -2336,17 +2337,20 @@ function render(){
   prune(); persist();
   const lim=reach();
   if(S.step>lim) S.step=lim;
-  $("steps").innerHTML = STEPS.map((n,i)=>`<button type="button" class="step ${i===S.step?"cur":""} ${i<lim&&i!==S.step?"done":""}" data-act="goto" data-v="${i}" ${i>lim?"disabled":""}><b>${i+1}</b>${n}</button>`).join("");
+  const stp = $("steps");
+  stp.innerHTML = STEPS.map((n,i)=>`<button type="button" class="step ${i===S.step?"cur":""} ${i<lim&&i!==S.step?"done":""}" data-act="goto" data-v="${i}" ${i>lim?"disabled":""}><b>${i+1}</b>${n}</button>`).join("");
   const libre = typeof G!=="undefined" && !G && S.step===0 && !(S.name && S.name.trim()) && !S.race;
   $("panel").innerHTML = (libre ? `<div class="detail io loadbox"><h3>Charger une partie</h3><p class="lede" style="margin:0">L'emplacement ${SLOT} est libre. Charge un fichier de sauvegarde (.txt, téléchargé depuis Sauvegarde dans la partie) ou un fichier de héros pour le reprendre dans cet emplacement. Sinon, forge un nouveau héros ci-dessous.</p><div class="top-actions">${fileBtn("slot", "Charger un fichier .txt dans l'emplacement "+SLOT)}</div></div>` : "")
     + [vRace,vClass,vAbil,vBg,vSkills,vEquip,vSpells,vId,vSheet][S.step]() + (S.step<8?navRow():"");
   autogrow($("panel"));
   $("panel").parentNode.classList.toggle("sheet", S.step===8); /* la fiche montre déjà tout : pas de résumé à côté */
   ledger();
+  /* sur téléphone la barre d'étapes défile : l'étape en cours y reste visible, centrée */
+  { const cu = stp.querySelector(".cur"); if(cu && stp.scrollWidth > stp.clientWidth) stp.scrollLeft += cu.getBoundingClientRect().left - stp.getBoundingClientRect().left - (stp.clientWidth - cu.offsetWidth)/2; }
   focusBack(fk);
 }
 function autogrow(root){ (root||document).querySelectorAll("textarea.autogrow").forEach(t=>{ t.style.height="auto"; t.style.height=(t.scrollHeight+2)+"px"; }); }
-window.addEventListener("resize", ()=>autogrow());
+window.addEventListener("resize", ()=>{ autogrow(); if(!$("forge").hidden) ledger(); });
 function navRow(){ const w=why(S.step); return `<div class="navrow"><button type="button" class="btn ghost" data-act="prev" ${S.step===0?'disabled style="visibility:hidden"':""}>Retour</button><span class="why">${esc(w)}</span><button type="button" class="btn primary" data-act="next" ${w?"disabled":""}>${S.step===7?"Voir la fiche":"Continuer"}</button></div>`; }
 function bonusText(b){ if(Object.keys(b).length===6) return "+1 partout"; return Object.entries(b).map(([k,v])=>ABS[k]+" +"+v).join(", "); }
 
@@ -2981,7 +2985,9 @@ function vSheet(){
 
 function ledger(){
   const r=R(), c=C(), b=BG(), sc=scores(), ready=scoresReady();
-  let h=`<h3>${esc(S.name.trim()||"Héros sans nom")}${gsym(S.genre)}</h3><p class="who">${[r&&r.nom,c&&csym(c.id,c.nom),b&&b.nom].filter(Boolean).join(" · ")||"Rien de choisi pour l'instant"}</p>`;
+  /* sur téléphone le résumé passe au-dessus de l'étape, replié sur une ligne (nom, peuple, classe) : on l'ouvre pour voir le reste */
+  const narrow = innerWidth<=900, nom = `${esc(S.name.trim()||"Héros sans nom")}${gsym(S.genre)}`, who = [r&&r.nom,c&&csym(c.id,c.nom),b&&b.nom].filter(Boolean).join(" · ")||"Rien de choisi pour l'instant";
+  let h = narrow ? `<details class="ld-more"${ledgerMore?" open":""}><summary><b class="ld-nom">${nom}</b> <span class="who">${who}</span></summary><div class="ld-body">` : `<h3>${nom}</h3><p class="who">${who}</p>`;
   h+=`<div class="mini-ab">${AB.map(a=>`<div><small>${ABS[a]}</small><b>${sc[a]??"–"}</b></div>`).join("")}</div>`;
   if(c&&ready){ const ai=acInfo(); h+=`<div class="vitals"><div><small>PV</small><b>${hp()}</b></div><div><small>CA</small><b>${ai.ac}</b></div><div><small>Init.</small><b>${sg(M("dex")+(origFeats().includes("Vigilant")?PROF:0))}</b></div></div>`; }
   h+=`<dl>`;
@@ -2991,9 +2997,11 @@ function ledger(){
   const ps=[...profSet()]; if(ps.length) h+=`<dt>Compétences</dt><dd>${ps.join(", ")}</dd>`;
   { const k=kit(); if(c&&k&&k.w.length) h+=`<dt>Arme</dt><dd>${W[k.w[0]].n}</dd>`; if(k&&k.mode==="achat") h+=`<dt>Bourse</dt><dd>${money(k.cu)}</dd>`; }
   const sp=[...S.cantrips,...S.spells]; if(sp.length) h+=`<dt>Sorts</dt><dd>${sp.length} choisis</dd>`;
-  h+=`</dl>`;
+  h+= narrow ? `</dl></div></details>` : `</dl>`;
   $("ledger").innerHTML=h;
+  const d = $("ledger").querySelector(".ld-more"); if(d) d.addEventListener("toggle", ()=>{ ledgerMore = d.open; });
 }
+var ledgerMore = false;
 
 /* ===================== Actions ===================== */
 function toggle(arr,v,max){ const i=arr.indexOf(v); if(i>=0) arr.splice(i,1); else if(arr.length<max) arr.push(v); }
@@ -3100,11 +3108,11 @@ function toast(t, act){ const el=$("toast"); el.textContent=t;
 
 document.addEventListener("click",e=>{
   const el=e.target.closest("[data-act]"); if(!el||el.disabled||el.tagName==="SELECT") return;
-  const a=el.dataset.act, v=el.dataset.v;
+  const a=el.dataset.act, v=el.dataset.v; let jump=false;
   switch(a){
     case "goto": S.step=+v; break;
-    case "next": if(!why(S.step)) S.step++; window.scrollTo({top:0}); break;
-    case "prev": S.step=Math.max(0,S.step-1); window.scrollTo({top:0}); break;
+    case "next": if(!why(S.step)) S.step++; jump=true; break;
+    case "prev": S.step=Math.max(0,S.step-1); jump=true; break;
     case "race": if(S.race!==v){ S.race=v; } break;
     case "rlang": S.rlang = S.rlang===v ? null : v; break;
     case "dragon": S.dragon=v; break;
@@ -3150,7 +3158,7 @@ document.addEventListener("click",e=>{
     case "random":
       /* un héros déjà commencé n'est pas écrasé d'un seul clic */
       if(!randArmed && (S.race || S.cls || (S.name && S.name.trim()))){ randArmed=true; el.textContent="Confirmer : remplacer ce héros"; clearTimeout(el._t); el._t=setTimeout(()=>{ randArmed=false; el.textContent="Héros tiré au sort"; },3500); return; }
-      randArmed=false; clearTimeout(el._t); el.textContent="Héros tiré au sort"; randomAll(); toast("Un héros se présente à la forge."); window.scrollTo({top:0}); break;
+      randArmed=false; clearTimeout(el._t); el.textContent="Héros tiré au sort"; randomAll(); toast("Un héros se présente à la forge."); jump=true; break;
     case "reset-ask":
       if(!resetArmed){ resetArmed=true; el.textContent="Confirmer : tout effacer"; setTimeout(()=>{ resetArmed=false; el.textContent="Recommencer"; },3500); return; }
       resetArmed=false; el.textContent="Recommencer"; S=blankNew(); toast("Fiche effacée."); break;
@@ -3164,7 +3172,10 @@ document.addEventListener("click",e=>{
     default: return;
   }
   render();
+  if(jump) forgeTop();
 });
+/* nouvelle étape : sur grand écran on remonte en haut ; sur téléphone on arrive sur la barre d'étapes, l'en-tête et les emplacements restent au-dessus */
+function forgeTop(){ const st = $("steps"); window.scrollTo({top: innerWidth<=900 && st ? Math.max(0, st.getBoundingClientRect().top + scrollY) : 0}); }
 document.addEventListener("change",e=>{
   const el=e.target; const a=el.dataset.act; if(!a) return;
   if(a==="assign"){ S.assign[el.dataset.v] = el.value===""?null:+el.value; if(S.assign[el.dataset.v]==null) delete S.assign[el.dataset.v]; }

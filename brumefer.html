@@ -1,5 +1,6 @@
 <title>Ironhaze's Curse</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400&family=Alegreya+SC:wght@500;700;800&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
 <style>
@@ -117,6 +118,7 @@ textarea.autogrow{min-height:0;resize:none;overflow:hidden;line-height:1.4}
 .abil td.mod{font-weight:700}.abil td.mod.neg{color:var(--malus)}
 .abil tr.prime td:first-child::after{content:"principale";margin-left:8px;font-size:.72rem;color:var(--brass);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
 .abil select{width:auto;min-width:76px}
+@media (max-width:460px){.abil th,.abil td{padding:8px 3px}.abil select{min-width:0}.abil thead th{font-size:.68rem;letter-spacing:.02em}}
 .pb{display:inline-flex;align-items:center;gap:6px}
 .shop{display:grid;gap:4px}
 .shop-row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
@@ -500,7 +502,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.0</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.1</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -916,6 +918,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.1","d":"2026-12-03","items":["Corrections et améliorations : affichage sur mobile."]},
 {"v":"0.156.0","d":"2026-12-03","items":["Améliorations : combat, inventaire et équipement."]},
 {"v":"0.155.12","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
 {"v":"0.155.11","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},

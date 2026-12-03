@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.156.1 — 2026-12-03
+- Corrections et améliorations : affichage sur mobile.
+
 ## 0.156.0 — 2026-12-03
 - Améliorations : combat, inventaire et équipement.
 

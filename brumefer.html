@@ -169,7 +169,7 @@ textarea.autogrow{min-height:0;resize:none;overflow:hidden;line-height:1.4}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .field{display:grid;gap:4px;align-content:start}
 .field label{font-weight:700;font-size:.9rem;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.dicebtn{border:none;background:none;cursor:pointer;color:var(--brass);font-size:.85rem;font-weight:700;padding:0}
+.dicebtn{border:none;background:none;cursor:pointer;color:var(--brass);font-size:.85rem;font-weight:700;padding:0;min-height:24px;min-width:24px}
 
 /* Registre (aside) */
 aside.ledger{position:sticky;top:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:10px}
@@ -535,7 +535,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.22</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.23</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -951,6 +951,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.23","d":"2026-12-03","items":["Corrections et améliorations : création de personnage."]},
 {"v":"0.156.22","d":"2026-12-03","items":["Corrections et améliorations : création de personnage sur téléphone."]},
 {"v":"0.156.21","d":"2026-12-03","items":["Corrections et améliorations : création de personnage."]},
 {"v":"0.156.20","d":"2026-12-03","items":["Corrections et améliorations : création de personnage."]},
@@ -1933,6 +1934,7 @@ const ORIG_FEATS = {
  "Doué":"Tu gagnes la maîtrise de trois compétences de ton choix (à l'étape Compétences).",
  "Initié à la magie":"Tu apprends deux sorts mineurs et un sort de niveau 1 de la liste du clerc, du druide ou du magicien ; tu lances ce sort une fois par repos long sans emplacement. Caractéristique d'incantation au choix : Intelligence, Sagesse ou Charisme."};
 const MI_LISTS = {clerc:["Clerc","sag"], druide:["Druide","sag"], magicien:["Magicien","int"]};
+const pl = (n, un, plur)=>`${n} ${n>1 ? (plur || un+"s") : un}`;
 function bgFeat(sk){ sk = (sk||[]).slice(0,2); if(sk.length<2) return null; const has = s=>sk.includes(s);
   if(has("Religion")) return "Initié à la magie (clerc)"; if(has("Arcanes")) return "Initié à la magie (magicien)"; if(has("Nature")) return "Initié à la magie (druide)";
   if(has("Athlétisme") || has("Intimidation")) return "Attaquant sauvage";
@@ -2163,8 +2165,8 @@ function why(i){
     case 0: if(!r) return "Choisis un peuple."; if(r.dragonChoice&&!S.dragon) return "Choisis ton ascendance draconique."; if(S.bg52&&LIGNAGES[r.id]&&!linOf()) return `Choisis ton ${LIGNAGES[r.id].lbl.toLowerCase()}.`; if(raceFreeLang(r)&&!S.rlang) return "Choisis ta langue supplémentaire."; if(r.heChoice&&!S.bg52&&S.he.length<2) return "Choisis deux caractéristiques à +1."; return "";
     case 1: if(!c) return "Choisis une classe."; if(c.id==="guerrier"&&!S.style) return "Choisis un style de combat."; if(c.id==="rodeur"&&(!S.enemy||!S.terrain)) return "Choisis un ennemi juré et un terrain."; return "";
     case 2: if(S.method==="pointbuy") return pbSpent()>27?"Tu dépasses 27 points.":""; if(S.method==="roll"&&S.rolls.length<6) return "Lance les dés."; return scoresReady()?"":"Attribue une valeur à chaque caractéristique.";
-    case 3: if(!S.genre) return "Choisis le genre de ton personnage."; if(bgSkills().length<2) return `Choisis encore ${2-bgSkills().length} compétence(s) d'historique.`; if(bgTools().length<2) return `Choisis encore ${2-bgTools().length} maîtrise(s) d'outil ou langue.`; if(S.bg52&&S.race==="humain"&&!S.hfeat) return "Choisis ton don d'origine supplémentaire (Polyvalent)."; { const mi = miIssue(); if(mi) return mi; } return "";
-    case 4: { if(S.cs.length<c.pick) return `Choisis encore ${c.pick-S.cs.length} compétence(s) de classe.`; if(S.fs.length<freeCount()) return `Choisis encore ${freeCount()-S.fs.length} compétence(s) libre(s).`; if(c.expertise&&S.ex.length<c.expertise) return "Choisis tes deux expertises."; return ""; }
+    case 3: if(!S.genre) return "Choisis le genre de ton personnage."; if(bgSkills().length<2) return `Choisis encore ${pl(2-bgSkills().length, "compétence")} d'historique.`; if(bgTools().length<2) return `Choisis encore ${pl(2-bgTools().length, "maîtrise")} d'outil ou de langue.`; if(S.bg52&&S.race==="humain"&&!S.hfeat) return "Choisis ton don d'origine supplémentaire (Polyvalent)."; { const mi = miIssue(); if(mi) return mi; } return "";
+    case 4: { if(S.cs.length<c.pick) return `Choisis encore ${pl(c.pick-S.cs.length, "compétence")} de classe.`; if(S.fs.length<freeCount()) return `Choisis encore ${pl(freeCount()-S.fs.length, "compétence libre", "compétences libres")}.`; if(c.expertise&&S.ex.length<c.expertise) return "Choisis tes deux expertises."; return ""; }
     case 5: { if(S.equipMode==="achat"){ if(S.wealth==null) return "Lance les dés de ta richesse de départ."; if(buySpent()>S.wealth*CU_PO) return "Tes achats dépassent ta bourse."; return ""; } return S.pack==null ? "Choisis ton équipement." : ""; }
     case 6: { const n=spellNeeds(); if(n){ if(S.cantrips.length<n.c) return "Choisis tes sorts mineurs."; if(S.spells.length<n.n) return "Choisis tes sorts de niveau 1."; if(n.p&&S.prep.length<n.p) return "Prépare tes sorts du jour."; } if(r&&r.cantrip&&!S.rc) return "Choisis ton sort mineur elfique."; return ""; }
     case 7: return !S.name.trim()?"Donne un nom à ton personnage.":"";
@@ -2339,12 +2341,15 @@ function render(){
   if(S.step>lim) S.step=lim;
   const stp = $("steps");
   stp.innerHTML = STEPS.map((n,i)=>`<button type="button" class="step ${i===S.step?"cur":""} ${i<lim&&i!==S.step?"done":""}" data-act="goto" data-v="${i}" ${i>lim?"disabled":""}><b>${i+1}</b>${n}</button>`).join("");
-  const libre = typeof G!=="undefined" && !G && S.step===0 && !(S.name && S.name.trim()) && !S.race;
+  const libre = typeof G!=="undefined" && !G && S.step===0 && !(S.name && S.name.trim()) && !S.cls;
   $("panel").innerHTML = (libre ? `<div class="detail io loadbox"><h3>Charger une partie</h3><p class="lede" style="margin:0">L'emplacement ${SLOT} est libre. Charge un fichier de sauvegarde (.txt, téléchargé depuis Sauvegarde dans la partie) ou un fichier de héros pour le reprendre dans cet emplacement. Sinon, forge un nouveau héros ci-dessous.</p><div class="top-actions">${fileBtn("slot", "Charger un fichier .txt dans l'emplacement "+SLOT)}</div></div>` : "")
     + [vRace,vClass,vAbil,vBg,vSkills,vEquip,vSpells,vId,vSheet][S.step]() + (S.step<8?navRow():"");
   autogrow($("panel"));
   $("panel").parentNode.classList.toggle("sheet", S.step===8); /* la fiche montre déjà tout : pas de résumé à côté */
   ledger();
+  /* état choisi annoncé aux lecteurs d'écran : boutons à bascule et étape en cours */
+  document.querySelectorAll("#panel button[data-act].card, #panel button[data-act].chip, #panel button[data-act].spell, #panel button[data-act].al-c").forEach(x=>{ if(x.dataset.act) x.setAttribute("aria-pressed", x.classList.contains("sel") ? "true" : "false"); });
+  stp.querySelectorAll(".step").forEach(x=>{ if(x.classList.contains("cur")) x.setAttribute("aria-current", "step"); });
   /* sur téléphone la barre d'étapes défile : l'étape en cours y reste visible, centrée */
   { const cu = stp.querySelector(".cur"); if(cu && stp.scrollWidth > stp.clientWidth) stp.scrollLeft += cu.getBoundingClientRect().left - stp.getBoundingClientRect().left - (stp.clientWidth - cu.offsetWidth)/2; }
   focusBack(fk);
@@ -2470,7 +2475,7 @@ function vEquip(){
     h+=`<p class="lede" style="margin-top:-4px">Tu reçois aussi ${b?money(b.po*CU_PO):"la bourse"} de ton historique.</p><div class="cards">`;
     const save=S.pack;
     h+=c.packs.map((p,i)=>{ S.pack=i; const ai=acInfo(); S.pack=save;
-      return `<button type="button" class="card ${S.pack===i?"sel":""}" data-act="pack" data-v="${i}"><span class="tag">CA ${ai.ac}</span><h3>${p.l}</h3><p>${[...new Set(p.w)].map(id=>W[id].n).concat(p.armor?[ARM[p.armor].n]:[]).join(", ")}</p><span class="meta">${p.it.join(" · ")}</span></button>`; }).join("");
+      return `<button type="button" class="card ${S.pack===i?"sel":""}" data-act="pack" data-v="${i}"><span class="tag">CA ${ai.ac}</span><h3>${p.l}</h3>${(()=>{ const t = [...new Set(p.w)].map(id=>W[id].n).concat(p.armor?[ARM[p.armor].n]:[]).join(", "); return norm(t)===norm(p.l) ? "" : `<p>${t}</p>`; })()}<span class="meta">${p.it.join(" · ")}</span></button>`; }).join("");
     return h+`</div>`+twfView()+wmView();
   }
   const w=WEALTH[c.id];
@@ -2958,7 +2963,9 @@ function resOf(cid, L, o, cha){ const c = {id:cid};
 
 function vSheet(){
   const ch=character(), c=C();
-  let h=`<div class="sheet"><div class="sheet-head"><div><h2>${esc(ch.nom)}</h2><p>${ch.peuple} · ${ch.classe} niveau ${ch.niveau} ·${ch.historique} · ${ch.alignement}</p></div><p>${ch.perso.age?esc(ch.perso.age)+" · ":""}${ch.taille}</p></div>`;
+  let h=`<div class="sheet"><div class="sheet-head"><div><h2>${esc(ch.nom)}</h2><p>${ch.peuple} · ${ch.classe} niveau ${ch.niveau} · ${ch.historique} · ${ch.alignement}</p></div><p>${ch.perso.age?esc(ch.perso.age)+" · ":""}${ch.taille}</p></div>`;
+  /* la fiche est longue : l'entrée en jeu est proposée dès le haut, et répétée en bas */
+  h+=`<div class="row" style="justify-content:flex-end;margin:10px 0 0"><button type="button" class="btn primary" data-act="enter">Entrer à Brumefer</button></div>`;
   h+=`<div class="seals">${AB.map(a=>`<div class="seal"><small>${ABS[a]}</small><b${ch.mods[a]<0?' class="neg"':""}>${sg(ch.mods[a])}</b><span>${ch.carac[a]}</span></div>`).join("")}</div>`;
   h+=`<div class="strip"><div><small>Classe d'armure</small><b>${ch.ca}</b></div><div><small>Points de vie</small><b>${ch.pv.max}</b></div><div><small>Initiative</small><b>${sg(ch.initiative)}</b></div><div><small>Vitesse</small><b>${String(ch.vitesse_m).replace(".",",")} m</b></div><div><small>Maîtrise</small><b>+${ch.maitrise}</b></div><div><small>Perception passive</small><b>${ch.perception_passive}</b></div><div><small>Dé de vie</small><b>1${ch.de_vie.type}</b></div></div>`;
   h+=`<div class="cols"><div>`;
@@ -2971,7 +2978,7 @@ function vSheet(){
     h+=`<div class="blk"><h4>Sorts</h4><div class="prose">`;
     if(ch.sorts) h+=`<p><b>${ABN[ch.sorts.carac]}</b> · DD ${ch.sorts.dd} · attaque ${sg(ch.sorts.attaque)} · emplacements : ${(()=>{ const ep = ch.sorts.emplPacte||{}, reg = Object.entries(ch.sorts.emplacements).map(([k,v])=>[k, v-(ep[k]||0)]).filter(x=>x[1]>0).map(([k,v])=>v+" de niveau "+k), pa = Object.entries(ep).filter(x=>x[1]>0).map(([k,v])=>v+" de niveau "+k); return [reg.length?reg.join(", ")+" (repos long)":"", pa.length?"pacte : "+pa.join(", ")+" (repos court)":""].filter(Boolean).join(" ; ") || "aucun"; })()}</p>
       <p><b>Mineurs :</b> ${ch.sorts.mineurs.join(", ")}</p><p><b>Sorts${c.id==="magicien"?" (grimoire)":""} :</b> ${ch.sorts.niveau1.join(", ")}</p>${c.id==="magicien"?`<p><b>Préparés :</b> ${ch.sorts.prepares.join(", ")}</p>`:""}`;
-    ch.sorts_raciaux.forEach(s=>h+=`<p><b>${s.nom}</b> (${s.src ? esc(s.src)+(s.res?", une fois par repos long":"") : "sort mineur racial"}, ${ABN[s.carac].toLowerCase()})</p>`);
+    ch.sorts_raciaux.forEach(s=>h+=`<p><b>${s.nom}</b> (${s.src ? esc(featList(s.src) ? featBase(s.src)+" du "+featList(s.src) : s.src)+(s.res?", une fois par repos long":"") : "sort mineur racial"}, ${ABN[s.carac].toLowerCase()})</p>`);
     h+=`</div></div>`;
   }
   h+=`<div class="blk"><h4>Capacités</h4><ul class="traits">${ch.capacites.map(f=>`<li><b>${esc(f.nom)}.</b> ${esc(f.texte)}</li>`).join("")}</ul></div>`;
@@ -3173,7 +3180,13 @@ document.addEventListener("click",e=>{
   }
   render();
   if(jump) forgeTop();
+  else if(a==="race" || a==="cls") revealDetail();
 });
+/* après le choix d'un peuple ou d'une classe, leur détail (et Continuer) s'affiche sous les cartes : s'il est sous le bas de l'écran, on le remonte, sans faire sortir la carte choisie */
+function revealDetail(){ const d = document.querySelector("#panel .detail:not(.loadbox)"), c = document.querySelector("#panel .card.sel"); if(!d || !c) return;
+  const dt = d.getBoundingClientRect().top; if(dt < innerHeight - 120) return;
+  const by = Math.max(0, Math.min(dt - innerHeight*0.35, c.getBoundingClientRect().top - 16));
+  if(by > 0) window.scrollBy({top:by, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }
 /* nouvelle étape : sur grand écran on remonte en haut ; sur téléphone on arrive sur la barre d'étapes, l'en-tête et les emplacements restent au-dessus */
 function forgeTop(){ const st = $("steps"); window.scrollTo({top: innerWidth<=900 && st ? Math.max(0, st.getBoundingClientRect().top + scrollY) : 0}); }
 document.addEventListener("change",e=>{

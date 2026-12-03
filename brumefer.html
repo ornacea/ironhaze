@@ -252,9 +252,13 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .hud .tbox{margin-bottom:0;padding:6px 10px;flex:0 1 auto}
 .tbox b{display:block;font-size:.9rem;line-height:1.2}.tbox small{display:block;font-size:.76rem;opacity:.85;line-height:1.3}.tbox .tmet{font-style:italic}
 .tic{position:relative;font-size:1.9rem;line-height:1;flex-shrink:0;width:2.3rem;text-align:center}.twi{position:absolute;right:-6px;bottom:-6px;font-size:1.05rem}
-.t-aube{background:linear-gradient(135deg,#f6c9a8,#c7b6d8)}.t-matin{background:linear-gradient(135deg,#dbe9f2,#f3ead2)}.t-midi{background:linear-gradient(135deg,#cfe3f3,#f6efd6)}
-.t-aprem{background:linear-gradient(135deg,#e6dcc0,#cfdbe6)}.t-soir{background:linear-gradient(135deg,#e7a87c,#6d5a86);color:#fff}.t-nuit{background:linear-gradient(135deg,#1f2742,#3a3160);color:#ECE8F5}
+.tbox{background:linear-gradient(135deg,var(--t1),var(--t2))}
+.t-aube{--t1:#f6c9a8;--t2:#c7b6d8}.t-matin{--t1:#dbe9f2;--t2:#f3ead2}.t-midi{--t1:#cfe3f3;--t2:#f6efd6}
+.t-aprem{--t1:#e6dcc0;--t2:#cfdbe6}.t-soir{--t1:#a65d3f;--t2:#6d5a86;color:#fff}.t-nuit{--t1:#1f2742;--t2:#3a3160;color:#ECE8F5}
 .t-jour{background:var(--sunk);color:inherit}
+/* thème sombre : la teinte du moment reste, fondue dans le fond de la page, texte à la couleur normale */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tbox:not(.t-jour){background:linear-gradient(135deg,color-mix(in srgb,var(--t1) 30%,var(--surface)),color-mix(in srgb,var(--t2) 30%,var(--surface)));color:var(--ink);border-color:color-mix(in srgb,var(--t1) 30%,var(--line))}}
+:root[data-theme="dark"] .tbox:not(.t-jour){background:linear-gradient(135deg,color-mix(in srgb,var(--t1) 30%,var(--surface)),color-mix(in srgb,var(--t2) 30%,var(--surface)));color:var(--ink);border-color:color-mix(in srgb,var(--t1) 30%,var(--line))}
 .nhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .nref{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--brass);cursor:pointer;padding:0}
 .nref:hover:not(:disabled){border-color:var(--brass)}.nref:disabled{opacity:.6;cursor:default}
@@ -516,7 +520,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.7</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.8</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -932,6 +936,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.8","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.7","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.6","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},
 {"v":"0.156.5","d":"2026-12-03","items":["Corrections et améliorations : écran de partie."]},

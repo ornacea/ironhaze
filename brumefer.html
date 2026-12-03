@@ -218,6 +218,7 @@ table.atk td small{color:var(--muted)}
 .io{display:grid;gap:8px}
 .io textarea{min-height:110px;font-family:Consolas, "Courier New", monospace;font-size:.8rem}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:.9rem;z-index:20}
+.toast-act{margin-left:8px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 2px}
 footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .top-actions .chips{margin-right:6px}
 
@@ -258,9 +259,9 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .nref.spinning svg{animation:nspin 1s linear infinite}@keyframes nspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.nref.spinning svg{animation:none}}
 .ninfo{display:flex;gap:6px;align-items:flex-start;margin:0 0 8px}.ndiv{margin:6px 0 2px}.ndiv input{flex:1;min-width:0;font-size:.82rem;padding:5px 8px}.ninfo textarea{flex:1;min-height:0;font-size:.82rem;padding:5px 8px;resize:vertical}.ninfo .btn{flex-shrink:0}
-.nent{position:relative;padding-right:22px}
+.nent{position:relative}
 .ndel{border:0;background:none;color:var(--muted);cursor:pointer;font-size:1rem;line-height:1;padding:0 4px;border-radius:4px}
-.nent .ndel{position:absolute;right:0;top:3px;opacity:.45}.nent:hover .ndel,.ndel:focus-visible{opacity:1}.ndel:hover{color:var(--accent);background:var(--sunk)}
+.nent .ndel{position:absolute;right:0;top:0;opacity:0;min-width:24px;min-height:24px}.nent:hover .ndel,.nent:focus-within .ndel,.ndel:focus-visible{opacity:1}@media (hover:none){.nent .ndel{opacity:.45}}.ndel:hover{color:var(--accent);background:var(--sunk)}
 .maptabs .ndel{align-self:center}
 .j-check{font-size:.8rem;color:var(--muted);margin-top:6px}
 .sp-grp .arms-btn{float:right;margin-top:-3px}
@@ -281,7 +282,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .nsec{margin-bottom:8px}.nsec summary{cursor:pointer;font-weight:600;font-size:.9rem;padding:3px 0}.nsec summary small{color:var(--muted);font-weight:400}
 .nsec .lede{font-size:.8rem;margin:2px 0 6px}
 .ncorr-f{display:flex;flex-direction:column;gap:6px}.ncorr-f textarea{width:100%;box-sizing:border-box;resize:vertical;font:inherit}.ncorr-f select{max-width:100%}.ncorr-f .btn{align-self:flex-end}
-.nent{padding:4px 0;border-bottom:1px dashed var(--line);font-size:.85rem;line-height:1.3}.nent small{display:block;color:var(--muted);font-size:.78rem}
+.nent{padding:4px 26px 4px 0;border-bottom:1px dashed var(--line);font-size:.85rem;line-height:1.3}.nent small{display:block;color:var(--muted);font-size:.78rem}
 .ngrp{margin-top:6px;cursor:pointer;list-style:none;display:flex;align-items:center;gap:4px}.ngrp::-webkit-details-marker{display:none}
 .ngrp::before{content:"▸";font-size:.7rem;transition:transform .15s}.ngrpd[open]>.ngrp::before{transform:rotate(90deg)}.ngrp-ko{color:var(--accent)}.ngrp-warn{color:var(--warn)}.ngrp-ok{color:var(--good)}
 .pris-rep{cursor:help}.rel{font-size:.7rem;padding:0 6px;border-radius:8px;border:1px solid var(--line);color:var(--muted)}.rel.ok{border-color:var(--good);color:var(--good)}.rel.warn{border-color:var(--warn);color:var(--warn)}.rel.ko{border-color:var(--accent);color:var(--accent)}
@@ -503,7 +504,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.2</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.3</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -919,6 +920,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.3","d":"2026-12-03","items":["Corrections et améliorations : carnet."]},
 {"v":"0.156.2","d":"2026-12-03","items":["Corrections et améliorations : création du héros."]},
 {"v":"0.156.1","d":"2026-12-03","items":["Corrections et améliorations : affichage sur mobile."]},
 {"v":"0.156.0","d":"2026-12-03","items":["Améliorations : combat, inventaire et équipement."]},
@@ -3017,7 +3019,9 @@ function randomAll(){
 }
 
 let resetArmed=false;
-function toast(t){ const el=$("toast"); el.textContent=t; el.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>el.hidden=true,2200); }
+function toast(t, act){ const el=$("toast"); el.textContent=t;
+  if(act){ const b=document.createElement("button"); b.type="button"; b.className="toast-act"; b.textContent=act.label; b.addEventListener("click", ()=>{ clearTimeout(toast._t); el.hidden=true; act.fn(); }); el.append(" ", b); }
+  el.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>el.hidden=true, act ? 8000 : 2200); }
 
 document.addEventListener("click",e=>{
   const el=e.target.closest("[data-act]"); if(!el||el.disabled||el.tagName==="SELECT") return;
@@ -5169,11 +5173,18 @@ function deleteNotes(d){ if(!d || typeof d!=="object") return 0; const N = notes
   L(d.lieux).forEach(x=>{ n += delLieu(N, nk(x)); });
   if(n) atlSync(); return n; }
 function delEntry(v){ const N = notesG(), [t, k] = [v.slice(0,1), v.slice(2)]; let nom = "";
+  const g0 = G, snap = JSON.stringify({notes:G.notes, atlas:G.atlas||null});
   if(t==="p" && N.pnj[k]){ nom = N.pnj[k].nom; delete N.pnj[k]; }
   else if(t==="l"){ nom = (N.lieux[k]||Object.values(N.cartes).map(m=>m.lieux[k]).find(Boolean)||{}).nom||""; delLieu(N, k); }
   else if(t==="d"){ const i = (N.divers||[]).findIndex(d=>d.id===k); if(i>=0){ nom = "« " + N.divers[i].t.slice(0,60) + (N.divers[i].t.length>60?"…":"") + " »"; N.divers.splice(i,1); } }
   if(t==="l") atlSync();
-  if(nom) logJ("sys", `Retiré du carnet : ${esc(nom)}.`); saveRender(); }
+  if(!nom){ saveRender(); return; }
+  const jHead = G.journal.length >= 400 ? G.journal[0] : null;
+  logJ("sys", `Retiré du carnet : ${esc(nom)}.`); const j1 = G.jSeq; saveRender();
+  toast(`Retiré du carnet : ${nom}.`, {label:"Annuler", fn:()=>{
+    if(G!==g0 || G.jSeq!==j1 || busy){ toast("Trop tard pour annuler : la partie a avancé."); return; }
+    const s = JSON.parse(snap); G.notes = s.notes; if(s.atlas) G.atlas = s.atlas; else delete G.atlas;
+    G.journal = G.journal.filter(x=>x.i!==j1); if(jHead && G.journal[0]!==jHead) G.journal.unshift(jHead); saveRender(); toast(`Rétabli dans le carnet : ${nom}.`); }}); }
 async function refreshNotes(info){ if(notesBusy || busy) return; const sample = getSample(); info = String(info||"").trim().slice(0,1500);
   if(!sample){ logJ("sys","Actualisation du carnet impossible : Claude n'est pas disponible ici."); grender(); return; }
   notesBusy = true; grender();

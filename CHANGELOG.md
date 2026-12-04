@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.156.27 — 2026-12-04
+- Corrections et améliorations : nouvelles icônes pour l'interface et les peuples.
+
 ## 0.156.26 — 2026-12-04
 - Corrections et améliorations : sorts, concentration, objets de protection et création de personnage alignés sur les règles SRD 5.2.
 

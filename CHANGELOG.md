@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.156.34 — 2026-12-04
+- Corrections et améliorations : les créatures appliquent leurs effets d'état SRD 5.2 (le loup renverse, l'araignée géante entrave de sa toile, la goule paralyse…), et le héros est libéré quand la créature qui le retient tombe ou s'enfuit.
+
 ## 0.156.33 — 2026-12-04
 - Corrections et améliorations : en combat, le héros peut frapper d'opportunité un ennemi qui s'éloigne, agripper ou bousculer ses adversaires ; les tireurs reculent pour tirer et les ennemis grièvement blessés peuvent prendre la fuite.
 

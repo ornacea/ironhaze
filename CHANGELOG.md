@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.156.28 — 2026-12-04
+- Corrections et améliorations : les nouveaux personnages suivent les classes SRD 5.2 (sorts préparés, sous-classes au niveau 3, aptitudes 5.2) ; les personnages existants gardent leurs règles.
+
 ## 0.156.27 — 2026-12-04
 - Corrections et améliorations : nouvelles icônes pour l'interface et les peuples.
 

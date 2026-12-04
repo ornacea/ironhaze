@@ -3,7 +3,7 @@
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
 ## 0.156.25 — 2026-12-04
-- Règles alignées sur le SRD 5.2 (soins, rage, forme sauvage, repos, rencontres, états, attaques d'opportunité, inspiration héroïque) ; écran de partie plus rapide, mieux utilisable au clavier et au lecteur d'écran, cartes plus lisibles.
+- Corrections et améliorations : règles alignées sur le SRD 5.2 (soins, rage, forme sauvage, repos, rencontres, états, attaques d'opportunité, inspiration héroïque) ; écran de partie plus rapide, mieux utilisable au clavier et au lecteur d'écran, cartes plus lisibles.
 
 ## 0.156.24 — 2026-12-03
 - Corrections et améliorations : sur téléphone, la saisie est visible dès l'ouverture de la partie et une barre en bas mène à la partie, à la fiche et au carnet.

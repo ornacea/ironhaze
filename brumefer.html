@@ -548,7 +548,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.25</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.26</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -964,6 +964,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.26","d":"2026-12-04","items":["Corrections et améliorations : sorts, concentration, objets de protection et création de personnage alignés sur les règles SRD 5.2."]},
 {"v":"0.156.25","d":"2026-12-04","items":["Corrections et améliorations : règles alignées sur le SRD 5.2 (soins, rage, forme sauvage, repos, rencontres, états, attaques d'opportunité, inspiration héroïque) ; écran de partie plus rapide, mieux utilisable au clavier et au lecteur d'écran, cartes plus lisibles."]},
 {"v":"0.156.24","d":"2026-12-03","items":["Corrections et améliorations : sur téléphone, la saisie est visible dès l'ouverture de la partie et une barre en bas mène à la partie, à la fiche et au carnet."]},
 {"v":"0.156.23","d":"2026-12-03","items":["Corrections et améliorations : création de personnage."]},
@@ -1567,7 +1568,7 @@ const GEAR2 = [
  ["balles","10 balles d'arme à feu",3,"munitions de mousquet et de pistolet"],["outils-bric","Outils de bricoleur",50,"artisanat : mousquet, pistolet, lanternes, serrures, pièges, menottes"],
  ["outils-forg","Outils de forgeron",20,"artisanat : armes de corps à corps, armures intermédiaires et lourdes, balles d'arme à feu"],["mat-herbo","Matériel d'herboriste",5,"artisanat : potions de soins (25 po et 1 jour par potion)"],["mat-calli","Matériel de calligraphe",10,"artisanat : parchemins de sort"],
  ["baguette","Baguette (focaliseur)",10,"focaliseur arcanique"],["orbe","Orbe (focaliseur)",20,"focaliseur arcanique"],
- ["anneau-prot","Anneau de protection",2500,"+1 à la CA (objet magique)"],["cape-prot","Cape de protection",2000,"+1 à la CA (objet magique)"],["sac-sans-fond","Sac sans fond",500,"contient bien plus que son volume (géré dans le récit)"]
+ ["anneau-prot","Anneau de protection",4000,"+1 à la CA et aux jets de sauvegarde (objet magique rare, harmonisation)"],["cape-prot","Cape de protection",400,"+1 à la CA et aux jets de sauvegarde (objet magique peu commun, harmonisation)"],["sac-sans-fond","Sac sans fond",400,"contient bien plus que son volume (géré dans le récit)"]
 ];
 const GALL = GEAR.concat(GEAR2);
 const BAZAR2 = ["sac-dos","couchage","couverture","outre","amadou","gamelle","tente","bougies","craie","miroir","pitons","chausse","carquois","savon"];
@@ -1613,9 +1614,9 @@ function townRow(){ const L = G.localite; if(!L || (G.terrain && G.terrain!=="vi
     const why = !k ? "Pas encore découvert : explore la localité ou demande ton chemin" : !go ? "Impossible pour l'instant : seulement hors combat" : `${b.d}. Tu abandonnes ton action en cours pour t'y rendre.`;
     return `<button type="button" class="chip${k?"":" shop-unk"}" data-g="shopvisit" data-v="${b.id}" title="${esc(why)}" ${k&&go?"":"disabled"}>${esc(k?b.nom:b.nom+" ?")}</button>`; }).join("")}</div>`; }
 function magicItems(){ const out = [], plus = G.niveau>=11 ? [1,2,3] : G.niveau>=5 ? [1,2] : [1];
-  ["dague","epee-courte","epee-longue","rapiere","cimeterre","hache-armes","marteau-guerre","morgenstern","masse","baton","arc-court","arc-long","arbalete","hache-2m","epee-2m"].forEach(id=>{ const b = shopItem("w:"+id); if(!b) return; plus.forEach(k=>out.push(Object.assign({}, b, {id:"m:w:"+id+":"+k, n:b.n+" +"+k, cu:b.cu + (k===1 ? 500 : k===2 ? 2000 : 8000)*CU_PO}))); });
-  ["cuir-cl","chemise","demi-plaque","cotte","harnois"].forEach(id=>{ const b = shopItem("a:"+id); if(b){ out.push(Object.assign({}, b, {id:"m:a:"+id, n:b.n+" +1", cu:b.cu + 1500*CU_PO})); if(G.niveau>=11) out.push(Object.assign({}, b, {id:"m:a:"+id+":2", n:b.n+" +2", cu:b.cu + 6000*CU_PO})); } });
-  const sb = shopItem("g:bouclier"); if(sb){ out.push(Object.assign({}, sb, {id:"m:s", n:"Bouclier +1", cu:sb.cu + 500*CU_PO})); if(G.niveau>=11) out.push(Object.assign({}, sb, {id:"m:s:2", n:"Bouclier +2", cu:sb.cu + 4000*CU_PO})); }
+  ["dague","epee-courte","epee-longue","rapiere","cimeterre","hache-armes","marteau-guerre","morgenstern","masse","baton","arc-court","arc-long","arbalete","hache-2m","epee-2m"].forEach(id=>{ const b = shopItem("w:"+id); if(!b) return; plus.forEach(k=>out.push(Object.assign({}, b, {id:"m:w:"+id+":"+k, n:b.n+" +"+k, cu:b.cu + (k===1 ? 400 : k===2 ? 4000 : 40000)*CU_PO}))); });
+  ["cuir-cl","chemise","demi-plaque","cotte","harnois"].forEach(id=>{ const b = shopItem("a:"+id); if(b){ out.push(Object.assign({}, b, {id:"m:a:"+id, n:b.n+" +1", cu:b.cu + 4000*CU_PO})); if(G.niveau>=11) out.push(Object.assign({}, b, {id:"m:a:"+id+":2", n:b.n+" +2", cu:b.cu + 40000*CU_PO})); } });
+  const sb = shopItem("g:bouclier"); if(sb){ out.push(Object.assign({}, sb, {id:"m:s", n:"Bouclier +1", cu:sb.cu + 400*CU_PO})); if(G.niveau>=11) out.push(Object.assign({}, sb, {id:"m:s:2", n:"Bouclier +2", cu:sb.cu + 4000*CU_PO})); }
   return out; }
 function buyHorse(){ const s = beastStats("Cheval de selle"); if(G.compagnon) compGone(G.compagnon, "a cédé la place à un cheval"); G.compagnon = {esp:"Cheval de selle", nom:"Cheval de selle", ca:s.ca, pv:s.pv, pvmax:s.pv, att:s.att, deg:s.deg, type:s.type, dress:1, train:true, fat:0, mange:G.clock};
   logJ("sys", `🐎 Ce cheval de selle, déjà débourré, devient ta monture : donne-lui un nom et monte en selle depuis le panneau de droite.`); }
@@ -1679,7 +1680,7 @@ const TERRAINS = ["Arctique","Côte","Désert","Forêt","Marais","Montagne","Pra
 const BGS = [
  {id:"acolyte",nom:"Acolyte",skills:["Perspicacité","Religion"],extra:"Deux langues",desc:"Tu as grandi au service d'un temple. Les fidèles de ta foi t'offrent le gîte et le soin.",po:15},
  {id:"soldat",nom:"Soldat",skills:["Athlétisme","Intimidation"],extra:"Un jeu, véhicules terrestres",desc:"Tu as servi sous une bannière. Les soldats reconnaissent ton grade et t'écoutent.",po:10},
- {id:"criminel",nom:"Criminel",skills:["Discrétion","Tromperie"],extra:"Outils de voleur, un jeu",desc:"Tu connais un receleur dans chaque ville et les chemins qui évitent la garde.",po:15},
+ {id:"criminel",nom:"Criminel",skills:["Escamotage","Discrétion"],extra:"Outils de voleur, un jeu",desc:"Tu connais un receleur dans chaque ville et les chemins qui évitent la garde.",po:15},
  {id:"sage",nom:"Sage",skills:["Arcanes","Histoire"],extra:"Deux langues",desc:"Des années de bibliothèques : si tu ignores quelque chose, tu sais où le trouver.",po:10},
  {id:"artisan",nom:"Artisan de guilde",skills:["Perspicacité","Persuasion"],extra:"Outils d'artisan, une langue",desc:"Ta guilde t'ouvre ses ateliers et ses relations commerciales.",po:15},
  {id:"ermite",nom:"Ermite",skills:["Médecine","Religion"],extra:"Matériel d'herboriste, une langue",desc:"Dans ta retraite, tu as découvert un secret que le monde ignore encore.",po:5},
@@ -1696,8 +1697,8 @@ const SP = {
  "Aspersion acide":[0,"Bulle d'acide sur une ou deux cibles proches : 1d6 acide (sauvegarde DEX)."],
  "Assistance":[0,"Un allié touché ajoute 1d4 à un test de caractéristique."],
  "Bouffée de poison":[0,"Nuage toxique à 3 m : 1d12 poison (sauvegarde CON)."],
- "Contact glacial":[0,"Main spectrale à 36 m : 1d8 nécrotique, la cible ne peut plus regagner de PV ce tour."],
- "Coup au but":[0,"Avantage à ta prochaine attaque contre la cible."],
+ "Contact glacial":[0,"Attaque de sort au contact : 1d10 nécrotique, et la cible ne peut pas regagner de PV jusqu'à la fin de ton prochain tour."],
+ "Coup au but":[0,"Une attaque avec ton arme, en utilisant ta caractéristique d'incantation pour l'attaque et les dégâts, qui peuvent être radiants ; +1d6 radiant au niveau 5 (2d6 au 11, 3d6 au 17)."],
  "Décharge occulte":[0,"Rayon de force à 36 m : 1d10 force."],
  "Maléfice":[1,"Action bonus, concentration, 1 h : tu maudis une créature à 27 m. Chaque fois que tu la touches avec une attaque, elle subit 1d6 nécrotique de plus. Si elle tombe à 0 PV, tu peux transférer la malédiction à une autre créature par une action bonus, sans dépenser d'emplacement."],
  "Druidisme":[0,"Petits effets naturels : prédire le temps, faire éclore une fleur."],
@@ -1743,7 +1744,7 @@ const SP = {
  "Héroïsme":[1,"Immunité à la peur et PV temporaires à chaque tour (concentration)."],
  "Identification":[1,"Tu apprends les propriétés d'un objet magique (rituel)."],
  "Image silencieuse":[1,"Illusion visuelle de 4,5 m que tu animes (concentration)."],
- "Infliger des blessures":[1,"Au contact : 3d10 nécrotique."],
+ "Infliger des blessures":[1,"Au contact : sauvegarde de Constitution ; 2d10 nécrotique, moitié si réussite (+1d10 par niveau d'emplacement au-delà du 1er)."],
  "Injonction":[1,"Un ordre d'un mot : fuis, tombe, halte, lâche (SAG)."],
  "Lueurs féeriques":[1,"Les créatures d'un cube de 6 m brillent : avantage pour les toucher (DEX)."],
  "Mains brûlantes":[1,"Cône de flammes de 4,5 m : 3d6 feu (DEX, moitié si réussite)."],
@@ -1760,7 +1761,7 @@ const SP = {
  "Serviteur invisible":[1,"Une force invisible exécute des tâches simples pendant 1 heure (rituel)."],
  "Simulacre de vie":[1,"Tu gagnes 1d4 + 4 PV temporaires pendant 1 heure."],
  "Soins":[1,"Au contact : 2d8 + modificateur PV."],
- "Sommeil":[1,"5d8 PV de créatures sombrent dans le sommeil, des plus faibles aux plus fortes."],
+ "Sommeil":[1,"Sphère de 1,5 m de rayon à 18 m : chaque créature fait une sauvegarde de Sagesse ; ratée, elle est neutralisée jusqu'à la fin de son prochain tour, puis inconsciente si elle rate une seconde sauvegarde (concentration, 1 min). Les dégâts la réveillent ; les créatures qui ne dorment pas (morts-vivants, golems, élémentaires) n'y sont pas sensibles."],
  "Texte illusoire":[1,"Un message lisible seulement par ceux que tu choisis (rituel)."],
  "Vague tonnante":[1,"Cube de 4,5 m : 2d8 tonnerre et repousse de 3 m (CON)."]
 };
@@ -1769,9 +1770,9 @@ SP["Foulée brumeuse"] = [2,"Action bonus : tu te téléportes jusqu'à 9 m dans
 SP["Rayon affaiblissant"] = [2,"Un rayon noir à 18 m : la cible n'inflige plus que la moitié des dégâts avec les armes de Force (CON à chaque tour pour y mettre fin, concentration)."];
 SP["Rayon de maladie"] = [1,"Rayon verdâtre à 18 m : 2d8 poison, et la cible est empoisonnée jusqu'à la fin de ton prochain tour (attaque de sort à distance)."];
 const SPDIST = {
- "Trait de feu":["ad","36 m"], "Rayon de givre":["ad","18 m"], "Décharge occulte":["ad","36 m"], "Contact glacial":["ad","36 m"],
+ "Trait de feu":["ad","36 m"], "Rayon de givre":["ad","18 m"], "Décharge occulte":["ad","36 m"], "Contact glacial":["ac","contact"],
  "Production de flamme":["ad","9 m (lancée)"], "Éclair traçant":["ad","36 m"], "Rayon de maladie":["ad","18 m"], "Flèche acide":["ad","27 m"], "Rayon ardent":["ad","36 m"],
- "Poigne électrique":["ac","contact","avantage si la cible porte une armure de métal"], "Infliger des blessures":["ac","contact"], "Toucher du vampire":["ac","contact"],
+ "Poigne électrique":["ac","contact","avantage si la cible porte une armure de métal"], "Infliger des blessures":["sv","contact"], "Toucher du vampire":["ac","contact"],
  "Flamme sacrée":["sv","18 m","ignore les abris"], "Moquerie cruelle":["sv","18 m"], "Bouffée de poison":["sv","3 m"], "Aspersion acide":["sv","18 m"],
  "Mains brûlantes":["sv","cône de 4,5 m depuis toi"], "Vague tonnante":["sv","cube de 4,5 m depuis toi"], "Fracassement":["sv","18 m"], "Sphère de feu":["sv","18 m"],
  "Rayon de lune":["sv","36 m"], "Boule de feu":["sv","45 m"], "Éclair":["sv","ligne de 30 m depuis toi"], "Appel de la foudre":["sv","36 m"],
@@ -1779,7 +1780,7 @@ const SPDIST = {
  "Fou rire":["sv","9 m"], "Injonction":["sv","18 m"], "Charme-personne":["sv","9 m"], "Lueurs féeriques":["sv","18 m"], "Fléau":["sv","9 m"],
  "Cécité/Surdité":["sv","9 m"], "Lenteur":["sv","36 m"], "Toile d'araignée":["sv","18 m"], "Suggestion":["sv","9 m"], "Bourrasque":["sv","ligne de 18 m depuis toi"],
  "Graisse":["sv","18 m"], "Esprits gardiens":["sv","4,5 m autour de toi"], "Représailles infernales":["sv","18 m"], "Amitié avec les animaux":["sv","9 m"],
- "Projectile magique":["auto","36 m"], "Chauffer le métal":["auto","18 m"], "Sommeil":["auto","27 m"],
+ "Projectile magique":["auto","36 m"], "Chauffer le métal":["auto","18 m"], "Sommeil":["sv","18 m"],
  "Soins":["tch","contact"], "Mot de guérison":["tch","18 m"], "Mot de guérison de groupe":["tch","18 m"], "Prière de guérison":["tch","9 m"],
  "Maléfice":["tch","27 m"], "Marque du chasseur":["tch","27 m"], "Arme spirituelle":["tch","18 m (l'arme frappe au corps à corps)"]
 };
@@ -2085,7 +2086,7 @@ function acInfo(){
   else { ac=best[0]; how=best[1]; }
   const twa = twfActive(k); if(pk && pk.shield && twa) pk.shield = false;
   if(pk && pk.shield && !c.monk){ ac+=2; how+=" + bouclier"; }
-  if(twa && hasFeat("Ambidextre")){ ac+=1; how+=" + Ambidextre"; }
+  if(twa && hasFeat("Ambidextre") && !(S.epAb||{})["Ambidextre"]){ ac+=1; how+=" + Ambidextre"; }   /* +1 CA : version 5.1 du don, gardée pour qui l'a déjà */
   if((S.style==="Défense"||S.style2==="Défense"||(S.mc&&S.mc.style==="Défense")) && pk && pk.armor){ ac+=1; how+=" + Défense"; }
   if(k && k.mode==="jeu"){ const ab = (pk.armor && k.armorB ? (k.armorB[pk.armor]||0) : 0) + (pk.shield && !c.monk ? k.shieldB||0 : 0) + (k.acB||0);
     if(ab){ ac+=ab; how+=" + magie ("+sg(ab)+")"; } k.used = {armor:pk.armor, shield:!!(pk.shield && !c.monk), shieldB:pk.shield && !c.monk ? k.shieldB||0 : 0, acB:k.acB||0}; }
@@ -2095,7 +2096,10 @@ function hp(){ const c=C(), r=R(); if(!c) return null; const L=S.lvl||1, con=M("
   let t = c.hd + con + rp + (c.draconic?1:0); for(let i=2;i<=L;i++){ const k = lvlClass(i); const g=(S.hpRolls&&S.hpRolls[i])||Math.floor(k.hd/2)+1; t += Math.max(1, g+con+rp+(k.draconic?1:0)); } return Math.max(1,t); }
 
 /* Combat à deux armes : arme principale et arme secondaire, toutes deux légères, de corps à corps, tenues chacune à une main */
-const FEATS = {"Ambidextre":"Tu peux combattre avec deux armes de corps à corps à une main même si elles ne sont pas légères, et tu gagnes +1 à la CA quand tu tiens une arme de corps à corps dans chaque main."};
+const FEATS = {"Ambidextre":"Prérequis : Force ou Dextérité 13. +1 en Force ou en Dextérité (20 maximum). Ton attaque d'action bonus avec une seconde arme peut se faire avec n'importe quelle arme de corps à corps qui n'est pas à deux mains, même non légère. Tu dégaines ou rengaines deux armes à la fois."};
+/* Dons qui augmentent une caractéristique de 1 (SRD 5.2), comme les faveurs épiques */
+const FEAT_AB = {"Ambidextre":["for","dex"]};
+function featAb(f){ return !f ? null : EPIC[f] ? EPIC[f].ab : FEAT_AB[f] || null; }
 function hasFeat(n){ return (S.feats||[]).includes(n); }
 /* Faveurs épiques (SRD 5.2) : au niveau 19 d'une classe, à la place de l'amélioration de caractéristique ; +1 dans une caractéristique, jusqu'à 30 */
 const EPIC = {
@@ -2127,7 +2131,7 @@ function twfActive(k){ const P = twfOn() && twfPair(k); return !!(P && P.off); }
 function twfView(){ if(!twfOn()) return ""; const k = kit(); if(!k) return "";
   const P = twfPair(k), shield = !!k.shield;
   const amb = hasFeat("Ambidextre"), sty = twfStyle();
-  let h = `<div class="detail"><h3>Combat à deux armes</h3><p class="lede" style="margin:0">Après l'action Attaquer avec ton arme principale, tu frappes avec l'arme secondaire en action bonus${sty ? ", en ajoutant ton modificateur aux dégâts grâce à ton style" : " (sans ton modificateur aux dégâts, faute du style Combat à deux armes)"}. ${amb ? "Grâce au don <b>Ambidextre</b>, toute arme de <b>corps à corps à une main</b> convient (épée longue, rapière, hache d'armes…), et tu gagnes +1 à la CA avec une arme dans chaque main" : "Les deux armes doivent être <b>légères</b>, de <b>corps à corps</b>, tenues chacune dans une main"} : ni arme à deux mains, ni arme à distance, ni bouclier.${amb ? "" : " Le don Ambidextre, au niveau 4, lève la condition « légère »."}</p>`;
+  let h = `<div class="detail"><h3>Combat à deux armes</h3><p class="lede" style="margin:0">Après l'action Attaquer avec ton arme principale, tu frappes avec l'arme secondaire en action bonus${sty ? ", en ajoutant ton modificateur aux dégâts grâce à ton style" : " (sans ton modificateur aux dégâts, faute du style Combat à deux armes)"}. ${amb ? "Grâce au don <b>Ambidextre</b>, toute arme de <b>corps à corps à une main</b> convient (épée longue, rapière, hache d'armes…)" : "Les deux armes doivent être <b>légères</b>, de <b>corps à corps</b>, tenues chacune dans une main"} : ni arme à deux mains, ni arme à distance, ni bouclier.${amb ? "" : " Le don Ambidextre, dès le niveau 4, lève la condition « légère »."}</p>`;
   if(!P) return h + `<p class="why" style="margin:0">Ton équipement ne contient aucune arme ${amb ? "de corps à corps à une main" : "légère de corps à corps (dague, épée courte, hachette, cimeterre, marteau léger, gourdin, serpe…)"}. ${S.equipMode==="achat" ? "Achètes-en deux pour profiter de ton style." : "Choisis un autre paquetage ou achète ton matériel pour profiter de ton style."}</p></div>`;
   const lbl = x => `${esc(x.n)} (${x.w.d} ${x.w.t}${x.q>1?", × "+x.q:""})`;
   h += `<div class="grid2"><div class="field"><label for="f-twfm">Arme principale</label><select id="f-twfm" data-act="twfmain">${P.L.map(x=>`<option value="${esc(x.n)}" ${x.n===P.main.n?"selected":""}>${lbl(x)}</option>`).join("")}</select></div>`;
@@ -2544,12 +2548,12 @@ function vId(){
 
 /* ===================== Progression niveaux 2 à 5 ===================== */
 Object.assign(SP, {
- "Faveur divine":[1,"Action bonus : tes attaques d'arme infligent +1d4 radiant (concentration, 1 min)."],
+ "Faveur divine":[1,"Action bonus : tes attaques d'arme infligent +1d4 radiant (1 min)."],
  "Marque du chasseur":[1,"Action bonus : +1d6 dégâts d'arme contre la cible marquée (concentration, 1 h)."],
  "Aide":[2,"Jusqu'à trois créatures gagnent 5 PV maximum et actuels pendant 8 heures."],
  "Amélioration de caractéristique":[2,"Avantage aux tests d'une caractéristique pendant 1 heure (concentration)."],
- "Arme magique":[2,"Ton arme devient magique : +1 aux attaques et aux dégâts (concentration, 1 h)."],
- "Arme spirituelle":[2,"Action bonus : une arme spectrale frappe (1d8 + mod force) et peut refrapper à chaque tour, 1 min."],
+ "Arme magique":[2,"Action bonus : ton arme devient magique, +1 aux attaques et aux dégâts (1 h)."],
+ "Arme spirituelle":[2,"Action bonus : une arme spectrale frappe (1d8 + mod force) et peut refrapper à chaque tour (concentration, 1 min)."],
  "Augure":[2,"Présage sur l'issue d'un acte dans les 30 prochaines minutes : bonheur, malheur, les deux ou rien (rituel)."],
  "Bourrasque":[2,"Ligne de vent violent de 18 m : repousse les créatures (FOR)."],
  "Cécité/Surdité":[2,"Une créature devient aveugle ou sourde pendant 1 minute (CON)."],
@@ -2568,7 +2572,7 @@ Object.assign(SP, {
  "Pas brumeux":[2,"Action bonus : téléporte-toi à 9 m."],
  "Passage sans trace":[2,"+10 aux tests de Discrétion pour toi et tes compagnons, pas de traces (concentration, 1 h)."],
  "Pattes d'araignée":[2,"Marche sur les murs et les plafonds (concentration, 1 h)."],
- "Peau d'écorce":[2,"Ta CA ne peut pas descendre sous 16 (concentration, 1 h)."],
+ "Peau d'écorce":[2,"Action bonus : ta CA ne peut pas descendre sous 17 (1 h)."],
  "Prière de guérison":[2,"10 minutes de prière : jusqu'à six créatures regagnent 2d8 + mod PV."],
  "Rayon ardent":[2,"Trois rayons de feu, une attaque de sort chacun : 2d6 feu."],
  "Rayon de lune":[2,"Colonne de lumière : 2d10 radiant (CON, moitié si réussite) (concentration)."],
@@ -2585,7 +2589,7 @@ Object.assign(SP, {
  "Boule de feu":[3,"Explosion de 6 m de rayon : 8d6 feu (DEX, moitié si réussite)."],
  "Clairvoyance":[3,"Un capteur invisible te laisse voir ou entendre un lieu connu (concentration)."],
  "Clignotement":[3,"Tu passes dans le plan éthéré une fois sur deux, à la fin de tes tours."],
- "Contresort":[3,"Réaction : annule un sort de niveau 3 ou moins en train d'être lancé."],
+ "Contresort":[3,"Réaction, à 18 m : le lanceur adverse fait une sauvegarde de Constitution ; ratée, son sort échoue sans effet et son emplacement n'est pas dépensé."],
  "Croissance végétale":[3,"Les plantes envahissent la zone : le déplacement y coûte 4 fois plus."],
  "Délivrance des malédictions":[3,"Met fin aux malédictions qui touchent une créature ou un objet."],
  "Dissipation de la magie":[3,"Met fin aux sorts de niveau 3 ou moins sur une cible."],
@@ -2598,7 +2602,7 @@ Object.assign(SP, {
  "Lenteur":[3,"Jusqu'à six créatures sont ralenties : −2 CA, demi-vitesse, une seule action (SAG)."],
  "Lueur d'espoir":[3,"Avantage aux sauvegardes de SAG et contre la mort, soins maximaux (concentration)."],
  "Lumière du jour":[3,"Sphère de lumière vive de 18 m qui dissipe les ténèbres magiques."],
- "Mot de guérison de groupe":[3,"Action bonus : jusqu'à six créatures regagnent 1d4 + mod PV."],
+ "Mot de guérison de groupe":[3,"Action bonus : jusqu'à six créatures regagnent 2d4 + mod PV."],
  "Motif hypnotique":[3,"Les créatures d'un cube de 9 m sont fascinées et neutralisées (SAG) jusqu'à ce qu'on les secoue ou les blesse."],
  "Peur":[3,"Cône de 9 m : les créatures lâchent ce qu'elles tiennent et fuient (SAG)."],
  "Petite hutte":[3,"Un dôme de force abrite le groupe pendant 8 heures (rituel)."],
@@ -2905,7 +2909,7 @@ function character(){
   if(c2){ feats.push({nom:"Multiclassage : "+c2.nom,texte:"Maîtrises gagnées : "+mcProfTxt(c2.id)+".",source:c2.nom});
     c2.feats.forEach(t=>feats.push({nom:t[0],texte:t[1],source:c2.nom}));
     (LVLF[c2.id]||[]).filter(f=>f[0]<=S.mc.lvl).forEach(f=>feats.push({nom:f[1],texte:f[2],source:c2.nom+" niv. "+f[0]})); }
-  if(dr) feats.push({nom:"Souffle "+dr[0].toLowerCase(),texte:`${dr[2]}, ${S.bg52 ? (L>=17?4:L>=11?3:L>=5?2:1)+"d10" : "2d6"} ${dr[1]}, sauvegarde ${dr[3]} DD ${8+mod(sc.con)+PROF}${S.bg52 ? `, ${PROF} fois par repos long` : ""}. Résistance au ${dr[1]}.`,source:r.nom});
+  if(dr) feats.push({nom:"Souffle "+dr[0].toLowerCase(),texte:`${S.bg52 ? "cône de 4,5 m ou ligne de 1,5 × 9 m, au choix" : dr[2]}, ${S.bg52 ? (L>=17?4:L>=11?3:L>=5?2:1)+"d10" : "2d6"} ${dr[1]}, sauvegarde ${S.bg52 ? "DEX" : dr[3]} DD ${8+mod(sc.con)+PROF}${S.bg52 ? `, ${PROF} fois par repos long` : ""}. Résistance au ${dr[1]}.`,source:r.nom});
   [...new Set([S.style, S.style2, S.mc && S.mc.style].filter(Boolean))].forEach(st=>{ const y = STYLES.find(s=>s[0]===st); if(y) feats.push({nom:"Style : "+st,texte:y[1],source:c.nom}); });
   if(S.enemy) feats.push({nom:"Ennemi juré",texte:S.enemy,source:c.nom});
   if(S.terrain) feats.push({nom:"Terrain de prédilection",texte:S.terrain,source:c.nom});
@@ -2914,7 +2918,7 @@ function character(){
   (S.invoc||[]).forEach(i=>feats.push({nom:"Manifestation : "+i,texte:INVOC[i]||"",source:c.nom}));
   if(S.pacte) feats.push({nom:"Pacte "+(S.pacte==="Lame"?"de la lame":S.pacte==="Chaîne"?"de la chaîne":"du grimoire"),texte:PACTES[S.pacte],source:c.nom});
   (S.meta||[]).forEach(m=>feats.push({nom:"Métamagie : "+m,texte:METAM[m]||"",source:c.nom}));
-  (S.feats||[]).forEach(n=>{ if(FEATS[n]) feats.push({nom:"Don : "+n, texte:FEATS[n], source:"Don"}); else if(EPIC[n]){ const a = (S.epAb||{})[n]; feats.push({nom:n, texte:EPIC[n].t + (a ? " +1 en "+ABN[a]+"." : ""), source:"Faveur épique"}); } });
+  (S.feats||[]).forEach(n=>{ if(FEATS[n]){ const a = (S.epAb||{})[n]; feats.push({nom:"Don : "+n, texte:FEATS[n] + (a ? " Choisi : +1 en "+ABN[a]+"." : ""), source:"Don"}); } else if(EPIC[n]){ const a = (S.epAb||{})[n]; feats.push({nom:n, texte:EPIC[n].t + (a ? " +1 en "+ABN[a]+"." : ""), source:"Faveur épique"}); } });
   if(S.asi && Object.keys(S.asi).length) feats.push({nom:"Amélioration de caractéristique",texte:Object.entries(S.asi).filter(x=>x[1]).map(([k,v])=>ABN[k]+" +"+v).join(", "),source:c.nom});
   feats.push({nom:"Historique : "+b.nom,texte:b.desc+" Maîtrises : "+bgSkills().concat(bgTools()).join(", ")+"."+(S.bg52 && bgSplit() ? " Bonus de caractéristiques : "+bgBonusTxt()+"." : bgAbil(bgSkills()) ? " Caractéristiques d'historique (règle 5.2) : "+bgAbilTxt(bgSkills())+"." : ""),source:b.nom});
   origFeats().forEach(f=>{ const l = featList(f), m = l && miOf(l); feats.push({nom:"Don d'origine : "+f, texte:ORIG_FEATS[featBase(f)] + (m ? ` Sorts mineurs : ${m.c.join(", ")} ; sort de niveau 1 : ${m.s} (${ABN[m.ab].toLowerCase()}).` : ""), source:b.nom}); });
@@ -3250,7 +3254,7 @@ const profOf = L => { L = Math.max(1, Math.min(MAXLVL, Math.floor(L||1))); retur
 const SLOTK = "Emplacements de niveau 1";
 const PREPC = ["clerc","druide","paladin","magicien"];
 const UNDEAD = /squelette|zombie|goule|mort-vivant|spectre|ombre|revenant|revenue|momie|liche|vampire|nécrophage|necrophage|âme-en-peine/i;
-const ETATN = {coma:"dans le coma",endormi:"endormi",paralyse:"paralysé",etourdi:"étourdi",fascine:"fasciné",fui:"en fuite",renverse:"à terre",mort:"vaincu"};
+const ETATN = {coma:"dans le coma",endormi:"endormi",somnolent:"neutralisé (sommeil)",paralyse:"paralysé",etourdi:"étourdi",fascine:"fasciné",fui:"en fuite",renverse:"à terre",mort:"vaincu"};
 const FORMES = [
  {nom:"Loup",min:2,ca:13,pv:11,n:1,atk:[{n:"Morsure (loup)",hit:4,dmg:"2d4 +2",t:"perforant",p:"bête"}]},
  {nom:"Ours noir",min:4,ca:11,pv:19,n:2,atk:[{n:"Morsure (ours)",hit:3,dmg:"1d6 +2",t:"perforant",p:"bête"},{n:"Griffes (ours)",hit:3,dmg:"2d4 +2",t:"tranchant",p:"bête"}]},
@@ -3450,14 +3454,16 @@ function gearOf(item){ let n = norm(item).replace(/^\d+\s+/,"");
   for(const [id, wn, re] of gearW()) if(re.test(n) && (!best || wn.length>best.l)) best = {k:"w", id, b, l:wn.length};
   if(!best && /\bfleches?\b|\bcarreaux?\b|\bbilles?\b|\bballes? d.arme/.test(n)) return {k:"m"};
   return best; }
-function invKit(inv){ const wx=[], armors=[], armorB={}; let shield=false, shieldB=0, acB=0; const seen=new Set();
+/* Harmonisation (SRD 5.2) : au plus 3 objets, et jamais deux exemplaires du même objet ; seuls les objets harmonisés donnent leur bonus */
+const HARMO_MAX = 3;
+function invKit(inv){ const wx=[], armors=[], armorB={}; let shield=false, shieldB=0, acB=0; const seen=new Set(), harmo=[];
   (inv||[]).forEach(x=>{ const g = gearOf(x); if(!g) return;
     if(g.k==="w"){ const n = W[g.id].n+(g.b?" +"+g.b:""), q = +((String(x).match(/^(\d+)\s/)||[])[1]||1); const ex = wx.find(o=>o.n===n); if(ex) ex.q += q; else wx.push({id:g.id, b:g.b, n, q}); }
     else if(g.k==="a"){ const v = ARM[g.id].base + g.b; if(!armors.includes(g.id)) armors.push(g.id); armorB[g.id] = Math.max(armorB[g.id]||0, g.b); }
     else if(g.k==="s"){ shield = true; shieldB = Math.max(shieldB, g.b); }
-    else if(g.k==="p"){ acB += g.b; } });
+    else if(g.k==="p"){ const key = /anneau/i.test(x) ? "Anneau de protection" : "Cape de protection"; if(!harmo.includes(key) && harmo.length < HARMO_MAX){ harmo.push(key); acB += g.b; } } });
   wx.sort((a,b)=>b.b-a.b);
-  return {mode:"jeu", w:wx.map(o=>o.id), wx, armors, armorB, shield, shieldB, acB:Math.min(acB,3), cu:0, equip:[]}; }
+  return {mode:"jeu", w:wx.map(o=>o.id), wx, armors, armorB, shield, shieldB, acB, harmo, cu:0, equip:[]}; }
 function heroFrom(b){ const inGame = typeof G!=="undefined" && G && Array.isArray(G.inv);
   if(!inGame) return withS(b, ()=>character());
   const k = invKit(G.inv); KIT_OVR = k;
@@ -3582,7 +3588,7 @@ function curAC(){ const g = (G.hero && G.hero._gear) || {};
   if(G.buffs.mage && !G.forme && !g.armor) ac = Math.max(ac, 13 + G.hero.mods.dex + (g.shield ? 2 + (g.shieldB||0) : 0) + (g.acB||0));
   if(G.combat && G.combat.noShield && g.shield && !G.forme) ac -= 2 + (g.shieldB||0);
   if(G.buffs.foi) ac += 2; if(G.buffs.hate) ac += 2;
-  if(G.buffs.ecorce) ac = Math.max(ac, 16); return ac; }
+  if(G.buffs.ecorce) ac = Math.max(ac, 17); return ac; }
 /* Arme tenue à deux mains (arme à deux mains, arme polyvalente à deux mains, arc, arbalète) : le bouclier est lâché pour ce tour */
 function atkTwoHanded(a){ if(!a || G.forme || a.offhand) return false; if(/deux mains/i.test((a.n||"") + " " + (a.p||""))) return true;
   const w = Object.values(W).find(x=>x.n===a.n); return !!(w && w.two); }
@@ -3683,10 +3689,10 @@ function hurt(n,type,crit){
 function concCheck(n){ if(!G.conc || n<=0) return ""; if(G.statut!=="ok") return endConc("tu perds connaissance");
   const dc = Math.min(30, Math.max(10, Math.floor(n/2))), sb = checkBonus("sauvegarde","Constitution").b, d = d20("normal"), bl = G.buffs.beni ? roll("1d4").total : 0, tt = d.r + sb + bl;
   return tt>=dc ? ` Concentration maintenue sur ${G.conc.nom} (Constitution ${tt} contre DD ${dc}).` : endConc(`Constitution ${tt} contre DD ${dc}`); }
-const CONC = {"Bénédiction":"beni","Bouclier de la foi":"foi","Faveur divine":"faveur","Peau d'écorce":"ecorce","Arme magique":"armeMag","Esprits gardiens":"gardiens","Hâte":"hate","Marque du chasseur":"marque","Maléfice":"malef","Immobilisation de personne":"@etat","Motif hypnotique":"@etat","Peur":"@etat","Immobilisation de monstre":"@etat","Bannissement":"@etat"};
+const CONC = {"Bénédiction":"beni","Bouclier de la foi":"foi","Arme spirituelle":"armeSpi","Sommeil":"@etat","Esprits gardiens":"gardiens","Hâte":"hate","Marque du chasseur":"marque","Maléfice":"malef","Immobilisation de personne":"@etat","Motif hypnotique":"@etat","Peur":"@etat","Immobilisation de monstre":"@etat","Bannissement":"@etat"};
 function endConc(why){ const c = G.conc; if(!c) return ""; G.conc = null;
   if(c.buff[0]!=="@") delete G.buffs[c.buff];
-  else if(G.combat) G.combat.ennemis.forEach(e=>{ if(e.concBy===c.nom){ if(e.etat==="paralyse"||e.etat==="fascine") e.etat = "ok"; delete e.concBy; } });
+  else if(G.combat) G.combat.ennemis.forEach(e=>{ if(e.concBy===c.nom){ if(e.etat==="paralyse"||e.etat==="fascine"||e.etat==="somnolent"||e.etat==="endormi") e.etat = "ok"; delete e.concBy; } });
   return ` <b>Concentration rompue</b> (${why}) : ${c.nom} prend fin.`; }
 function concStart(name){ const b = CONC[name]; if(!b) return ""; const prev = G.conc ? endConc(G.conc.nom!==name ? "nouveau sort de concentration" : "sort relancé") : ""; G.conc = {nom:name, buff:b}; return prev; }
 function deathNote(){ if(G.mort.f>=3){ G.statut = "mort"; return " Troisième échec : la mort t'emporte."; } return ` Échecs contre la mort : ${G.mort.f}/3.`; }
@@ -7534,8 +7540,8 @@ function compView(){ const p = G.compagnon; if(!p) return "";
 /* ---------- Combat ---------- */
 const CSP = {
  "Trait de feu":{k:"att",d:"1d10",t:"feu"}, "Rayon de givre":{k:"att",d:"1d8",t:"froid"}, "Décharge occulte":{k:"att",d:"1d10",t:"force"},
- "Contact glacial":{k:"att",d:"1d8",t:"nécrotique"}, "Poigne électrique":{k:"att",d:"1d8",t:"foudre"}, "Production de flamme":{k:"att",d:"1d8",t:"feu"},
- "Éclair traçant":{k:"att",d:"4d6",t:"radiant",niv:1,up:"1d6"}, "Rayon de maladie":{k:"att",d:"2d8",t:"poison",niv:1,up:"1d8"}, "Infliger des blessures":{k:"att",d:"3d10",t:"nécrotique",niv:1,up:"1d10"},
+ "Contact glacial":{k:"att",d:"1d10",t:"nécrotique"}, "Poigne électrique":{k:"att",d:"1d8",t:"foudre"}, "Production de flamme":{k:"att",d:"1d8",t:"feu"},
+ "Éclair traçant":{k:"att",d:"4d6",t:"radiant",niv:1,up:"1d6"}, "Rayon de maladie":{k:"att",d:"2d8",t:"poison",niv:1,up:"1d8"}, "Infliger des blessures":{k:"sv",d:"2d10",t:"nécrotique",niv:1,up:"1d10",moitie:true},
  "Flèche acide":{k:"att",d:"4d4",t:"acide",niv:2,up:"1d4"},
  "Flamme sacrée":{k:"sv",d:"1d8",t:"radiant"}, "Moquerie cruelle":{k:"sv",d:"1d4",t:"psychique"}, "Bouffée de poison":{k:"sv",d:"1d12",t:"poison"}, "Aspersion acide":{k:"sv",d:"1d6",t:"acide"},
  "Mains brûlantes":{k:"sv",d:"3d6",t:"feu",niv:1,moitie:1,multi:1,up:"1d6"}, "Vague tonnante":{k:"sv",d:"2d8",t:"tonnerre",niv:1,moitie:1,multi:1,up:"1d8"},
@@ -7545,17 +7551,17 @@ const CSP = {
  "Appel de la foudre":{k:"sv",d:"3d10",t:"foudre",niv:3,moitie:1,up:"1d10"},
  "Projectile magique":{k:"auto",d:"3d4+3",t:"force",niv:1,up:"1d4+1"}, "Chauffer le métal":{k:"auto",d:"2d8",t:"feu",niv:2,up:"1d8"},
  "Rayon ardent":{k:"multiatt",d:"2d6",t:"feu",niv:2,n:3},
- "Sommeil":{k:"sommeil",d:"5d8",niv:1,up:"2d8"},
+ "Sommeil":{k:"sommeil",niv:1},
  "Immobilisation de personne":{k:"etat",niv:2,etat:"paralyse"}, "Motif hypnotique":{k:"etat",niv:3,etat:"fascine",multi:1}, "Peur":{k:"etat",niv:3,etat:"fui",multi:1},
  "Toucher du vampire":{k:"vamp",d:"3d6",t:"nécrotique",niv:3,up:"1d6"},
  "Soins":{k:"soin",d:"2d8",niv:1,up:"2d8"}, "Mot de guérison":{k:"soin",d:"2d4",niv:1,bonus:1,up:"2d4"},
- "Prière de guérison":{k:"soin",d:"2d8",niv:2,up:"1d8"}, "Mot de guérison de groupe":{k:"soin",d:"1d4",niv:3,bonus:1,up:"1d4"},
+ "Prière de guérison":{k:"soin",d:"2d8",niv:2,up:"1d8"}, "Mot de guérison de groupe":{k:"soin",d:"2d4",niv:3,bonus:1,up:"1d4"},
  "Aide":{k:"aide",niv:2},
  "Bénédiction":{k:"buff",niv:1,buff:"beni",txt:"Bénédiction : +1d4 à tes attaques et sauvegardes pendant le combat."},
  "Bouclier de la foi":{k:"buff",niv:1,buff:"foi",bonus:1,txt:"Bouclier de la foi : +2 CA pendant le combat."},
  "Armure de mage":{k:"buff",niv:1,buff:"mage",txt:"Armure de mage : CA de base 13 + DEX jusqu'au prochain repos long."},
  "Faveur divine":{k:"buff",niv:1,buff:"faveur",bonus:1,txt:"Faveur divine : +1d4 radiant à tes attaques d'arme."},
- "Peau d'écorce":{k:"buff",niv:2,buff:"ecorce",txt:"Peau d'écorce : ta CA ne descend pas sous 16."},
+ "Peau d'écorce":{k:"buff",niv:2,buff:"ecorce",bonus:1,txt:"Peau d'écorce : ta CA ne descend pas sous 17."},
  "Arme magique":{k:"buff",niv:2,buff:"armeMag",bonus:1,txt:"Arme magique : +1 aux attaques et dégâts de ton arme."},
  "Esprits gardiens":{k:"buff",niv:3,buff:"gardiens",txt:"Esprits gardiens : les ennemis proches subiront 3d8 radiant à chaque round."},
  "Hâte":{k:"buff",niv:3,buff:"hate",txt:"Hâte : +2 CA et une attaque de plus par action Attaquer."},
@@ -7591,7 +7597,7 @@ const COMBAT_ONLY = ["att","sv","auto","sommeil","etat","multiatt","vamp","spiri
 function targets(n){ const al = G.combat.ennemis.filter(e=>e.etat!=="mort"&&e.etat!=="fui"); const s = sel.map(id=>al.find(e=>e.id===id)).filter(Boolean); const out = s.length ? s : al.filter(e=>e.etat!=="coma").slice(0,1); return n===1 ? out.slice(0,1) : out; }
 /* Zones d'effet : "moi" = forme partant du héros (cône, cube, ligne, aura) ; "pt" = sphère ou cube centré sur la cible choisie */
 const AOE = {"Mains brûlantes":["moi",4.5,"cône de 4,5 m"],"Vague tonnante":["moi",4.5,"cube de 4,5 m"],"Éclair":["moi",30,"ligne de 30 m"],"Peur":["moi",9,"cône de 9 m"],"Esprits gardiens":["moi",4.5,"4,5 m autour de toi"],
-  "Fracassement":["pt",3,"sphère de 3 m"],"Boule de feu":["pt",6,"sphère de 6 m"],"Motif hypnotique":["pt",4.5,"cube de 9 m"],"Sommeil":["pt",6,"sphère de 6 m"],
+  "Fracassement":["pt",3,"sphère de 3 m"],"Boule de feu":["pt",6,"sphère de 6 m"],"Motif hypnotique":["pt",4.5,"cube de 9 m"],"Sommeil":["pt",1.5,"sphère de 1,5 m de rayon"],
   "Tempête de grêle":["pt",6,"cylindre de 6 m"],"Mur de feu":["pt",3,"mur de flammes"],"Tentacules noirs":["pt",3,"carré de 6 m"],"Cône de froid":["moi",18,"cône de 18 m"],"Colonne de flamme":["pt",3,"cylindre de 3 m"],
   "Brume mortelle":["pt",6,"sphère de 6 m"],"Fléau d'insectes":["pt",6,"sphère de 6 m"],"Cercle de mort":["pt",18,"sphère de 18 m"],"Rayon de soleil":["moi",18,"ligne de 18 m"],"Barrière de lames":["pt",3,"mur de lames"],
   "Sphère glaciale":["pt",18,"sphère de 18 m"],"Mur de glace":["pt",3,"mur de glace"],"Mur d'épines":["pt",3,"mur de ronces"],"Tempête de feu":["pt",6,"cubes de 3 m"],"Boule de feu à explosion retardée":["pt",6,"sphère de 6 m"],
@@ -7663,7 +7669,7 @@ function dmgToFoeRaw(e, n){
   if(e.etat==="mort") return "";
   if(e.etat==="coma"){ if(n<=0) return ""; e.etat = "mort"; e.pv = 0; try{ const nom = notNom(e.nom); if(nom) notKill(nom, true); }catch(er){} return ` <b>Tu achèves ${esc(e.nom)}</b>, sans défense dans le coma.`; }
   e.pv = Math.max(0, e.pv-n);
-  if((e.etat==="endormi"||e.etat==="fascine") && n>0) e.etat = "ok";
+  if((e.etat==="endormi"||e.etat==="fascine"||e.etat==="somnolent") && n>0) e.etat = "ok";
   if(e.pv===0 && notComaOk(e.nom)){ e.etat = "coma"; return ` <b>${esc(e.nom)} s'effondre, dans le coma</b> : vivant, il ne mourra que si tu l'achèves délibérément (cible-le).`; }
   if(e.pv===0){ e.etat = "mort"; let t = ` <b>${esc(e.nom)} est hors de combat.</b>`;
     /* mort revenu encore lié : aucun jet, il tombe en poussière et la Mère-Brume le lâche aussitôt */
@@ -7673,12 +7679,12 @@ function dmgToFoeRaw(e, n){
   return ` (${esc(e.nom)} : ${e.pv}/${e.pvmax} PV)`;
 }
 function bless(){ if(!G.buffs.beni) return {v:0,t:""}; const r = roll("1d4"); return {v:r.total, t:` + ${r.total} (bénédiction)`}; }
-const HELPLESS = ["endormi","paralyse","etourdi","fascine"];
+const HELPLESS = ["endormi","paralyse","etourdi","fascine","somnolent"];
 function engaged(){ const c = G.combat; return !!c && c.ennemis.some(x=>x.contact && active(x) && !HELPLESS.includes(x.etat)); }
 function modeOf(A, D){ return A.length && !D.length ? "avantage" : D.length && !A.length ? "desavantage" : "normal"; }
 function advFor(e, o={}){
   const A = [], D = [];
-  if(HELPLESS.includes(e.etat) && e.etat!=="fascine") A.push("cible "+({endormi:"endormie",paralyse:"paralysée",etourdi:"étourdie",fascine:"fascinée"})[e.etat]);
+  if(HELPLESS.includes(e.etat) && e.etat!=="fascine" && e.etat!=="somnolent") A.push("cible "+({endormi:"endormie",paralyse:"paralysée",etourdi:"étourdie",fascine:"fascinée"})[e.etat]);
   foeFix(e); if(e.aterre) (o.melee ? A : D).push(o.melee ? "cible à terre" : "cible à terre, tir à distance");
   if(e.trace) A.push("cible illuminée par l'éclair traçant");
   if(e.vex!=null && G.combat && G.combat.round<=e.vex+1) A.push("ouverture");
@@ -7876,8 +7882,8 @@ function castSpell(name, free){
     case "att": {
       const beams = name==="Décharge occulte" ? 1 + (L>=5?1:0) + (L>=11?1:0) + (L>=17?1:0) : 1;
       const tg = targets().slice(0, beams); for(let i=0;i<beams;i++){ const e = tg.filter(x=>x.etat!=="mort")[i % Math.max(1,tg.filter(x=>x.etat!=="mort").length)] || targets(1)[0]; if(!e) break;
-        const r = attackRoll(e, spellAtk(name), name, {melee:/Poigne|Infliger|Toucher/.test(name)}); t += (t?"<br>":"") + r.txt;
-        if(r.hit){ let d = name==="Décharge occulte" ? "1d10" : dice(sp.d); if(name==="Décharge occulte" && (G.build.invoc||[]).includes("Décharge déchirante")) d += "+"+Math.max(0,h.mods.cha); const dm = roll(r.crit?critExpr(d):d); const hx = hexDmg(e, r.crit); if(name==="Éclair traçant") e.trace = true; t += `, ${dm.detail} = <b>${dm.total}</b> ${sp.t}${hx.txt}${name==="Éclair traçant"?" (prochaine attaque contre elle avec avantage)":""}.` + dmgToFoe(e, dm.total+hx.n, sp.t); } else if(name==="Flèche acide"){ const dm = roll(dice(sp.d)), n = Math.floor(dm.total/2); t += `, moitié : <b>${n}</b> acide.` + dmgToFoe(e, n, "acide"); } else t += "."; }
+        const r = attackRoll(e, spellAtk(name), name, {melee:/Poigne|Infliger|Toucher|Contact glacial/.test(name)}); t += (t?"<br>":"") + r.txt;
+        if(r.hit){ let d = name==="Décharge occulte" ? "1d10" : dice(sp.d); if(name==="Décharge occulte" && (G.build.invoc||[]).includes("Décharge déchirante")) d += "+"+Math.max(0,h.mods.cha); const dm = roll(r.crit?critExpr(d):d); const hx = hexDmg(e, r.crit); if(name==="Éclair traçant") e.trace = true; if(name==="Contact glacial" && G.combat) e.nosoin = G.combat.round + 1; t += `, ${dm.detail} = <b>${dm.total}</b> ${sp.t}${hx.txt}${name==="Éclair traçant"?" (prochaine attaque contre elle avec avantage)":""}.` + dmgToFoe(e, dm.total+hx.n, sp.t); } else if(name==="Flèche acide"){ const dm = roll(dice(sp.d)), n = Math.floor(dm.total/2); t += `, moitié : <b>${n}</b> acide.` + dmgToFoe(e, n, "acide"); } else t += "."; }
       break; }
     case "multiatt": {
       const n = sp.n + Math.max(0, slot - sp.niv); const tg = targets().slice(0, n);
@@ -7889,8 +7895,9 @@ function castSpell(name, free){
       tg.forEach((e,i)=>{ const s = saveFoe(e, dc, intens && i===0); const n = s.ok ? (half?Math.floor(dm.total/2):0) : dm.total; if(!s.ok && name==="Moquerie cruelle" && e.etat!=="mort") e.moque = true; t += `${sp.multi?"<br>":" "}${esc(e.nom)} sauvegarde ${s.v}${intens&&i===0?" (intensifié)":""} → ${s.ok?"réussie":"ratée"}, <b>${n}</b>${!s.ok&&name==="Moquerie cruelle"?" (désavantage à sa prochaine attaque)":""}.` + (n?dmgToFoe(e,n,sp.t):""); });
       break; }
     case "auto": { const e = targets(1)[0]; const dm = roll(dice(sp.d)); t = `${name} sur ${esc(e.nom)} : ${dm.detail} = <b>${dm.total}</b> ${sp.t}.` + dmgToFoe(e, dm.total, sp.t); break; }
-    case "sommeil": { const pool = roll(dice(sp.d)), zt = aoeTargets(name); t = `${name} : ${pool.detail} = ${pool.total} PV de sommeil${aoeTxt(name, zt)}.`; let p = pool.total;
-      zt.filter(e=>e.etat==="ok").sort((a,b)=>a.pv-b.pv).forEach(e=>{ if(p>=e.pv){ p -= e.pv; e.etat = "endormi"; t += `<br><b>${esc(e.nom)} s'endort.</b>`; } }); break; }
+    case "sommeil": { const dc = spellDC(name), zt = aoeTargets(name); t = `${name}, DD ${dc} (Sagesse)${aoeTxt(name, zt)} :`; if(!zt.length) t += " aucun ennemi dans la zone.";
+      zt.forEach((e,i)=>{ if(e.etat!=="ok") return; if(UNDEAD.test(e.nom) || /golem|[ée]l[ée]mentaire/i.test(e.nom)){ t += `<br>${esc(e.nom)} ne dort pas : aucun effet.`; return; }
+        const s = saveFoe(e, dc, intens && i===0, {ab:"sag", zone:true}); if(!s.ok){ e.etat = "somnolent"; e.dc = dc; e.concBy = name; } t += `<br>${esc(e.nom)} ${s.v} → ${s.ok ? "résiste" : "<b>neutralisé, gagné par le sommeil</b>"}.`; }); break; }
     case "etat": { const dc = spellDC(name); const tg = sp.multi ? aoeTargets(name) : targets(1); t = `${name}, DD ${dc} (${sp.sav||"Sagesse"})${sp.multi?aoeTxt(name, tg):""} :`; if(!tg.length) t += " aucun ennemi dans la zone.";
       tg.forEach((e,i)=>{ if(e.etat==="mort") return; const s = saveFoe(e, dc, intens && i===0); if(!s.ok && (e.etat==="ok" || e.etat==="endormi" || (e.etat==="fascine" && sp.etat==="paralyse") || (e.etat==="etourdi" && sp.etat==="paralyse"))){ e.etat = sp.etat; e.dc = dc; e.concBy = name; } t += `${sp.multi?"<br>":" "}${esc(e.nom)} ${s.v} → ${s.ok?"résiste":"<b>"+ETATN[sp.etat]+"</b>"}.`; }); break; }
     case "vamp": { const e = targets(1)[0]; const r = attackRoll(e, spellAtk(name), name, {melee:true}); t = r.txt; if(r.hit){ const d = dice(sp.d); const dm = roll(r.crit?critExpr(d):d); const hx = hexDmg(e, r.crit); const g = heal(Math.floor(dm.total/2)); t += `, ${dm.detail} = <b>${dm.total}</b> ${sp.t}${hx.txt}, tu regagnes <b>${g} PV</b>.` + dmgToFoe(e, dm.total+hx.n, sp.t); } else t += "."; break; }
@@ -7908,9 +7915,10 @@ function castSpell(name, free){
   if(inC){ useAction(); clog(t); afterPlayer(); }
   else { logJ("de", t); gsave(); mj(`Je lance ${name}. Résultat : ${t.replace(/<br>/g," ; ").replace(/<[^>]+>/g,"")}`, `Je lance ${name}.`); }
 }
-function breath(){
+function breath(forme){
   const c = G.combat, r = G.res["Souffle"]; if(!c || c.act || !r || r.val<1) return;
-  const dr = DRAGONS.find(d=>d[0]===G.build.dragon); if(!dr) return;
+  const d0 = DRAGONS.find(d=>d[0]===G.build.dragon); if(!d0) return;
+  const dr = G.build.bg52 ? [d0[0], d0[1], forme==="ligne" ? "ligne de 1,5 × 9 m" : "cône de 4,5 m", "DEX"] : d0;   /* SRD 5.2 : forme au choix à chaque souffle, sauvegarde de Dextérité */
   const L = G.niveau||1, dc = 8 + G.hero.mods.con + G.hero.maitrise; const dm = roll(G.build.bg52 ? (L>=17?4:L>=11?3:L>=5?2:1)+"d10" : "2d6"); r.val--; c.act = true;
   const zone = /ligne/.test(dr[2]) ? ["moi",9,dr[2]] : ["moi",4.5,dr[2]], tg = aoeTargets("", zone);
   let t = `Souffle (${dr[2]}, ${dr[1]}), DD ${dc} ${dr[3]}, ${dm.detail} = ${dm.total}${aoeTxt("", tg, zone)} :`; if(!tg.length) t += " aucun ennemi à portée.";
@@ -7989,10 +7997,11 @@ function enemyPhase(list){
   (list||c.ennemis).forEach(e=>{
     if(G.statut==="mort") return;
     if(e.etat==="etourdi"){ clog(`${esc(e.nom)} est étourdi et ne peut pas agir.`); e.etat = "ok"; return; }
+    if(e.etat==="somnolent"){ const sv = saveFoe(e, e.dc||13, false, {ab:"sag", zone:true}).v; if(sv>=(e.dc||13)){ e.etat = "ok"; clog(`${esc(e.nom)} lutte contre le sommeil et perd son tour ; à la fin de celui-ci, il se ressaisit (sauvegarde ${sv}).`); } else { e.etat = "endormi"; clog(`${esc(e.nom)} perd son tour et sombre dans le sommeil (sauvegarde ${sv}) : <b>inconscient</b>.`); } return; }
     if(e.etat==="paralyse"){ const sv = saveFoe(e, e.dc||13, false, {ab:"sag", zone:true}).v; if(sv>=(e.dc||13)){ e.etat = "ok"; clog(`${esc(e.nom)}, paralysé, perd son tour ; à la fin de celui-ci, il se libère (sauvegarde ${sv}).`); } else clog(`${esc(e.nom)} reste paralysé (sauvegarde ${sv}).`); return; }
     foeFix(e); if(e.etat!=="ok") return;
     if(c.mil && G.statut!=="ok") return;   /* la milice ne frappe pas un héros à terre : elle l'arrête */
-    if(e.sanct){ if(e.pv < e.pvmax && e.soin > 0){ e.soin--; const r = roll("1d8+3"), g = Math.min(e.pvmax - e.pv, r.total); e.pv += g; clog(`${esc(e.nom)} invoque la Dame des Cendres et se soigne : ${r.detail} = <b>+${g} PV</b> (${e.pv}/${e.pvmax}).`); }
+    if(e.sanct){ if(e.pv < e.pvmax && e.soin > 0 && !(e.nosoin >= c.round)){ e.soin--; const r = roll("1d8+3"), g = Math.min(e.pvmax - e.pv, r.total); e.pv += g; clog(`${esc(e.nom)} invoque la Dame des Cendres et se soigne : ${r.detail} = <b>+${g} PV</b> (${e.pv}/${e.pvmax}).`); }
       else clog(`${esc(e.nom)} ne frappe pas : elle prie la Dame des Cendres et appelle la milice à l'aide.`); return; }
     if(e.lent===c.round && !e.contact && e.portee!=="distance" && foeD(e) > 6){ e.dist = Math.max(1.5, foeD(e) - 6); clog(`${esc(e.nom)}, ralenti, avance sans parvenir jusqu'à toi (encore ${String(e.dist).replace(".",",")} m).`); return; }
     { const al = allyPick(); if(al){ allyHit(e, al); return; } }
@@ -8314,7 +8323,7 @@ function subEff(c, n, cl){ const k = norm(n.split(" : ")[0]), out = [];
 function subcls(){ const out = []; [cls(), mcCls()].forEach(c=>{ if(!c || !SUBCL[c.id]) return; const [lv, n] = SUBCL[c.id], cl = gclv(c.id); if(cl>=lv) out.push({cls:c.nom, nom:n, lv, ok:true, eff:subEff(c, n, cl)}); }); return out; }
 function hudLv(){ const mc = mcCls(), c = cls(); return `niv. ${G.niveau}/${MAXLVL} <small class="hudcl">${esc(c?c.nom:"")} ${gclv(G.cls)}/${CLSMAX}${mc ? ` · ${esc(mc.nom)} ${gclv(mc.id)}/${CLSMAX}` : ""}</small>`; }
 function luBuild(d){ const b = G.build, asi = {...(b.asi||{})}; for(const k in d.asi) asi[k] = (asi[k]||0) + d.asi[k];
-  const ep = d.feat && EPIC[d.feat] && d.epAb; if(ep) asi[d.epAb] = (asi[d.epAb]||0) + 1;
+  const ep = d.feat && featAb(d.feat) && d.epAb; if(ep) asi[d.epAb] = (asi[d.epAb]||0) + 1;
   const o = Object.assign({}, b, {lvl:d.to, asi}, d.feat ? {feats:[...new Set((b.feats||[]).concat([d.feat]))]} : {}, ep ? {epAb:Object.assign({}, b.epAb||{}, {[d.feat]:d.epAb})} : {});
   if(!d.mode && d.cls!==G.cls){ const m = Object.assign({cls:d.cls, lvl:0, cantrips:[], spells:[], prep:[], sk:[], ex:[], style:null}, b.mc && b.mc.cls===d.cls ? b.mc : {}); o.mc = Object.assign({}, m, {lvl:m.lvl+1}); o.lvlCls = Object.assign({}, b.lvlCls||{}, {[d.to]:d.cls}); }
   return o; }
@@ -8338,7 +8347,8 @@ function luErrors(d, N){
   if(N.style && !d.style2) e.push("Choisis un style de combat.");
   if(N.rgr && (!d.enemy || !d.terrain)) e.push("Choisis ton ennemi juré et ton terrain de prédilection.");
   if(N.asi && !d.feat && Object.values(d.asi).reduce((a,b)=>a+b,0)<2) e.push("Répartis 2 points de caractéristique ou choisis un don.");
-  if(N.epic && d.feat && EPIC[d.feat] && !d.epAb) e.push("Choisis la caractéristique que ta faveur épique augmente de 1.");
+  if(d.feat && featAb(d.feat) && !d.epAb) e.push(EPIC[d.feat] ? "Choisis la caractéristique que ta faveur épique augmente de 1." : "Choisis la caractéristique que ton don augmente de 1.");
+  if(d.feat==="Ambidextre"){ const s0 = luScores(Object.assign({}, d, {epAb:null})); if(Math.max(s0.for, s0.dex) < 13) e.push("Le don Ambidextre demande Force ou Dextérité 13."); }
   if(N.invoc && d.invoc.length<N.invoc) e.push(`Choisis ${N.invoc} manifestations.`);
   if(N.pacte && !d.pacte) e.push("Choisis un pacte.");
   if(N.meta && d.meta.length<N.meta) e.push(N.meta===2 ? "Choisis deux options de métamagie." : "Choisis une option de métamagie de plus.");
@@ -8359,7 +8369,7 @@ function luErrors(d, N){
   }
   return e;
 }
-function luTrim(d, N){ if(!N.asi){ d.asi = {}; d.feat = null; } if(d.feat) d.asi = {}; if(d.feat && EPIC[d.feat] && !N.epic) d.feat = null; if(!d.feat || !EPIC[d.feat] || (d.epAb && !EPIC[d.feat].ab.includes(d.epAb))) d.epAb = null;
+function luTrim(d, N){ if(!N.asi){ d.asi = {}; d.feat = null; } if(d.feat) d.asi = {}; if(d.feat && EPIC[d.feat] && !N.epic) d.feat = null; if(!featAb(d.feat) || (d.epAb && !featAb(d.feat).includes(d.epAb))) d.epAb = null;
   const P = N.sp; if(!P) return;
   d.cantrips = d.cantrips.slice(0, P.c); const pool = luPool(d, P);
   d.spells = d.spells.filter(n=>pool.includes(n)).slice(0, P.n);
@@ -8379,7 +8389,7 @@ function luClick(a, el){
     case "lu-hp": { const hd = CLASSES.find(c=>c.id===d.cls).hd; d.hp = v==="avg" ? Math.floor(hd/2)+1 : roll("1d"+hd).total; break; }
     case "lu-style": d.style2 = v; break;
     case "lu-feat": d.feat = v==="asi" ? null : ((FEATS[v] || (N.epic && EPIC[v])) && !(G.build.feats||[]).includes(v) ? v : null); d.epAb = null; if(d.feat) d.asi = {}; break;
-    case "lu-epab": { if(!d.feat || !EPIC[d.feat] || !EPIC[d.feat].ab.includes(v)) return; if(luScores(Object.assign({}, d, {epAb:null}))[v] >= 30) return; d.epAb = v; break; }
+    case "lu-epab": { if(!featAb(d.feat) || !featAb(d.feat).includes(v)) return; if(luScores(Object.assign({}, d, {epAb:null}))[v] >= (EPIC[d.feat] ? 30 : 20)) return; d.epAb = v; break; }
     case "lu-asi": { if(d.feat) return; const dd = +el.dataset.d; const cur = d.asi[v]||0; const tot = Object.values(d.asi).reduce((x,y)=>x+y,0); const sc = luScores(d)[v];
       if(dd>0 && (tot>=2 || cur>=2 || sc>=20)) return; if(dd<0 && cur<=0) return; d.asi[v] = cur+dd; if(!d.asi[v]) delete d.asi[v]; break; }
     case "lu-inv": luToggle(d.invoc, v, N.invoc); break;
@@ -8405,7 +8415,7 @@ function luApply(){
     else { b.mc = nb.mc; b.lvlCls = nb.lvlCls; if(d.style2) b.mc.style = d.style2; if(d.mcSk.length) b.mc.sk = d.mcSk; if(d.mcEx.length) b.mc.ex = d.mcEx; if(d.enemy) b.mc.enemy = d.enemy; if(d.terrain) b.mc.terrain = d.terrain;
       if(!wasMc) logJ("sys", `<b>Multiclassage</b> : ${esc(G.hero.nom)} devient aussi ${esc(CLASSES.find(c=>c.id===d.cls).nom.toLowerCase())}.`); }
     const asi = {...(b.asi||{})}; for(const k in d.asi) asi[k] = (asi[k]||0) + d.asi[k]; b.asi = asi;
-    if(d.feat && EPIC[d.feat] && d.epAb){ b.asi[d.epAb] = (b.asi[d.epAb]||0) + 1; b.epAb = Object.assign({}, b.epAb||{}, {[d.feat]:d.epAb}); }
+    if(d.feat && featAb(d.feat) && d.epAb){ b.asi[d.epAb] = (b.asi[d.epAb]||0) + 1; b.epAb = Object.assign({}, b.epAb||{}, {[d.feat]:d.epAb}); }
     if(d.feat){ b.feats = [...new Set((b.feats||[]).concat([d.feat]))]; logJ("sys", `Nouveau don : <b>${esc(d.feat)}</b>.`); }
     G.niveau = d.to; G.dv++;
   }
@@ -8444,7 +8454,7 @@ function luView(){
   if(N.style) x += `<div class="sub"><span class="lbl">Style de combat</span><div class="chips">${(PSTYLES[id]||STYLES.filter(SOLO_STYLES).map(y=>y[0])).filter(s=>s===d.style2 || ![G.build.style, G.cls===id ? null : G.build.style2, G.cls===id ? (G.build.mc&&G.build.mc.style) : null].includes(s)).map(s=>`<button type="button" class="chip ${d.style2===s?"sel":""}" data-g="lu-style" data-v="${s}" title="${esc(STYLES.find(y=>y[0]===s)[1])}">${s}</button>`).join("")}</div>${d.style2?`<small class="lede">${STYLES.find(y=>y[0]===d.style2)[1]}</small>`:""}</div>`;
     if(N.asi){ const sc = luScores(d); const tot = Object.values(d.asi).reduce((a,b)=>a+b,0), had = G.build.feats||[];
       x += `<div class="sub"><span class="lbl">Amélioration ou don</span><p class="lede" style="margin:0">Au niveau ${L} de ${esc(c.nom.toLowerCase())}, tu choisis une amélioration de caractéristique ou un don.${N.epic ? " La règle 5.2 y ajoute les <b>faveurs épiques</b> : un pouvoir et +1 dans une caractéristique, jusqu'à 30." : ""}</p><div class="chips"><button type="button" class="chip ${!d.feat?"sel":""}" data-g="lu-feat" data-v="asi">Amélioration de caractéristique</button>${Object.keys(FEATS).filter(n=>!had.includes(n)).map(n=>`<button type="button" class="chip ${d.feat===n?"sel":""}" data-g="lu-feat" data-v="${esc(n)}" title="${esc(FEATS[n])}">Don : ${esc(n)}</button>`).join("")}${N.epic ? Object.keys(EPIC).filter(n=>!had.includes(n)).map(n=>`<button type="button" class="chip ${d.feat===n?"sel":""}" data-g="lu-feat" data-v="${esc(n)}" title="${esc(EPIC[n].t)}">${esc(n)}</button>`).join("") : ""}</div>${d.feat?`<small class="lede">${esc(FEATS[d.feat] || (EPIC[d.feat]||{}).t || "")}${d.feat==="Ambidextre"?" La page prend tes meilleures armes de corps à corps à une main, ou celles choisies à la création si tu les portes encore.":""}</small>`:""}</div>`;
-      if(d.feat && EPIC[d.feat]){ const s0 = luScores(Object.assign({}, d, {epAb:null})); x += `<div class="sub"><span class="lbl">Faveur épique : +1 <span class="counter ${d.epAb?"ok":""}">${d.epAb?1:0}/1</span></span><p class="lede" style="margin:0">Jusqu'à 30.</p><div class="chips">${EPIC[d.feat].ab.map(a=>`<button type="button" class="chip ${d.epAb===a?"sel":""}" data-g="lu-epab" data-v="${a}" ${s0[a]>=30?"disabled":""}>${ABN[a]} ${s0[a]} → ${s0[a]+1}</button>`).join("")}</div></div>`; }
+      if(featAb(d.feat)){ const s0 = luScores(Object.assign({}, d, {epAb:null})), cap = EPIC[d.feat] ? 30 : 20; x += `<div class="sub"><span class="lbl">${EPIC[d.feat] ? "Faveur épique" : "Don"} : +1 <span class="counter ${d.epAb?"ok":""}">${d.epAb?1:0}/1</span></span><p class="lede" style="margin:0">Jusqu'à ${cap}.</p><div class="chips">${featAb(d.feat).map(a=>`<button type="button" class="chip ${d.epAb===a?"sel":""}" data-g="lu-epab" data-v="${a}" ${s0[a]>=cap?"disabled":""}>${ABN[a]} ${s0[a]} → ${s0[a]+1}</button>`).join("")}</div></div>`; }
       if(!d.feat) x += `<div class="sub"><span class="lbl">Amélioration de caractéristique <span class="counter ${tot===2?"ok":""}">${tot}/2</span></span><p class="lede" style="margin:0">+2 à une caractéristique ou +1 à deux (20 maximum).</p><div class="mini-ab">${AB.map(a=>`<div><small>${ABS[a]}</small><b>${sc[a]}</b><span class="pb" style="justify-content:center"><button type="button" data-g="lu-asi" data-v="${a}" data-d="-1" aria-label="Retirer">−</button><button type="button" data-g="lu-asi" data-v="${a}" data-d="1" aria-label="Ajouter">+</button></span></div>`).join("")}</div></div>`; }
     if(N.invoc) x += `<div class="sub"><span class="lbl">Manifestations occultes <span class="counter ${d.invoc.length===N.invoc?"ok":""}">${d.invoc.length}/${N.invoc}</span></span><div class="spells">${Object.entries(INVOC).filter(([k])=>invOk(k, L, d.pacte) || d.invoc.includes(k)).map(([k,t])=>`<button type="button" class="spell ${d.invoc.includes(k)?"sel":""}" data-g="lu-inv" data-v="${esc(k)}"><b>${k}</b><span>${t}</span></button>`).join("")}</div></div>`;
     if(N.pacte) x += `<div class="sub"><span class="lbl">Faveur de pacte</span><div class="spells">${Object.entries(PACTES).map(([k,t])=>`<button type="button" class="spell ${d.pacte===k?"sel":""}" data-g="lu-pacte" data-v="${k}"><b>Pacte ${k==="Lame"?"de la lame":k==="Chaîne"?"de la chaîne":"du grimoire"}</b><span>${t}</span></button>`).join("")}</div></div>`;
@@ -8820,7 +8830,7 @@ function combatDock(){
   { const g = giantOnHit(); if(g && R[g]) tog.push(optChip("giant", `${g} sur ta prochaine attaque qui touche (${R[g].val}/${R[g].max||1})`, R[g].val<1)); }
   if(hasC("barde",3) && R["Inspiration bardique"]) tog.push(optChip("cing","Mots cinglants sur la prochaine attaque ennemie",R["Inspiration bardique"].val<1));
   if(hasC("ensorceleur",3)){ const m = G.build.meta||[], p = R["Points de sorcellerie"]; if(m.includes("Sort accéléré")) tog.push(optChip("accel","Sort accéléré (2 pts)",!p||p.val<2)); if(m.includes("Sort intensifié")) tog.push(optChip("intens","Sort intensifié (3 pts)",!p||p.val<3)); }
-  if(R["Souffle"]) act.push(`<button type="button" class="btn sm" data-g="breath" ${AA||R["Souffle"].val<1?"disabled":""}>Souffle draconique</button>`);
+  if(R["Souffle"]){ const off = AA||R["Souffle"].val<1?"disabled":""; if(G.build.bg52) act.push(`<button type="button" class="btn sm" data-g="breath" data-v="cone" ${off}>Souffle : cône 4,5 m</button>`, `<button type="button" class="btn sm" data-g="breath" data-v="ligne" ${off}>Souffle : ligne 9 m</button>`); else act.push(`<button type="button" class="btn sm" data-g="breath" ${off}>Souffle draconique</button>`); }
   if(G.inv.some(x=>norm(x).includes("potion de soins"))) act.push(`<button type="button" class="btn sm" data-g="potion" ${AA?"disabled":""}>Boire une potion</button>`);
   if(hasE("agrippe") || (hasE("entrave") && G.etats.entrave.dd)) act.push(`<button type="button" class="btn sm" data-g="ca" data-v="evasion" ${AA?"disabled":""} title="Action : test de Force (Athlétisme) ou de Dextérité (Acrobaties) contre le DD">Se libérer (DD ${(G.etats.agrippe||G.etats.entrave).dd||10})</button>`);
   act.push(`<button type="button" class="btn sm" data-g="ca" data-v="esquive" ${AA?"disabled":""}>Esquiver</button>`);
@@ -8936,7 +8946,7 @@ document.addEventListener("click", e=>{
     case "atk": weaponAttack(+v); return;
     case "bon": bonusAttack(v); return;
     case "cast": castSpell(v); return;
-    case "breath": breath(); return;
+    case "breath": breath(v); return;
     case "potion": usePotion(); return;
     case "rabil": { const r = G.res[v], c = G.combat; if(!r || r.val<1 || !RACE_ACT[v] || (c && c.bon) || busy) return; r.val--; if(c) c.bon = true;
       let t = `${esc(v)} : ${RACE_ACT[v]}`; if(v==="Montée d'adrénaline"){ G.pvtemp = Math.max(G.pvtemp||0, G.hero.maitrise); t += ` (<b>${G.pvtemp} PV temporaires</b>)`; } if(v==="Forme imposante") G.buffs.imposante = true;

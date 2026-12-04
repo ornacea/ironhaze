@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.156.26 — 2026-12-04
+- Corrections et améliorations : sorts, concentration, objets de protection et création de personnage alignés sur les règles SRD 5.2.
+
 ## 0.156.25 — 2026-12-04
 - Corrections et améliorations : règles alignées sur le SRD 5.2 (soins, rage, forme sauvage, repos, rencontres, états, attaques d'opportunité, inspiration héroïque) ; écran de partie plus rapide, mieux utilisable au clavier et au lecteur d'écran, cartes plus lisibles.
 

@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.156.32 — 2026-12-04
+- Corrections et améliorations : le paquetage de départ par défaut suit la SRD 5.2 (équipement de classe et sa bourse, plus 50 po d'historique) ; le tirage de richesse reste proposé.
+
 ## 0.156.31 — 2026-12-04
 - Corrections et améliorations : Esprit tactique, Sorcellerie innée, Astuce magique, Frappe rusée, Frappe brutale, Pas véloce, Proie supérieure et Marque du chasseur sans emplacement sont désormais appliqués par le jeu (classes SRD 5.2).
 

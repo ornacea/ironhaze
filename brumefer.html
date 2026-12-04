@@ -555,7 +555,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.31</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.32</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -971,6 +971,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.32","d":"2026-12-04","items":["Corrections et améliorations : le paquetage de départ par défaut suit la SRD 5.2 (équipement de classe et sa bourse, plus 50 po d'historique) ; le tirage de richesse reste proposé."]},
 {"v":"0.156.31","d":"2026-12-04","items":["Corrections et améliorations : Esprit tactique, Sorcellerie innée, Astuce magique, Frappe rusée, Frappe brutale, Pas véloce, Proie supérieure et Marque du chasseur sans emplacement sont désormais appliqués par le jeu (classes SRD 5.2)."]},
 {"v":"0.156.30","d":"2026-12-04","items":["Corrections et améliorations : manifestations de l'occultiste dès le niveau 1, Ordre divin du clerc, aptitudes de sous-classe 5.2, et passage volontaire des personnages existants aux classes 5.2."]},
 {"v":"0.156.29","d":"2026-12-04","items":["Corrections et améliorations : sur téléphone, les échoppes s'affichent en icônes et la narration est plus haute."]},
@@ -2087,10 +2088,30 @@ function wmView(){ const n = wmCount(); if(!n) return ""; const L = wmList(), O 
   t += O.map(id=>`<button type="button" class="chip ${L.includes(id)?"sel":""}" data-act="wm" data-v="${id}" ${!L.includes(id) && L.length>=n ? "disabled" : ""}>${esc(W[id].n)} · ${WM_TXT[WMAST[id]][0]}</button>`).join("");
   t += `</div>` + L.map(id=>`<p class="why" style="margin:4px 0 0"><b>${esc(W[id].n)} — ${WM_TXT[WMAST[id]][0]}</b> : ${WM_TXT[WMAST[id]][1]}</p>`).join("");
   return t + `</div>`; }
+/* Équipement de départ SRD 5.2 (cls52) : option A de chaque classe (le guerrier a deux options), plus 50 po de l'historique (son option B).
+   Règle maison : on peut à la place lancer les dés de richesse et tout acheter (mode « achat »). */
+const BG_PO52 = 50;
+const PACKS52 = {
+ barbare:[{l:"Hache à deux mains et hachettes", w:["hache-2m","hachette","hachette"], it:["Sac d'explorateur","4 hachettes"], po:15}],
+ barde:[{l:"Cuir, dagues et instrument", armor:"cuir", w:["dague","dague"], it:["Sac d'artiste","Luth","2 dagues"], po:19}],
+ clerc:[{l:"Chemise de mailles, bouclier et masse", armor:"chemise", shield:1, w:["masse"], it:["Sac d'ecclésiastique","Symbole sacré","Bouclier"], po:7}],
+ druide:[{l:"Cuir, bouclier et serpe", armor:"cuir", shield:1, w:["serpe","baton"], it:["Sac d'explorateur","Focaliseur druidique (bâton)","Bouclier","Matériel d'herboriste"], po:9}],
+ guerrier:[{l:"Cotte de mailles, épée à deux mains et fléau", armor:"cotte", w:["epee-2m","fleau","javeline"], it:["Sac d'exploration souterraine","8 javelines"], po:4},
+  {l:"Cuir clouté, cimeterre, épée courte et arc long", armor:"cuir-cl", w:["cimeterre","epee-courte","arc-long"], it:["Sac d'exploration souterraine","Carquois","20 flèches"], po:11}],
+ moine:[{l:"Lance et dagues", w:["lance","dague"], it:["Sac d'explorateur","5 dagues","Outils d'artisan ou instrument"], po:11}],
+ paladin:[{l:"Cotte de mailles, bouclier et épée longue", armor:"cotte", shield:1, w:["epee-longue","javeline"], it:["Sac d'ecclésiastique","Symbole sacré","Bouclier","6 javelines"], po:9}],
+ rodeur:[{l:"Cuir clouté, cimeterre, épée courte et arc long", armor:"cuir-cl", w:["cimeterre","epee-courte","arc-long"], it:["Sac d'explorateur","Carquois","20 flèches","Focaliseur druidique (gui)"], po:7}],
+ roublard:[{l:"Cuir, épée courte et arc court", armor:"cuir", w:["dague","epee-courte","arc-court"], it:["Sac de cambrioleur","Outils de voleur","2 dagues","Carquois","20 flèches"], po:8}],
+ ensorceleur:[{l:"Lance et dagues", w:["lance","dague"], it:["Sac d'exploration souterraine","Focaliseur arcanique (cristal)","2 dagues"], po:28}],
+ occultiste:[{l:"Cuir, serpe et dagues", armor:"cuir", w:["serpe","dague"], it:["Sac d'érudit","Focaliseur arcanique (orbe)","Livre de savoir occulte","2 dagues"], po:15}],
+ magicien:[{l:"Bâton et dagues", w:["baton","dague"], it:["Sac d'érudit","Focaliseur arcanique (bâton)","Robe","Grimoire","2 dagues"], po:5}]
+};
+function packsOf(c){ return c ? (S.cls52 && PACKS52[c.id] ? PACKS52[c.id] : c.packs) : []; }
+function packPo(p){ const b = BG(); return S.cls52 ? BG_PO52 + (p && p.po || 0) : (b ? b.po : 0); }
 let KIT_OVR = null;
 function kit(){ if(KIT_OVR) return KIT_OVR; const c=C(), b=BG(); if(!c) return null;
-  if(S.equipMode!=="achat"){ if(S.pack==null) return null; const p=c.packs[S.pack];
-    return {mode:"pack", w:p.w, armors:p.armor?[p.armor]:[], shield:!!p.shield, cu:(b?b.po:0)*CU_PO,
+  if(S.equipMode!=="achat"){ if(S.pack==null) return null; const p=packsOf(c)[S.pack]; if(!p) return null;
+    return {mode:"pack", w:p.w, armors:p.armor?[p.armor]:[], shield:!!p.shield, cu:packPo(p)*CU_PO,
       equip:[...new Set(p.w)].map(id=>W[id].n).concat(p.armor?[ARM[p.armor].n]:[], p.it)}; }
   if(S.wealth==null) return null;
   const w=[], armors=[], equip=[]; let shield=false;
@@ -2482,7 +2503,7 @@ function vBg(){
   const done = bs.length===2 && bt.length===2;
   /* les choix (compétences, outils) passent avant ce qui en découle (archétype, bonus, don et ses sorts) : un clic n'agrandit que le bas de la page, le bouton cliqué ne bouge pas */
   let after = "";
-  after+=`<div class="bg-arch ${b?"on":""}">${b?`<span class="lbl">${done?"Ton archétype":"Archétype pressenti"}</span><h3>${b.nom}</h3><p>${b.desc}</p>${!S.bg52 && bgAbil(bs.length===2?bs:b.skills)?`<span class="meta">Caractéristiques d'historique (règle 5.2) : ${bgAbilTxt(bs.length===2?bs:b.skills)}</span>`:""}<span class="meta">Bourse de départ : ${b.po} po${bs.length<2?" · encore "+(2-bs.length)+" compétence(s) pour fixer ton archétype":""}</span>`:`<span class="lbl">Archétype</span><p class="lede" style="margin:0">Il apparaîtra dès ton premier choix.</p>`}</div>`;
+  after+=`<div class="bg-arch ${b?"on":""}">${b?`<span class="lbl">${done?"Ton archétype":"Archétype pressenti"}</span><h3>${b.nom}</h3><p>${b.desc}</p>${!S.bg52 && bgAbil(bs.length===2?bs:b.skills)?`<span class="meta">Caractéristiques d'historique (règle 5.2) : ${bgAbilTxt(bs.length===2?bs:b.skills)}</span>`:""}<span class="meta">Bourse de départ : ${S.cls52 ? BG_PO52 : b.po} po${bs.length<2?" · encore "+(2-bs.length)+" compétence(s) pour fixer ton archétype":""}</span>`:`<span class="lbl">Archétype</span><p class="lede" style="margin:0">Il apparaîtra dès ton premier choix.</p>`}</div>`;
   if(S.bg52){ const sp = bgSplit(), sc = scores();
     after+=`<div class="detail"><div class="sub"><span class="lbl">Bonus de caractéristiques de l'historique (règle 5.2)</span>${!sp ? `<p class="lede" style="margin:0">Choisis tes 2 compétences d'historique, plus haut : elles fixent les 3 caractéristiques que tu peux augmenter.</p>` :
       `<p class="lede" style="margin:0 0 6px">${sp.a.map(x=>ABN[x]).join(", ")} : +2 à l'une et +1 à une autre, ou +1 à chacune.</p>
@@ -2522,10 +2543,10 @@ function vEquip(){
   let h=`<h2>Équipement</h2><p class="lede">Prends le paquetage prévu pour ta classe, ou utilise la règle officielle de la richesse de départ pour acheter toi-même ton matériel.</p>`;
   h+=`<div class="tabs">${[["pack","Paquetage de classe"],["achat","Acheter mon matériel"]].map(m=>`<button type="button" class="chip ${(S.equipMode||"pack")===m[0]?"sel":""}" data-act="emode" data-v="${m[0]}">${m[1]}</button>`).join("")}</div>`;
   if(S.equipMode!=="achat"){
-    h+=`<p class="lede" style="margin-top:-4px">Tu reçois aussi ${b?money(b.po*CU_PO):"la bourse"} de ton historique.</p><div class="cards">`;
+    h+= S.cls52 ? `<p class="lede" style="margin-top:-4px">Équipement de départ de la SRD 5.2 : le paquetage de ta classe et sa bourse, plus ${money(BG_PO52*CU_PO)} de ton historique.</p><div class="cards">` : `<p class="lede" style="margin-top:-4px">Tu reçois aussi ${b?money(b.po*CU_PO):"la bourse"} de ton historique.</p><div class="cards">`;
     const save=S.pack;
-    h+=c.packs.map((p,i)=>{ S.pack=i; const ai=acInfo(); S.pack=save;
-      return `<button type="button" class="card ${S.pack===i?"sel":""}" data-act="pack" data-v="${i}"><span class="tag">CA ${ai.ac}</span><h3>${p.l}</h3>${(()=>{ const t = [...new Set(p.w)].map(id=>W[id].n).concat(p.armor?[ARM[p.armor].n]:[]).join(", "); return norm(t)===norm(p.l) ? "" : `<p>${t}</p>`; })()}<span class="meta">${p.it.join(" · ")}</span></button>`; }).join("");
+    h+=packsOf(c).map((p,i)=>{ S.pack=i; const ai=acInfo(); S.pack=save;
+      return `<button type="button" class="card ${S.pack===i?"sel":""}" data-act="pack" data-v="${i}"><span class="tag">CA ${ai.ac}</span><h3>${p.l}</h3>${(()=>{ const t = [...new Set(p.w)].map(id=>W[id].n).concat(p.armor?[ARM[p.armor].n]:[]).join(", "); return norm(t)===norm(p.l) ? "" : `<p>${t}</p>`; })()}<span class="meta">${p.it.join(" · ")}${S.cls52 ? " · bourse : " + packPo(p) + " po" : ""}</span></button>`; }).join("");
     return h+`</div>`+twfView()+wmView();
   }
   const w=WEALTH[c.id];
@@ -3204,7 +3225,7 @@ function randomOnce(){
   S.cs=shuffle(c.list.filter(s=>!fixed.has(s))).slice(0,c.pick);
   S.fs=shuffle(SKN.filter(s=>!fixed.has(s)&&!S.cs.includes(s))).slice(0,freeCount());
   if(c.expertise) S.ex=shuffle([...profSet()]).slice(0,c.expertise);
-  S.equipMode="pack"; S.wealth=null; S.wroll=null; S.buy={}; S.pack=Math.floor(Math.random()*c.packs.length);
+  S.equipMode="pack"; S.wealth=null; S.wroll=null; S.buy={}; S.pack=Math.floor(Math.random()*packsOf(c).length);
   const ca=CA(); if(ca){ const n=spellNeeds(); S.cantrips=shuffle(ca.l0).slice(0,n.c); S.spells=shuffle(ca.l1).slice(0,n.n); if(n.p) S.prep=shuffle(S.spells).slice(0,n.p); }
   if(R().cantrip) S.rc=pick(WIZ0.filter(s=>!S.cantrips.includes(s)));
   origFeats().forEach(f=>{ const l = featList(f); if(l) miAuto(l); });

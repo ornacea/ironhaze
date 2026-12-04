@@ -7,12 +7,12 @@
 /* Layout : grimoire de forge — colonne de travail à gauche, registre du héros épinglé à droite, bandeau d'étapes en tête */
 :root{
   --bg:#E6E9E4; --surface:#F5F6F2; --sunk:#DCE0D9; --ink:#1C2130; --muted:#586070; --line:#C3C9C0;
-  --accent:#972A3B; --accent-ink:#FFFFFF; --brass:#8E6A22; --good:#2E7449; --warn:#A75A16; --target:#D11F1F; --pleure:#8A6BD1; --malus:#B3261E;
+  --accent:#972A3B; --accent-ink:#FFFFFF; --brass:#7A5A1A; --good:#276340; --warn:#8F4C10; --target:#B81B1B; --pleure:#6A4EB0; --malus:#B3261E;
   --f-display:"Alegreya SC", "Palatino Linotype", Palatino, Georgia, serif;
   --f-body:"Alegreya Sans", "Segoe UI", system-ui, sans-serif;
   --f-label:"Alegreya Sans SC", "Alegreya Sans", "Segoe UI", system-ui, sans-serif; /* étiquettes en petites capitales (vraies petites capitales, pas de capitales forcées) */
   /* échelle de texte de l'écran de partie : 5 tailles (la forge garde les siennes) */
-  --fs-xs:.72rem; --fs-sm:.82rem; --fs-ui:.9rem; --fs-md:1.04rem; --fs-lg:1.25rem;
+  --fs-xs:.8rem; --fs-sm:.88rem; --fs-ui:.9rem; --fs-md:1.04rem; --fs-lg:1.25rem;
   --r:6px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -24,7 +24,7 @@
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:1rem;line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
 h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;line-height:1.15;text-wrap:balance;margin:0}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -81,7 +81,7 @@ section.panel{min-width:0}
 .al-c small{font-size:.78rem;line-height:1.3;opacity:.8}.al-c.sel{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
 .al-c{border-left:8px solid var(--al,var(--line))}.al-c.sel{border-left-color:var(--al);background:color-mix(in srgb, var(--al) 16%, var(--bg))}
 .al-sw{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--al);box-shadow:0 0 0 1px var(--line);margin-right:6px;vertical-align:-1px}
-@media (max-width:560px){.al-c{padding:6px}.al-c small{font-size:.7rem}}
+@media (max-width:560px){.al-c{padding:6px}.al-c small{font-size:var(--fs-xs)}}
 .wroll{display:inline-flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.wr{display:inline-flex;gap:2px;align-items:center;opacity:.45}.wr.best{opacity:1;font-weight:600}
 .sugg{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.sugg small{width:100%;opacity:.7;font-size:.75rem}.sugg .chip{font-size:.8rem;text-align:left;border-radius:10px;padding:3px 9px}
 .bg-arch{border:1px dashed var(--line);border-radius:var(--r);padding:10px 14px;margin:4px 0 12px}
@@ -122,9 +122,9 @@ textarea.autogrow{min-height:0;resize:none;overflow:hidden;line-height:1.4}
 .abil thead th{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
 .abil td.tot{font-family:var(--f-display);font-size:1.25rem;font-weight:700}
 .abil td.mod{font-weight:700}.abil td.mod.neg{color:var(--malus)}
-.abil tr.prime td:first-child::after{content:"principale";margin-left:8px;font-size:.72rem;color:var(--brass);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.abil tr.prime td:first-child::after{content:"principale";margin-left:8px;font-size:var(--fs-xs);color:var(--brass);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
 .abil select{width:auto;min-width:76px}
-@media (max-width:460px){.abil th,.abil td{padding:8px 3px}.abil select{min-width:0}.abil thead th{font-size:.68rem;letter-spacing:.02em}}
+@media (max-width:460px){.abil th,.abil td{padding:8px 3px}.abil select{min-width:0}.abil thead th{font-size:var(--fs-xs);letter-spacing:.02em}}
 .pb{display:inline-flex;align-items:center;gap:6px}
 .shop{display:grid;gap:4px}
 .shop-row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
@@ -181,7 +181,7 @@ aside.ledger{position:sticky;top:12px;background:var(--surface);border:1px solid
 .ledger dd{margin:0;font-weight:500}
 .mini-ab{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;font-variant-numeric:tabular-nums}
 .mini-ab div{background:var(--bg);border-radius:4px;padding:4px 0}
-.mini-ab small{display:block;font-size:.66rem;color:var(--muted);letter-spacing:.05em}
+.mini-ab small{display:block;font-size:var(--fs-xs);color:var(--muted);letter-spacing:.05em}
 .mini-ab b{font-family:var(--f-display);font-size:1.05rem}
 .vitals{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
 .vitals div{border:1px solid var(--line);border-radius:4px;padding:4px 0}
@@ -196,7 +196,7 @@ aside.ledger{position:sticky;top:12px;background:var(--surface);border:1px solid
 .seals{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 @media (max-width:560px){.seals{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .seal{text-align:center;border:1px solid var(--line);border-radius:var(--r);padding:8px 4px;background:var(--bg)}
-.seal small{display:block;font-size:.72rem;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.seal small{display:block;font-size:var(--fs-xs);letter-spacing:.08em;color:var(--muted);font-weight:700}
 .seal b{display:block;font-family:var(--f-display);font-size:1.9rem;line-height:1.1}.seal b.neg{color:var(--malus)}
 .seal span{font-size:.85rem;font-variant-numeric:tabular-nums}
 .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
@@ -224,7 +224,7 @@ table.atk td small{color:var(--muted)}
 .io textarea{min-height:110px;font-family:Consolas, "Courier New", monospace;font-size:.8rem}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:.9rem;z-index:20}
 .toast-act{margin-left:8px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 2px}
-footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
+footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflow-wrap:anywhere}
 .top-actions .chips{margin-right:6px}
 
 /* ===== Partie ===== */
@@ -287,7 +287,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .al-prop{border:1px solid var(--accent);border-radius:8px;padding:6px 8px;margin-bottom:6px;display:grid;gap:6px}
 .nent.osub{padding-left:16px;font-size:.9em}
 .nent.oab{color:var(--muted);opacity:.6}.nent.oab b{font-weight:500}
-.oab-tag{font-size:.72rem;font-style:italic}
+.oab-tag{font-size:var(--fs-xs);font-style:italic}
 .nent .ndel.orev{opacity:.9;font-size:.95rem}
 .nsec{margin-bottom:8px}.nsec summary{cursor:pointer;font-weight:600;font-size:var(--fs-ui);padding:3px 0}.nsec summary small{color:var(--muted);font-weight:400}
 .nsec .lede{font-size:var(--fs-sm);margin:2px 0 6px}
@@ -395,7 +395,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   .dock .sugg>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
   .dock .sugg[open]>summary{margin-bottom:6px}
   #game .gtabs{display:flex;justify-content:center;gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
-  #game .gtabs .chip{flex:1;max-width:140px;justify-content:center;min-height:36px}
+  #game .gtabs .chip{flex:1 1 0;min-width:0;max-width:140px;justify-content:center;min-height:36px;padding-inline:6px}
   #game{padding-bottom:64px}
   body:has(#g-act:focus) #game .gtabs{display:none}
   /* téléphone : plus de hauteur pour la narration ; la météo tient sur deux lignes, les échoppes sur une ligne qui défile */
@@ -413,8 +413,8 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .renc-h{margin:0 0 2px}.renc>.lede{margin:0 0 8px;font-size:.88rem}
 .renc-opts{display:flex;flex-wrap:wrap;gap:6px}
 .renc-b{display:inline-flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.25}
-.renc-b small{font-size:.72rem;opacity:.8;font-weight:400}
-.renc-b.al-pick{border:3px solid var(--al)}.renc-b .al-tag{font-size:.74rem;font-family:var(--f-label);letter-spacing:.03em;background:var(--al);color:var(--al-ink);font-weight:700;border-radius:4px;padding:0 5px;margin-bottom:2px}
+.renc-b small{font-size:var(--fs-xs);opacity:.8;font-weight:400}
+.renc-b.al-pick{border:3px solid var(--al)}.renc-b .al-tag{font-size:var(--fs-xs);font-family:var(--f-label);letter-spacing:.03em;background:var(--al);color:var(--al-ink);font-weight:700;border-radius:4px;padding:0 5px;margin-bottom:2px}
 .terr{display:block;font-size:var(--fs-xs);color:var(--brass);font-weight:400}
 .comp-tr{font-size:var(--fs-sm);margin:4px 0 6px;line-height:1.35}.comp-tr .off{opacity:.5}
 .comp-c{margin-top:6px;font-size:.85rem}
@@ -555,7 +555,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.157.0</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.0</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -971,6 +971,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.0","d":"2026-12-04","items":["Corrections et améliorations : réglage de la taille du texte, texte plus lisible, meilleur contraste en thème clair et fenêtres utilisables au clavier."]},
 {"v":"0.157.0","d":"2026-12-04","items":["Corrections et améliorations : extensions de domaine mieux rattachées, niveau des domaines selon leurs biens productifs, sociétés d'associés et partage des rentes."]},
 {"v":"0.156.37","d":"2026-12-04","items":["Corrections et améliorations : le titre de dénouement choisi en fin de campagne n'est plus remplacé par celui de fin de partie."]},
 {"v":"0.156.36","d":"2026-12-04","items":["Corrections et améliorations : résistances et vulnérabilités de certaines créatures du bestiaire."]},
@@ -1862,6 +1863,11 @@ const STEPS = ["Peuple","Classe","Caractéristiques","Historique","Compétences"
 const LS = (()=>{ const m = {}; let warned = 0; return {get:k=>{ if(k in m) return m[k]; try{ return localStorage.getItem(k); }catch(e){ return null; } }, del:k=>{ delete m[k]; try{ localStorage.removeItem(k); }catch(e){} }, set:(k,v)=>{ m[k] = v; try{ localStorage.setItem(k, v); }catch(e){ if(!warned && e && /quota/i.test(e.name+" "+e.message)){ warned = 1; setTimeout(()=>{ try{ toast("Stockage du navigateur plein : la partie n'est plus sauvegardée. Copie ta sauvegarde ou libère un emplacement."); }catch(_){} }, 0); } } }}; })();
 const NSLOTS = 5;
 let SLOT = 1; try{ const n = +LS.get("brumefer.slot"); SLOT = n>=1 && n<=NSLOTS ? Math.floor(n) : 1; }catch(e){}
+/* taille du texte : préférence de l'appareil (pas de la partie), appliquée à la racine ; tout le texte est en rem, il suit */
+const TXT = [100,115,130,150];
+function txtPct(){ const n = +LS.get("brumefer.txt"); return TXT.includes(n) ? n : 100; }
+function txtApply(){ const p = txtPct(); document.documentElement.style.fontSize = p===100 ? "" : p + "%"; }
+txtApply();
 function skeyN(k, n){ return n===1 ? k : k+".s"+n; }
 function skey(k){ return skeyN(k, SLOT); }
 const KEY = "brumefer.creation.v1";
@@ -6470,6 +6476,7 @@ function setFill(){ const d = document.getElementById("set-dlg"); if(!d || !G) r
   t += `<section><h4>Public</h4><div class="chips">${Object.entries(AUD).map(([k,a])=>ch("public", k, a.l, audKey()===k, a.d)).join("")}</div><small class="lede">${esc(AUD[audKey()].d)}. Vaut pour la suite du récit.</small></section>`;
   t += `<section><h4>Poids et encombrement</h4><div class="chips">${ch("enc","off","Désactivé",encMode()==="off")}${ch("enc","std","Standard",encMode()==="std","Recommandé")}${ch("enc","strict","Strict (variante SRD)",encMode()==="strict")}</div><small class="lede">${encMode()==="off" ? "Le poids n'est pas compté." : encMode()==="strict" ? "Variante SRD : encombré au-delà de Force × 2,5 kg (vitesse −3 m), lourdement encombré au-delà de Force × 5 kg (vitesse −6 m, désavantage en Force, Dextérité et Constitution)." : "Encombré au-delà de Force × 5 kg (vitesse −3 m, désavantage en Discrétion), surchargé au-delà de Force × 7,5 kg (vitesse 1,5 m, désavantage en Force, Dextérité et Constitution)."} Impossible de porter plus de Force × 15 kg.</small></section>`;
   t += `<section><h4>Narration</h4><div class="chips">${ch("tier","quick","Rapide",G.tier==="quick")}${ch("tier","default","Soignée (plus lente)",G.tier==="default")}</div><small class="lede">Rapide : réponses courtes et vives. Soignée : récit plus riche, mais plus lent.</small></section>`;
+  t += `<section><h4>Taille du texte</h4><div class="chips">${TXT.map(p=>ch("txt", p, p===100 ? "Normale" : p + " %", txtPct()===p)).join("")}</div><small class="lede">Agrandit tout le texte du jeu. Réglage propre à cet appareil, valable pour toutes les parties.</small></section>`;
   t += `</div>`;
   d.innerHTML = t; }
 /* Fenêtre Sauvegarde (disquette de l'en-tête) : téléchargement et chargement d'un fichier .txt */
@@ -8798,6 +8805,16 @@ function gfocusBack(k){ if(!k) return; const ae = document.activeElement; if(ae 
   else if(k.g){ const all = [...document.querySelectorAll(`#game ${k.tag.toLowerCase()}[data-g="${CSS.escape(k.g)}"]`)]; el = all.find(e=>e.dataset.v==k.v && e.dataset.i==k.i) || (all.length===1 ? all[0] : null); }
   if(!el || el.disabled || el.offsetParent===null){ el = k.box ? document.querySelector("#game ." + k.box) : null; if(el && el.tabIndex < 0) el.tabIndex = -1; }
   if(el) try{ el.focus({preventScroll:true}); }catch(e){} }
+/* fenêtres maison (boutique, carte agrandie, registre, titres, domaines, réputation) : la dernière ouverte prend le focus et le reste du jeu devient inerte (Tab, souris, lecteur d'écran) ; à la fermeture, le focus revient au contrôle qui l'avait ouverte */
+let modalStk = [];
+function modalFocus(fk){ const g = $("game"); if(!g) return;
+  const mods = [...g.children].filter(e=>e.matches(".shopov,.mapmodal")), ids = mods.map(e=>e.dataset.close || "shop"), top = mods[mods.length-1] || null;
+  const shut = modalStk.filter(m=>!ids.includes(m.id));
+  modalStk = modalStk.filter(m=>ids.includes(m.id));
+  ids.forEach(id=>{ if(!modalStk.some(m=>m.id===id)) modalStk.push({id, back:fk}); });
+  [...g.children].forEach(e=>{ e.inert = !!top && e!==top; });
+  if(top){ if(!top.contains(document.activeElement)){ const el = top.querySelector('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'); if(el) try{ el.focus({preventScroll:true}); }catch(e){} } }
+  else if(shut.length && shut[0].back){ try{ document.activeElement && document.activeElement.blur(); }catch(e){} gfocusBack(shut[0].back); } }
 function grender(){
   if(!G){ setView("forge"); return; }
   const fk = gfocusKey();
@@ -8835,6 +8852,7 @@ function grender(){
   wasPhone = phoneOn();
   hudH(); gtabsSync();
   gfocusBack(fk);
+  modalFocus(fk);
   /* vignette de carte : si sa largeur a changé, le carnet est refait une fois avec des libellés à la bonne taille */
   { const mb = document.querySelector("#game .gnotes .mapbox"), w = mb ? mb.clientWidth : 0; if(w && Math.abs(w - (mapPx||260)) > 20){ mapPx = w; requestAnimationFrame(()=>{ if(G && VIEW==="jeu") grender(); }); } }
 }
@@ -9285,6 +9303,7 @@ document.addEventListener("click", e=>{
       if(!Array.isArray(b.wm)) b.wm = cur; if(b.wm.includes(v)) b.wm = b.wm.filter(x=>x!==v); else if(b.wm.length<n && withS(b, ()=>wmOpts()).includes(v)) b.wm.push(v); refreshGear(); saveRender(); return; }
     case "hexlearn": G.hexDone = true; luOpen("prep", "occultiste"); return;
     case "tier": G.tier = v; saveRender(); return;
+    case "txt": { LS.set("brumefer.txt", String(+v)); txtApply(); grender(); const b = document.querySelector(`#set-dlg [data-g="txt"][data-v="${+v}"]`); if(b) b.focus(); return; }
     case "enc": G.enc = v==="off" || v==="strict" ? v : "std"; logJ("sys", `Poids et encombrement : ${v==="off" ? "désactivés" : v==="strict" ? "variante stricte du SRD" : "règle standard"}.`); saveRender(); return;
     case "public": if(AUD[v] && G.public!==v){ G.public = v; logJ("sys", `Narration adaptée à un public : ${AUD[v].l.toLowerCase()}.`); saveRender(); } return;
     case "exp": { const h = G.hero||{}; saveFile(`brumefer-${fileSlug(h.nom||"partie")}-niv${G.niveau||1}-${new Date().toISOString().slice(0,10)}.txt`, `BRUMEFER · SAUVEGARDE · ${h.nom||"?"} · ${h.classe||""} niveau ${G.niveau||1} · ${G.lieu||""} · ${new Date().toLocaleString("fr-FR")}\nSauvegarde de « Ironhaze's Curse ». Charge-la depuis Sauvegarde (Charger un fichier .txt) ou dans un emplacement libre. Ne modifie pas la ligne ci-dessous.\n`+JSON.stringify(Object.assign({}, G, {snaps:undefined}))); return; }

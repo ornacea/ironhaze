@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.0 — 2026-12-04
+- Corrections et améliorations : réglage de la taille du texte, texte plus lisible, meilleur contraste en thème clair et fenêtres utilisables au clavier.
+
 ## 0.157.0 — 2026-12-04
 - Corrections et améliorations : extensions de domaine mieux rattachées, niveau des domaines selon leurs biens productifs, sociétés d'associés et partage des rentes.
 

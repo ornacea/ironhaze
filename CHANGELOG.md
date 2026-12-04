@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.156.35 — 2026-12-04
+- Corrections et améliorations : Intervention divine, Surcharge, Maîtrise des sorts, Sorts de prédilection, Réflexes de voleur, Compagnon draconique, Sanctuaire de la nature et Châtiment de protection sont désormais appliqués par le jeu (classes SRD 5.2).
+
 ## 0.156.34 — 2026-12-04
 - Corrections et améliorations : les créatures appliquent leurs effets d'état SRD 5.2 (le loup renverse, l'araignée géante entrave de sa toile, la goule paralyse…), et le héros est libéré quand la créature qui le retient tombe ou s'enfuit.
 

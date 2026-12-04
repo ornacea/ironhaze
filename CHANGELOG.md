@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.156.37 — 2026-12-04
+- Corrections et améliorations : le titre de dénouement choisi en fin de campagne n'est plus remplacé par celui de fin de partie.
+
 ## 0.156.36 — 2026-12-04
 - Corrections et améliorations : résistances et vulnérabilités de certaines créatures du bestiaire.
 

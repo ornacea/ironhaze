@@ -555,7 +555,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.36</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.37</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -971,6 +971,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.37","d":"2026-12-04","items":["Corrections et améliorations : le titre de dénouement choisi en fin de campagne n'est plus remplacé par celui de fin de partie."]},
 {"v":"0.156.36","d":"2026-12-04","items":["Corrections et améliorations : résistances et vulnérabilités de certaines créatures du bestiaire."]},
 {"v":"0.156.35","d":"2026-12-04","items":["Corrections et améliorations : Intervention divine, Surcharge, Maîtrise des sorts, Sorts de prédilection, Réflexes de voleur, Compagnon draconique, Sanctuaire de la nature et Châtiment de protection sont désormais appliqués par le jeu (classes SRD 5.2)."]},
 {"v":"0.156.34","d":"2026-12-04","items":["Corrections et améliorations : les créatures appliquent leurs effets d'état SRD 5.2 (le loup renverse, l'araignée géante entrave de sa toile, la goule paralyse…), et le héros est libéré quand la créature qui le retient tombe ou s'enfuit."]},
@@ -7262,6 +7263,8 @@ function applyMeta(m, said){
     if(G.marchand) (SHOP_TYPE[G.marchand.type]||[]).forEach(id=>ids.push(id));
     BOUTIQUES.forEach(b=>{ if(SHOP_KW[b.id].test(txt)) ids.push(b.id); });
     if(ids.length) shopFind(ids); }
+  /* titres du MJ avant la clôture de l'acte : le dénouement choisi (25A…) passe avant le titre que la page accorde à la fin de la partie (25D) */
+  try{ tcMeta(m); }catch(e){ console.error(e); }
   const partM0 = partCur(); /* « partie_terminee » envoyé avec l'« acte_acheve » du dernier acte ne clôt pas une seconde partie */
   try{ [].concat(m.acte_acheve!=null ? m.acte_acheve : []).forEach(n=>actDone(n)); tcCheck(); }catch(e){ console.error(e); }
   const finTxt = [m._narr, m.resume].concat(asArr(m.faits && m.faits.ajouter)).join(" | ");
@@ -7271,7 +7274,6 @@ function applyMeta(m, said){
   try{ regHGScan(m._narr); }catch(e){ console.error(e); }
   try{ if(m.lanterne_brisee===true){ if(lantLieu()) lanterneBrisee(""); else lantRefus(); } }catch(e){ console.error(e); }
   try{ prisMeta(m); prisKill(m, said); notMeta(m); allyMeta(m); empMeta(m); notAgrSaid(said); notKillSaid(m, said); }catch(e){ console.error(e); }
-  try{ tcMeta(m); }catch(e){ console.error(e); }
   if(m.memoire) G.memoire = String(m.memoire).slice(0,2200);
   applyFaits(m.faits);
   objG(); applyObj(m.objectifs);

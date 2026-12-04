@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.156.36 — 2026-12-04
+- Corrections et améliorations : résistances et vulnérabilités de certaines créatures du bestiaire.
+
 ## 0.156.35 — 2026-12-04
 - Corrections et améliorations : Intervention divine, Surcharge, Maîtrise des sorts, Sorts de prédilection, Réflexes de voleur, Compagnon draconique, Sanctuaire de la nature et Châtiment de protection sont désormais appliqués par le jeu (classes SRD 5.2).
 

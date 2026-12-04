@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.157.0 — 2026-12-04
+- Corrections et améliorations : extensions de domaine mieux rattachées, niveau des domaines selon leurs biens productifs, sociétés d'associés et partage des rentes.
+
 ## 0.156.37 — 2026-12-04
 - Corrections et améliorations : le titre de dénouement choisi en fin de campagne n'est plus remplacé par celui de fin de partie.
 

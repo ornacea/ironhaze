@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.156.31 — 2026-12-04
+- Corrections et améliorations : Esprit tactique, Sorcellerie innée, Astuce magique, Frappe rusée, Frappe brutale, Pas véloce, Proie supérieure et Marque du chasseur sans emplacement sont désormais appliqués par le jeu (classes SRD 5.2).
+
 ## 0.156.30 — 2026-12-04
 - Corrections et améliorations : manifestations de l'occultiste dès le niveau 1, Ordre divin du clerc, aptitudes de sous-classe 5.2, et passage volontaire des personnages existants aux classes 5.2.
 

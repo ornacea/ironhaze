@@ -316,13 +316,13 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .map .mpt-tree{fill:var(--zforl);opacity:.55}.map .mpt-peak{fill:none;stroke:var(--zmonl);stroke-width:1.1;opacity:.7}.map .mpt-hill{fill:none;stroke:var(--zmonl);stroke-width:1;opacity:.6}
 .map .mz-peak{fill:var(--zmon);stroke:var(--zmonl);stroke-width:1.4;stroke-linejoin:round}.map .mz-hill{fill:none;stroke:var(--zmonl);stroke-width:1.4}
 .map .mz-quartier{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4;opacity:.75}.map .mzl-quartier{fill:var(--muted);letter-spacing:.14em;text-transform:uppercase;font-style:normal}.ltag{color:var(--muted);font-size:var(--fs-xs)}
-.map .mzl{font-size:8px;text-anchor:middle;font-style:italic;letter-spacing:.06em;paint-order:stroke;stroke:var(--sunk);stroke-width:2.5px}.map .mzl-foret,.map .mzl-clairiere{fill:var(--zforl)}.map .mzl-montagne,.map .mzl-colline{fill:var(--zmonl)}
+.map .mzl{font-size:calc(8px*var(--mlk,1));text-anchor:middle;font-style:italic;letter-spacing:.06em;paint-order:stroke;stroke:var(--sunk);stroke-width:2.5px}.map .mzl-foret,.map .mzl-clairiere{fill:var(--zforl)}.map .mzl-montagne,.map .mzl-colline{fill:var(--zmonl)}
 .map .mw-a{fill:var(--wfill);stroke:var(--wline);stroke-width:1.4}.map .mw-marais{fill:var(--wfill);opacity:.55;stroke-dasharray:2 3}.map .mw-etang{stroke-width:1}
 .map .mw-l{fill:none;stroke:var(--wline);stroke-linecap:round;stroke-linejoin:round}.map .mw-ruisseau{stroke-width:1.8}.map .mw-torrent{stroke-width:2;stroke-dasharray:6 2}.map .mw-riviere{stroke-width:3}.map .mw-fleuve{stroke-width:5.5}
 .map .mw-canal{stroke-width:3;stroke-linecap:butt}.map .mw-bank{fill:none;stroke:var(--ink);stroke-width:5;opacity:.35;stroke-linejoin:miter}
 .map .mw-src{fill:var(--wline)}
 .map .mw-r{stroke-dasharray:5 4;opacity:.6}
-.map .mwl{font-size:8px;fill:var(--wlab);font-weight:600;text-anchor:middle;font-style:italic;letter-spacing:.06em;paint-order:stroke;stroke:var(--sunk);stroke-width:2.5px}
+.map .mwl{font-size:calc(8px*var(--mlk,1));fill:var(--wlab);font-weight:600;text-anchor:middle;font-style:italic;letter-spacing:.06em;paint-order:stroke;stroke:var(--sunk);stroke-width:2.5px}
 .map .mg{stroke:var(--line);stroke-width:.6;opacity:.6}
 .map .ml{fill:none;stroke:var(--brass);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.map .ml-ville{stroke:var(--muted);stroke-width:5;opacity:.45}.map .ml-donjon{stroke:var(--muted);stroke-width:7;opacity:.5}.map .ml-souterrain{stroke:var(--muted);stroke-width:6;opacity:.45}
 .map .mr{stroke-dasharray:4 4;opacity:.55}
@@ -348,8 +348,8 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 .map .mroad-u{fill:none;stroke:#e9dcc0;stroke-width:5.5;stroke-linecap:round;opacity:.75}.map .mroad{fill:none;stroke:#6a4b2c;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .map .mtrail-u{fill:none;stroke:#efe3c4;stroke-width:3.6;stroke-linecap:round;opacity:.7}.map .mtrail{fill:none;stroke:#4a3420;stroke-width:1.9;stroke-dasharray:5 3;stroke-linecap:round}.map .mbarge{fill:none;stroke:#2c5878;stroke-width:2;stroke-dasharray:2 4;stroke-linecap:round}
 .map .mroad.mr,.map .mtrail.mr,.map .mbarge.mr{opacity:.5}.map .micon-rumeur{opacity:.5}.map-region .mlab,.map-region .mtl,.map-region .mzl,.map-region .mwl{paint-order:stroke;stroke:#f3ead6;stroke-width:3px;fill:#2a2118}
-.map .mlab{font-size:9px;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--sunk);stroke-width:3px}.map .mlab-here{font-weight:700;fill:var(--accent)}
-.map .mtl{font-size:7.5px;fill:var(--muted);text-anchor:middle;font-style:italic;paint-order:stroke;stroke:var(--sunk);stroke-width:2.5px}
+.map .mlab{font-size:calc(9px*var(--mlk,1));fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--sunk);stroke-width:3px}.map .mlab-here{font-weight:700;fill:var(--accent)}
+.map .mtl{font-size:calc(7.5px*var(--mlk,1));fill:var(--muted);text-anchor:middle;font-style:italic;paint-order:stroke;stroke:var(--sunk);stroke-width:2.5px}
 .map .mq{font-size:9px;fill:var(--muted);text-anchor:middle;font-weight:700}
 .maplg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:var(--fs-xs);color:var(--muted);margin-top:4px}.maplg .lg{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.4px solid var(--ink);margin-right:3px;vertical-align:-1px}
 .lg-foret{background:var(--zfor);border-color:var(--zforl)!important;border-radius:2px!important}.lg-mont{background:var(--zmon);border-color:var(--zmonl)!important;border-radius:2px!important}
@@ -365,7 +365,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 @media (min-width:901px){#game .gside,#game .journal{overscroll-behavior:contain}}@media (min-width:1200px){#game .gnotes{overscroll-behavior:contain}}
 @media (min-width:1200px) and (min-height:760px){#game .gnotes{top:calc(var(--hudH,0px) + 12px);max-height:calc(100vh - var(--hudH,0px) - 24px);max-height:calc(100dvh - var(--hudH,0px) - 24px);overscroll-behavior:contain}}
 .journal{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;height:min(58vh,620px);min-height:280px;overflow-y:auto;overflow-anchor:none;display:flex;flex-direction:column;gap:10px}
-.j-mj{font-size:var(--fs-md);line-height:1.62;max-width:68ch}
+.j-mj{font-size:var(--fs-md);line-height:1.62;max-width:58ch}
 .j-mj p{margin:0 0 8px}
 .j-joueur{align-self:flex-end;max-width:85%;background:var(--sunk);border-radius:var(--r) var(--r) 2px var(--r);padding:6px 12px;font-style:italic}
 .j-de{font-size:var(--fs-sm);color:var(--muted);font-variant-numeric:tabular-nums;padding-left:10px;border-left:2px solid var(--brass)}
@@ -458,7 +458,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 /* colonne de droite compacte : descriptions de sorts, choix de maîtrises et capacités repliables (état mémorisé) */
 .sp-row>.kv{align-items:flex-start;gap:8px}.sp-d{flex:1;min-width:0}/* replis de la partie : au moins 24 px de hauteur cliquable (WCAG 2.5.8) ; :where garde la spécificité basse pour que les règles propres à chaque repli l'emportent */
 /* titre d'étape de la forge : reçoit le focus après Continuer ou Retour, sans contour (ce n'est pas une commande) */
-#panel h2[tabindex="-1"]:focus{outline:none}
+#panel h2[tabindex="-1"]:focus,#game [tabindex="-1"]:focus{outline:none}
 :where(#game) summary{min-height:24px;box-sizing:border-box;padding-block:1px}
 .sp-d>summary{cursor:pointer;list-style:none}.sp-d>summary::-webkit-details-marker{display:none}.sp-d>summary small{margin-left:4px}.sp-d[open]>summary{margin-bottom:2px}.sp-d .sp-desc{display:block;font-size:var(--fs-sm)}
 .sdsec>summary{list-style:none;cursor:pointer}.sdsec>summary::-webkit-details-marker{display:none}.sdsec>summary h4{display:flex;justify-content:space-between;align-items:baseline}.sdsec>summary h4::after{content:"▸";font-size:.8em;color:var(--muted)}.sdsec[open]>summary h4::after{content:"▾"}.sdsec>summary h4 small{font-family:var(--f-body);color:var(--muted);font-size:var(--fs-xs);margin-left:6px;margin-right:auto}
@@ -548,7 +548,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.24</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.25</b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -964,6 +964,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.25","d":"2026-12-04","items":["Règles alignées sur le SRD 5.2 (soins, rage, forme sauvage, repos, rencontres, états, attaques d'opportunité, inspiration héroïque) ; écran de partie plus rapide, mieux utilisable au clavier et au lecteur d'écran, cartes plus lisibles."]},
 {"v":"0.156.24","d":"2026-12-03","items":["Corrections et améliorations : sur téléphone, la saisie est visible dès l'ouverture de la partie et une barre en bas mène à la partie, à la fiche et au carnet."]},
 {"v":"0.156.23","d":"2026-12-03","items":["Corrections et améliorations : création de personnage."]},
 {"v":"0.156.22","d":"2026-12-03","items":["Corrections et améliorations : création de personnage sur téléphone."]},
@@ -1401,7 +1402,7 @@ const RACES = [
 ];
 /* ===== Espèces de la règle 5.2 (nouveaux héros) : ces champs remplacent ceux du peuple ; demi-elfe et demi-orc gardent leurs traits ===== */
 const RACE52 = {
- humain:{traits:[["Ingénieux","Tu regagnes l'Inspiration héroïque à chaque repos long : elle donne l'avantage à ta prochaine attaque."],["Doué","Maîtrise d'une compétence de plus, au choix."],["Polyvalent","Un don d'origine de plus, au choix (à l'étape Historique)."]],free:1},
+ humain:{traits:[["Ingénieux","Tu regagnes l'Inspiration héroïque à chaque repos long : elle te permet de relancer un dé et de garder le nouveau résultat."],["Doué","Maîtrise d'une compétence de plus, au choix."],["Polyvalent","Un don d'origine de plus, au choix (à l'étape Historique)."]],free:1},
  elfe:{traits:[["Vision dans le noir","Tu vois dans la pénombre jusqu'à 18 m (36 m pour un drow)."],["Ascendance féerique","Avantage aux sauvegardes contre l'état charmé."],["Sens aiguisés","Maîtrise de Perception, de Perspicacité ou de Survie, au choix."],["Transe","4 heures de méditation remplacent une nuit de sommeil."],["Lignage elfique","Un sort mineur au niveau 1, un sort au niveau 3 et un autre au niveau 5, chacun une fois par repos long sans emplacement."]]},
  nain:{nom:"Nain",vit:9,vision:36,traits:[["Vision dans le noir","Jusqu'à 36 m."],["Résilience naine","Avantage aux sauvegardes contre le poison et résistance aux dégâts de poison."],["Ténacité naine","+1 point de vie par niveau."],["Connaissance de la pierre","Action bonus, autant de fois que ton bonus de maîtrise par repos long : pendant 10 minutes, tu perçois les vibrations à 18 m au contact de la pierre."]]},
  halfelin:{nom:"Halfelin",vit:9,traits:[["Chanceux","Quand tu fais 1 sur un d20 d'attaque, de test ou de sauvegarde, relance-le."],["Brave","Avantage aux sauvegardes contre la peur."],["Agilité halfeline","Tu traverses l'espace d'une créature plus grande que toi."],["Discrétion naturelle","Tu peux te cacher derrière une créature plus grande que toi."]]},
@@ -1461,7 +1462,7 @@ const RACE_ACT = {"Connaissance de la pierre":"pendant 10 minutes, tu perçois l
  "Saut des nuages":"tu te téléportes jusqu'à 9 m dans un espace inoccupé que tu vois.",
  "Montée d'adrénaline":"tu fonces et gagnes autant de PV temporaires que ton bonus de maîtrise."};
 function raceBtns(dis){ const R = G.res, out = []; Object.keys(RACE_ACT).forEach(k=>{ if(R[k]) out.push(`<button type="button" class="btn sm" data-g="rabil" data-v="${esc(k)}" ${dis||R[k].val<1?"disabled":""} title="${esc(RACE_ACT[k])}">${esc(k)} (${R[k].val}/${R[k].max||1})</button>`); });
-  if(R["Inspiration héroïque"]) out.push(`<button type="button" class="btn sm" data-g="insp" ${R["Inspiration héroïque"].val<1||G.buffs.insp?"disabled":""} title="Avantage à ta prochaine attaque">Inspiration héroïque${G.buffs.insp?" (prête)":""}</button>`); return out; }
+  if(R["Inspiration héroïque"]) out.push(`<button type="button" class="btn sm" data-g="insp" ${R["Inspiration héroïque"].val<1||G.buffs.insp?"disabled":""} title="Relance ton prochain d20 raté (attaque, test, sauvegarde ou jet contre la mort) ; tu gardes le nouveau résultat">Inspiration héroïque${G.buffs.insp?" (prête)":""}</button>`); return out; }
 function giantOnHit(){ const g = G.build && G.build.bg52 && linOf(G.build); return g && g.g && GIANT_HIT.test(g.g) ? g.g : null; }
 const DRAGONS = [["Airain","feu","ligne de 1,5 × 9 m","DEX"],["Argent","froid","cône de 4,5 m","CON"],["Blanc","froid","cône de 4,5 m","CON"],["Bleu","foudre","ligne de 1,5 × 9 m","DEX"],["Bronze","foudre","ligne de 1,5 × 9 m","DEX"],["Cuivre","acide","ligne de 1,5 × 9 m","DEX"],["Noir","acide","ligne de 1,5 × 9 m","DEX"],["Or","feu","cône de 4,5 m","DEX"],["Rouge","feu","cône de 4,5 m","DEX"],["Vert","poison","cône de 4,5 m","CON"]];
 
@@ -1671,7 +1672,7 @@ const CLASSES = [
   packs:[{l:"Bâton",w:["baton"],it:["Sac d'érudit","Grimoire","Focaliseur arcanique"]},{l:"Dague",w:["dague"],it:["Sac d'explorateur","Grimoire","Bourse à composantes"]}]}
 ];
 const SOLO_STYLES = st => st[0]!=="Protection"; /* Protection ne sert qu'à protéger un allié : sans objet en solo */
-const STYLES = [["Archerie","+2 aux jets d'attaque à distance."],["Défense","+1 à la CA quand tu portes une armure."],["Duel","+2 aux dégâts avec une arme de corps à corps tenue à une main, sans autre arme."],["Arme à deux mains","Relance les 1 et 2 aux dégâts avec une arme à deux mains."],["Protection","Avec un bouclier, impose le désavantage à une attaque contre un allié proche."],["Combat à deux armes","Ajoute ton modificateur aux dégâts de l'attaque de la seconde arme."]];
+const STYLES = [["Archerie","+2 aux jets d'attaque à distance."],["Défense","+1 à la CA quand tu portes une armure."],["Duel","+2 aux dégâts avec une arme de corps à corps tenue à une main, sans autre arme."],["Arme à deux mains","Avec une arme à deux mains ou polyvalente tenue à deux mains, chaque 1 ou 2 sur un dé de dégâts compte comme un 3."],["Protection","Avec un bouclier, impose le désavantage à une attaque contre un allié proche."],["Combat à deux armes","Ajoute ton modificateur aux dégâts de l'attaque de la seconde arme."]];
 const ENEMIES = ["Aberrations","Bêtes","Célestes","Créatures artificielles","Dragons","Élémentaires","Fées","Fiélons","Géants","Monstruosités","Morts-vivants","Plantes","Vases","Gobelins et orcs","Gnolls et kobolds"];
 const TERRAINS = ["Arctique","Côte","Désert","Forêt","Marais","Montagne","Prairie","Souterrain"];
 
@@ -1746,7 +1747,7 @@ const SP = {
  "Injonction":[1,"Un ordre d'un mot : fuis, tombe, halte, lâche (SAG)."],
  "Lueurs féeriques":[1,"Les créatures d'un cube de 6 m brillent : avantage pour les toucher (DEX)."],
  "Mains brûlantes":[1,"Cône de flammes de 4,5 m : 3d6 feu (DEX, moitié si réussite)."],
- "Mot de guérison":[1,"Action bonus, à 18 m : 1d4 + modificateur PV."],
+ "Mot de guérison":[1,"Action bonus, à 18 m : 2d4 + modificateur PV."],
  "Nappe de brouillard":[1,"Une sphère de brouillard de 6 m de rayon bloque la vue."],
  "Parler avec les animaux":[1,"Tu converses avec les bêtes pendant 10 minutes (rituel)."],
  "Projectile magique":[1,"Trois fléchettes de force qui touchent toujours : 1d4 + 1 chacune."],
@@ -1758,7 +1759,7 @@ const SP = {
  "Saut":[1,"Une créature saute trois fois plus loin pendant 1 minute."],
  "Serviteur invisible":[1,"Une force invisible exécute des tâches simples pendant 1 heure (rituel)."],
  "Simulacre de vie":[1,"Tu gagnes 1d4 + 4 PV temporaires pendant 1 heure."],
- "Soins":[1,"Au contact : 1d8 + modificateur PV."],
+ "Soins":[1,"Au contact : 2d8 + modificateur PV."],
  "Sommeil":[1,"5d8 PV de créatures sombrent dans le sommeil, des plus faibles aux plus fortes."],
  "Texte illusoire":[1,"Un message lisible seulement par ceux que tu choisis (rituel)."],
  "Vague tonnante":[1,"Cube de 4,5 m : 2d8 tonnerre et repousse de 3 m (CON)."]
@@ -2837,7 +2838,7 @@ const LVLF = {
  barbare:[[2,"Attaque téméraire","Au début de ton tour : avantage à tes attaques de Force au corps à corps, mais les attaques contre toi ont l'avantage jusqu'à ton prochain tour."],[2,"Sens du danger","Avantage aux sauvegardes de Dextérité contre les effets que tu vois venir."],[3,"Voie du Berserker : Frénésie","Pendant ta rage, une attaque au corps à corps supplémentaire en action bonus à chaque tour."],[5,"Attaque supplémentaire","Deux attaques quand tu prends l'action Attaquer."],[5,"Déplacement rapide","+3 m de vitesse."]],
  barde:[[2,"Touche-à-tout","Ajoute la moitié de ton bonus de maîtrise aux tests où tu n'es pas maîtrisé."],[2,"Chant reposant","Pendant un repos court, tu regagnes 1d6 PV de plus."],[3,"Collège du Savoir","Trois compétences de plus. Mots cinglants : dépense une Inspiration pour retrancher son dé à l'attaque d'un ennemi."],[3,"Expertise","Bonus de maîtrise doublé pour deux compétences."],[5,"Source d'inspiration","L'Inspiration se récupère aussi au repos court ; son dé passe à d8."]],
  clerc:[[2,"Conduit divin","Une fois par repos court : Renvoi des morts-vivants (ils fuient s'ils ratent une sauvegarde de Sagesse) ou Préservation de la vie (rends jusqu'à 5 × niveau PV, sans dépasser la moitié de tes PV max)."],[5,"Destruction des morts-vivants","Les morts-vivants faibles renvoyés sont détruits."]],
- druide:[[2,"Forme sauvage","Deux fois par repos court, prends la forme d'un loup (ours noir dès le niveau 4). Ses PV absorbent les dégâts avant les tiens."],[2,"Cercle de la Terre (forêt)","Un sort mineur de plus. Récupération naturelle : une fois par jour, après un repos court, récupère des emplacements. Sorts de cercle toujours préparés."]],
+ druide:[[2,"Forme sauvage","Deux utilisations (trois au niveau 6, quatre au niveau 17) ; un repos court en rend une, un repos long toutes ; prends la forme d'un loup (ours noir dès le niveau 4). Ses PV absorbent les dégâts avant les tiens."],[2,"Cercle de la Terre (forêt)","Un sort mineur de plus. Récupération naturelle : une fois par jour, après un repos court, récupère des emplacements. Sorts de cercle toujours préparés."]],
  guerrier:[[2,"Fougue","Une fois par repos court, une action supplémentaire pendant ton tour."],[3,"Champion : Critique amélioré","Tes attaques d'arme sont critiques sur 19 ou 20."],[5,"Attaque supplémentaire","Deux attaques quand tu prends l'action Attaquer."]],
  moine:[[2,"Ki","Points de ki égaux à ton niveau (repos court) : Déluge de coups, Défense patiente, Pas du vent."],[2,"Déplacement sans armure","+3 m de vitesse."],[3,"Tradition de la Main ouverte","Quand ton Déluge de coups touche, la cible fait une sauvegarde de Dextérité ou tombe à terre."],[3,"Parade de projectiles","En réaction, réduis les dégâts d'un projectile de 1d10 + DEX + niveau."],[4,"Chute ralentie","En réaction, réduis tes dégâts de chute de 5 × niveau."],[5,"Attaque supplémentaire","Deux attaques quand tu prends l'action Attaquer."],[5,"Frappe étourdissante","Après un coup au corps à corps, 1 ki : la cible réussit une sauvegarde de Constitution ou est étourdie."]],
  paladin:[[2,"Style de combat","Une spécialité martiale."],[2,"Incantation","Sorts de paladin préparés, lancés avec le Charisme."],[2,"Châtiment divin","Quand tu touches au corps à corps, dépense un emplacement : +2d8 radiant (+1d8 par niveau d'emplacement au-delà du 1er, +1d8 contre les morts-vivants)."],[3,"Santé divine","Immunité aux maladies."],[3,"Serment de Dévotion","Conduit divin, une fois par repos court : Arme sacrée (+CHA à tes attaques pendant 1 minute). Sorts de serment toujours préparés."],[5,"Attaque supplémentaire","Deux attaques quand tu prends l'action Attaquer."]],
@@ -2848,7 +2849,7 @@ const LVLF = {
  magicien:[[2,"École d'Évocation","Sculpter les sorts : tes alliés échappent à tes évocations de zone. Tu copies les évocations deux fois plus vite."]]
 };
 const LVLF_HI = {
- barbare:[[6,"Berserker : Rage aveugle","Pendant ta rage, tu ne peux être ni charmé ni effrayé."],[6,"Rages (4)","Quatre rages entre deux repos longs (cinq au niveau 12, six au niveau 17, illimitées au niveau 20)."],[7,"Instinct sauvage","Avantage à l'initiative ; surpris, tu peux agir au premier tour si tu entres en rage."],[9,"Critique brutal","Un dé de dégâts d'arme de plus sur un coup critique au corps à corps (deux au niveau 13, trois au niveau 17)."],[9,"Rage +3","Le bonus de dégâts de ta rage passe à +3."],[10,"Berserker : Présence intimidante","Action : une créature que tu vois réussit une sauvegarde de Sagesse ou est effrayée jusqu'à la fin de ton prochain tour."],[11,"Rage implacable","Tombé à 0 PV pendant ta rage : une sauvegarde de Constitution (DD 10, +5 à chaque usage avant un repos) te laisse à 1 PV."],[14,"Berserker : Représailles","Quand une créature à 1,5 m te blesse, tu peux l'attaquer au corps à corps en réaction."],[15,"Rage persistante","Ta rage ne cesse que si tu tombes inconscient ou si tu choisis d'y mettre fin."],[16,"Rage +4","Le bonus de dégâts de ta rage passe à +4."],[18,"Puissance indomptable","Si ton test de Force donne moins que ta valeur de Force, utilise cette valeur."],[20,"Champion primitif","+4 en Force et en Constitution (maximum 24). Tes rages deviennent illimitées."]],
+ barbare:[[6,"Berserker : Rage aveugle","Pendant ta rage, tu ne peux être ni charmé ni effrayé."],[6,"Rages (4)","Quatre rages (cinq au niveau 12, six au niveau 17) ; un repos court en rend une, un repos long toutes."],[7,"Instinct sauvage","Avantage à l'initiative ; surpris, tu peux agir au premier tour si tu entres en rage."],[9,"Critique brutal","Un dé de dégâts d'arme de plus sur un coup critique au corps à corps (deux au niveau 13, trois au niveau 17)."],[9,"Rage +3","Le bonus de dégâts de ta rage passe à +3."],[10,"Berserker : Présence intimidante","Action : une créature que tu vois réussit une sauvegarde de Sagesse ou est effrayée jusqu'à la fin de ton prochain tour."],[11,"Rage implacable","Tombé à 0 PV pendant ta rage : une sauvegarde de Constitution (DD 10, +5 à chaque usage avant un repos) te laisse à 1 PV."],[14,"Berserker : Représailles","Quand une créature à 1,5 m te blesse, tu peux l'attaquer au corps à corps en réaction."],[15,"Rage persistante","Ta rage ne cesse que si tu tombes inconscient ou si tu choisis d'y mettre fin."],[16,"Rage +4","Le bonus de dégâts de ta rage passe à +4."],[18,"Puissance indomptable","Si ton test de Force donne moins que ta valeur de Force, utilise cette valeur."],[20,"Champion primitif","+4 en Force et en Constitution (maximum 25)."]],
  barde:[[6,"Contre-charme","Action : jusqu'à la fin de ton prochain tour, toi et tes alliés proches avez l'avantage contre la peur et le charme."],[6,"Collège du Savoir : Secrets magiques supplémentaires","Deux sorts de plus, pris dans la liste de n'importe quelle classe ; ils ne comptent pas dans tes sorts connus."],[10,"Inspiration d10","Ton dé d'Inspiration bardique passe à d10 (d12 au niveau 15)."],[10,"Expertise","Deux compétences de plus avec un bonus de maîtrise doublé."],[10,"Secrets magiques","Deux sorts de n'importe quelle classe rejoignent tes sorts connus (encore deux aux niveaux 14 et 18)."],[14,"Collège du Savoir : Talent hors pair","Après un test de caractéristique, dépense une Inspiration pour ajouter son dé au résultat."],[15,"Inspiration d12","Ton dé d'Inspiration bardique passe à d12."],[20,"Inspiration supérieure","Au jet d'initiative, si tu n'as plus d'Inspiration bardique, tu en regagnes une."]],
  clerc:[[6,"Conduit divin (2 par repos)","Deux utilisations entre deux repos (trois au niveau 18)."],[6,"Domaine de la Vie : Guérisseur béni","Quand tu soignes une autre créature avec un sort, tu regagnes 2 + le niveau du sort en PV."],[8,"Destruction des morts-vivants (FP 1)","Les morts-vivants de FP 1 ou moins renvoyés sont détruits (FP 2 au niveau 11, 3 au niveau 14, 4 au niveau 17)."],[8,"Domaine de la Vie : Frappe divine","Une fois par tour, quand tu touches avec une arme : +1d8 radiant (2d8 au niveau 14)."],[10,"Intervention divine","Une fois par repos long, implore ton dieu : il intervient si un d100 donne au plus ton niveau de clerc (le MJ décrit l'aide)."],[17,"Domaine de la Vie : Guérison suprême","Tes sorts de soins rendent le maximum possible au lieu de lancer les dés."],[18,"Conduit divin (3 par repos)","Trois utilisations entre deux repos."],[20,"Intervention divine suprême","Ton appel à ton dieu réussit sans jet."]],
  druide:[[6,"Cercle de la Terre : Démarche sylvestre","Le terrain difficile non magique ne te ralentit pas ; avantage contre les plantes magiques qui entravent."],[8,"Forme sauvage (FP 1)","Tu peux prendre la forme d'un ours brun."],[10,"Cercle de la Terre : Protection naturelle","Immunité au poison et aux maladies ; élémentaires et fées ne peuvent ni te charmer ni t'effrayer."],[14,"Cercle de la Terre : Sanctuaire naturel","Les bêtes et les plantes doivent réussir une sauvegarde de Sagesse pour t'attaquer."],[18,"Jeunesse éternelle","Tu vieillis dix fois moins vite."],[18,"Incantation bestiale","Tu lances tes sorts sous forme sauvage."],[20,"Archidruide","Forme sauvage illimitée ; tu ignores les composantes ordinaires de tes sorts de druide."]],
@@ -2960,7 +2961,7 @@ function resources(c,sc){
   const seen = {}; return o.filter(r=>{ if(seen[r.nom]){ seen[r.nom].max = Math.max(seen[r.nom].max, r.max); return false; } seen[r.nom] = r; return true; });
 }
 function resOf(cid, L, o, cha){ const c = {id:cid};
-  if(c.id==="barbare") o.push({nom:"Rage",max:L>=20?99:L>=17?6:L>=12?5:L>=6?4:L>=3?3:2,recup:"long"});
+  if(c.id==="barbare") o.push({nom:"Rage",max:L>=17?6:L>=12?5:L>=6?4:L>=3?3:2,recup:"court1"});
   if(c.id==="barde") o.push({nom:"Inspiration bardique",max:Math.max(1,cha),recup:L>=5?"court":"long"});
   if(c.id==="guerrier"){ o.push({nom:"Second souffle",max:L>=10?4:L>=4?3:2,recup:"court1"}); if(L>=2) o.push({nom:"Fougue",max:L>=17?2:1,recup:"court"}); if(L>=9) o.push({nom:"Indomptable",max:L>=17?3:L>=13?2:1,recup:"long"}); }
   if(c.id==="moine" && L>=2) o.push({nom:"Ki",max:L,recup:"court"});
@@ -2968,7 +2969,7 @@ function resOf(cid, L, o, cha){ const c = {id:cid};
   if(c.id==="clerc" && L>=2) o.push({nom:"Conduit divin",max:L>=18?3:L>=6?2:1,recup:"court"});
   if(c.id==="clerc" && L>=10) o.push({nom:"Intervention divine",max:1,recup:"long"});
   if(c.id==="paladin"){ o.push({nom:"Sens divin",max:1+Math.max(0,cha),recup:"long"}); o.push({nom:"Imposition des mains (PV)",max:5*L,recup:"long"}); if(L>=3) o.push({nom:"Conduit divin",max:1,recup:"court"}); if(L>=14) o.push({nom:"Contact purifiant",max:Math.max(1,cha),recup:"long"}); if(L>=20) o.push({nom:"Nimbe sacré",max:1,recup:"long"}); }
-  if(c.id==="druide" && L>=2){ o.push({nom:"Forme sauvage",max:L>=20?99:2,recup:"court"}); o.push({nom:"Récupération naturelle",max:1,recup:"long"}); }
+  if(c.id==="druide" && L>=2){ o.push({nom:"Forme sauvage",max:L>=17?4:L>=6?3:2,recup:"court1"}); o.push({nom:"Récupération naturelle",max:1,recup:"long"}); }
   if(c.id==="ensorceleur" && L>=2) o.push({nom:"Points de sorcellerie",max:L,recup:"long"});
   if(c.id==="magicien") o.push({nom:"Restauration arcanique",max:1,recup:"long"});
   if(c.id==="occultiste"){ if(L>=6) o.push({nom:"Chance du ténébreux",max:1,recup:"court"}); if(L>=14) o.push({nom:"Traversée des enfers",max:1,recup:"long"}); if(L>=20) o.push({nom:"Maître de l'occulte",max:1,recup:"long"}); }
@@ -3225,8 +3226,7 @@ document.addEventListener("input",e=>{
   if(f==="age"){ const h = $("age-hint"); if(h) h.textContent = ageHintForge(S.race, S.age, S.genre); }
   if(f==="name"){ const nr=document.querySelector(".navrow"); if(nr){ const w=why(S.step); nr.querySelector(".why").textContent=w; nr.querySelector("[data-act=next]").disabled=!!w; } const st=$("steps"); /* met à jour l'accès à la fiche */ const lim=reach(); st.querySelectorAll(".step").forEach((b,i)=>b.disabled=i>lim); }
 });
-
-render();
+/* premier rendu de la forge : à la fin du script de la partie, une fois norm, profOf… déclarés */
 </script>
 
 <script>
@@ -3408,7 +3408,7 @@ function roll(expr, rr){
   const s = String(expr).replace(/−/g,"-").replace(/\s+/g,"");
   let total = 0; const parts = []; const re = /([+-]?)(\d*)d(\d+)|([+-]?)(\d+)/g; let m;
   while((m = re.exec(s))){
-    if(m[3]){ const sign = m[1]==="-"?-1:1, n = Math.min(40, +(m[2]||1)), f = Math.max(2, Math.min(100, +m[3])); const rs = []; for(let i=0;i<n;i++){ let v = 1+rand(f); if(rr && v<=rr) v = 1+rand(f); rs.push(v); } total += sign*rs.reduce((a,b)=>a+b,0); parts.push((sign<0?"−":"")+"["+rs.join(", ")+"]"); }
+    if(m[3]){ const sign = m[1]==="-"?-1:1, n = Math.min(40, +(m[2]||1)), f = Math.max(2, Math.min(100, +m[3])); const rs = []; for(let i=0;i<n;i++){ let v = 1+rand(f); if(rr && v<=rr) v = rr+1; rs.push(v); } total += sign*rs.reduce((a,b)=>a+b,0); parts.push((sign<0?"−":"")+"["+rs.join(", ")+"]"); }
     else if(m[5]){ const sign = m[4]==="-"?-1:1; total += sign*Math.min(200, +m[5]); parts.push((sign<0?"− ":"+ ")+m[5]); }
   }
   return {total: Math.max(0,total), detail: parts.join(" ")};
@@ -3416,10 +3416,16 @@ function roll(expr, rr){
 const critExpr = e => String(e).replace(/(\d*)d(\d+)/g,(m,n,f)=>(2*(+n||1))+"d"+f);
 function d20(mode){
   const one = () => { let r = 1+rand(20); d20Stat(r); if(r===1 && G.race==="halfelin"){ const r2 = 1+rand(20); d20Stat(r2); logJ("de","Chanceux : le 1 est relancé → <b>"+r2+"</b>"); r = r2; } return r; };
-  const a = one(); if(mode!=="avantage" && mode!=="desavantage") return {r:a, txt:String(a)};
+  const a = one(); if(mode!=="avantage" && mode!=="desavantage") return {r:a, ds:[a], txt:String(a)};
   const b = one(); const r = mode==="avantage" ? Math.max(a,b) : Math.min(a,b);
-  return {r, txt:`${a} / ${b}, ${mode==="avantage"?"avantage":"désavantage"}`};
+  return {r, ds:[a,b], txt:`${a} / ${b}, ${mode==="avantage"?"avantage":"désavantage"}`};
 }
+/* Inspiration héroïque (SRD 5.2) : relance un dé que tu viens de lancer et garde le nouveau résultat.
+   Le joueur l'arme d'un clic ; la page la dépense sur son prochain d20 raté (attaque, test, sauvegarde, jet contre la mort). */
+function inspReroll(d, mode){ if(!G.buffs || !G.buffs.insp) return null; delete G.buffs.insp;
+  const ds = (d.ds || [d.r]).slice(), i = Math.max(0, ds.indexOf(d.r)), n = d20("normal").r; ds[i] = n;
+  const r = ds.length<2 ? n : mode==="avantage" ? Math.max(...ds) : Math.min(...ds);
+  return {r, ds, txt:`${d.txt} ; inspiration héroïque : ${d.r} relancé → ${n}`}; }
 
 /* ---------- Journal ---------- */
 function jSan(o){ const T = document.createElement("template"); o.snaps = [];
@@ -3562,6 +3568,7 @@ function heroCard(){ const h = G.hero, pct = Math.round(100*G.pv/Math.max(1,G.pv
   const ic = HERO_IC.filter(x=>G.buffs[x[0]]).map(([k,i,t])=>{ t += k===cb ? " (concentration)" : ""; return `<span class="ic" title="${esc(t)}" aria-label="${esc(t)}">${i}</span>`; });
   if(G.forme) ic.push(`<span class="ic" title="Forme sauvage : ${esc(G.forme.nom)}">🐾</span>`);
   if(G.aide) ic.push(`<span class="ic" title="Aide : +${G.aide} PV maximum">💪</span>`);
+  Object.keys(G.etats||{}).filter(k=>ETATS[k]).forEach(k=>ic.push(`<span class="ic" title="${esc(ETATS[k][0] + " : " + ETATS[k][1])}" aria-label="${esc("État " + ETATS[k][0])}">⚠️</span>`));
   if(G.combat){ const fo = G.combat.ennemis.filter(e=>e.etat!=="mort"&&e.etat!=="fui"); const hx = fo.find(e=>e.id===G.buffs.malef), mk = fo.find(e=>e.id===G.buffs.marque);
     if(hx) ic.push(`<span class="ic" title="Ton Maléfice vise ${esc(hx.nom)}${cb==="malef"?" (concentration)":""}">🩸</span>`);
     if(mk) ic.push(`<span class="ic" title="Ta Marque du chasseur vise ${esc(mk.nom)}${cb==="marque"?" (concentration)":""}">🎯</span>`); }
@@ -3600,8 +3607,59 @@ function raceResist(){ const o = [], b52 = !!(G.build && G.build.bg52), lg = b52
   if(G.race==="tieffelin") o.push(b52 ? ((lg && lg.res) || "feu") : "feu"); if(G.race==="nain") o.push("poison");
   if(G.race==="drakeide"){ const dr = DRAGONS.find(d=>G.build && d[0]===G.build.dragon); if(dr) o.push(dr[1]); }
   return o; }
+/* ===== États du héros (SRD 5.2). G.etats = {id:{src, dd, ab, fin, t}} ; fin : "sauv" (sauvegarde à la fin de chacun de tes tours),
+   "action" (une action et un test pour t'en libérer), "combat" (jusqu'à la fin du combat), "min" (jusqu'à l'heure t de l'horloge).
+   Inconscient = G.statut "a_terre" ; l'Épuisement n'est pas appliqué (règle maison, HOUSE_RULES.md). ===== */
+const ETATS = {
+  aveugle:["Aveuglé","Tu rates d'office les tests qui demandent la vue ; tes attaques ont le désavantage, celles contre toi l'avantage."],
+  charme:["Charmé","Tu ne peux pas attaquer celui qui t'a charmé ; il a l'avantage à ses tests pour interagir socialement avec toi."],
+  assourdi:["Assourdi","Tu rates d'office les tests qui demandent l'ouïe."],
+  effraye:["Effrayé","Désavantage à tes tests de caractéristique et à tes attaques tant que la source de ta peur est en vue ; tu ne peux pas t'en approcher."],
+  agrippe:["Agrippé","Vitesse 0 ; désavantage à tes attaques contre toute autre cible que celle qui t'agrippe. Action : test de Force (Athlétisme) ou de Dextérité (Acrobaties) contre le DD d'évasion."],
+  neutralise:["Neutralisé","Aucune action, action bonus ni réaction ; ta concentration est rompue."],
+  invisible:["Invisible","Tes attaques ont l'avantage, celles contre toi le désavantage."],
+  paralyse:["Paralysé","Neutralisé, vitesse 0 ; tu rates d'office tes sauvegardes de Force et de Dextérité ; les attaques contre toi ont l'avantage et tout coup porté à 1,5 m est critique."],
+  petrifie:["Pétrifié","Neutralisé, vitesse 0 ; résistance à tous les dégâts ; tu rates d'office tes sauvegardes de Force et de Dextérité ; les attaques contre toi ont l'avantage."],
+  empoisonne:["Empoisonné","Désavantage à tes attaques et à tes tests de caractéristique."],
+  aterre:["À terre","Tes attaques ont le désavantage ; au contact, les attaques contre toi ont l'avantage, à distance le désavantage. Tu te relèves au début de ton tour (moitié de ton mouvement)."],
+  entrave:["Entravé","Vitesse 0 ; tes attaques et tes sauvegardes de Dextérité ont le désavantage ; les attaques contre toi ont l'avantage. Action : test pour te libérer si un DD est donné."],
+  etourdi:["Étourdi","Neutralisé ; tu rates d'office tes sauvegardes de Force et de Dextérité ; les attaques contre toi ont l'avantage."],
+};
+const ETAT_INCAP = ["neutralise","paralyse","petrifie","etourdi"], ETAT_AB = {for:"Force", dex:"Dextérité", con:"Constitution", int:"Intelligence", sag:"Sagesse", cha:"Charisme"};
+function hasE(id){ return !!(typeof G!=="undefined" && G && G.etats && G.etats[id]); }
+function heroIncap(){ return ETAT_INCAP.some(hasE); }
+function etatId(v){ const n = norm(v).replace(/[^a-z]/g,""); return Object.keys(ETATS).find(k=>k===n || k===n.replace(/e$/,"") || k===n.replace(/s$/,"") || k===n.replace(/es$/,"")) || null; }
+function abId(v){ const n = norm(v).slice(0,3); return {for:"for",dex:"dex",con:"con",int:"int",sag:"sag",cha:"cha",wis:"sag",str:"for"}[n] || ""; }
+function etatAdd(id, o={}){ id = etatId(id); if(!id || G.statut==="mort") return ""; if(id==="aterre" && G.statut!=="ok") return "";
+  G.etats = G.etats || {}; const fin = o.fin || (o.minutes ? "min" : G.combat ? (o.ab && o.dd ? "sauv" : (id==="agrippe" || id==="entrave") && o.dd ? "action" : "combat") : "min");
+  G.etats[id] = {src:String(o.src||""), dd:Math.max(0, Math.min(30, +o.dd||0)), ab:abId(o.ab), fin, t: fin==="min" && G.clock!=null ? G.clock + Math.max(1, +o.minutes||60) : null};
+  let t = ` Tu subis l'état <b>${ETATS[id][0]}</b>${G.etats[id].dd && fin!=="min" ? ` (DD ${G.etats[id].dd})` : ""}.`;
+  if(ETAT_INCAP.includes(id) && G.conc) t += " " + endConc("tu es neutralisé").trim();
+  return t; }
+function etatDel(id, why){ if(!hasE(id)) return ""; delete G.etats[id]; return ` Fin de l'état <b>${ETATS[id][0]}</b>${why ? ` (${why})` : ""}.`; }
+function etatsTxt(){ const k = Object.keys(G.etats||{}).filter(x=>ETATS[x]); return k.length ? ", états : " + k.map(x=>ETATS[x][0] + (G.etats[x].src ? ` (${G.etats[x].src})` : "")).join(", ") : ""; }
+/* Sauvegarde du héros hors test du MJ (fin de tour, effet d'une attaque) : échec d'office en Force et Dextérité s'il est paralysé, étourdi ou pétrifié */
+function heroSave(ab, dd, label){ const AB = ETAT_AB[ab] || "Constitution";
+  if((ab==="for" || ab==="dex") && ["paralyse","etourdi","petrifie"].some(hasE)) return {ok:false, txt:`${label} : sauvegarde de ${AB} ratée d'office`};
+  const cb = checkBonus("sauvegarde", AB).b, mode = ab==="dex" && hasE("entrave") ? "desavantage" : "normal"; let d = d20(mode); const bl = G.buffs.beni ? roll("1d4").total : 0; let tot = d.r + cb + bl;
+  if(tot < dd){ const ir = inspReroll(d, mode); if(ir){ d = ir; tot = d.r + cb + bl; } }
+  return {ok:tot>=dd, txt:`${label} : sauvegarde de ${AB} d20 (${d.txt}) ${sg(cb)}${bl ? ` + ${bl} (bénédiction)` : ""} = <b>${tot}</b> contre DD ${dd} → <b>${tot>=dd ? "réussie" : "ratée"}</b>`}; }
+function etatsFinTour(){ if(!G.etats) return; Object.keys(G.etats).forEach(id=>{ const e = G.etats[id]; if(!ETATS[id] || e.fin!=="sauv" || !e.dd) return; const r = heroSave(e.ab||"con", e.dd, ETATS[id][0]); clog(r.txt + "." + (r.ok ? etatDel(id) : "")); }); }
+function etatsFinCombat(){ if(!G.etats) return ""; let t = ""; Object.keys(G.etats).forEach(id=>{ if(G.etats[id].fin!=="min") t += etatDel(id, "fin du combat"); }); return t; }
+function etatsTick(){ if(!G.etats || G.clock==null) return; Object.keys(G.etats).forEach(id=>{ const e = G.etats[id]; if(e.fin==="min" && e.t!=null && G.clock >= e.t) logJ("sys", etatDel(id, "le temps a passé").trim()); }); }
+/* Se libérer d'une étreinte ou d'une entrave : action, test de Force (Athlétisme) ou de Dextérité (Acrobaties), le meilleur, contre le DD */
+function etatEvasion(){ const id = hasE("agrippe") ? "agrippe" : "entrave", e = G.etats && G.etats[id]; if(!e) return "";
+  const at = checkBonus("competence","Athlétisme").b, ac = checkBonus("competence","Acrobaties").b, b = Math.max(at, ac), dd = e.dd || 10;
+  const mode = hasE("empoisonne") || hasE("effraye") ? "desavantage" : "normal"; let d = d20(mode); let tot = d.r + b; if(tot < dd){ const ir = inspReroll(d, mode); if(ir){ d = ir; tot = d.r + b; } }
+  return `Tu tentes de te libérer : ${at>=ac ? "Force (Athlétisme)" : "Dextérité (Acrobaties)"} d20 (${d.txt}) ${sg(b)} = <b>${tot}</b> contre DD ${dd} → <b>${tot>=dd ? "réussi" : "raté"}</b>.` + (tot>=dd ? etatDel(id) : ""); }
+/* Effet d'état porté par l'attaque d'un adversaire : {id, dd, ab} ; avec ab, sauvegarde pour l'éviter (puis à la fin de chacun de tes tours) ; sans ab, l'état s'applique (dd = DD d'évasion) */
+function foeEtat(v){ if(!v) return null; const o = typeof v==="string" ? {id:v} : v, id = etatId(o.id || o.nom || o.etat); if(!id) return null; return {id, dd:Math.max(0, Math.min(30, +o.dd||0)), ab:abId(o.ab||o.sauvegarde||"")}; }
+function foeEtatHit(e){ const x = e.etatHit; if(!x || G.statut!=="ok" || hasE(x.id)) return "";
+  if(x.ab && x.dd){ const r = heroSave(x.ab, x.dd, `${ETATS[x.id][0]} (${esc(e.nom)})`); return " " + r.txt + "." + (r.ok ? "" : etatAdd(x.id, {src:e.nom, dd:x.dd, ab:x.ab})); }
+  return etatAdd(x.id, {src:e.nom, dd:x.dd}); }
 function hurt(n,type,crit){
   let note = "";
+  if(hasE("petrifie") && n>0){ n = Math.floor(n/2); note = " (pétrifié : résistance, moitié)"; }
   if(G.buffs.rage && /contondant|perforant|tranchant/i.test(type||"")){ n = Math.floor(n/2); note = " (rage : moitié)"; }
   { const ty = norm(type||""), hitR = raceResist().find(x=>ty.includes(norm(x))); if(hitR && n>0 && !note){ n = Math.floor(n/2); note = ` (résistance ${hitR} : moitié)`; } }
   { const ty = norm(type||""); if(n>0 && !note && G.combat && G.combat.dark && hasBoon("Faveur de l'esprit de la nuit") && !/psychique|radiant/.test(ty)){ n = Math.floor(n/2); note = " (esprit de la nuit : moitié)"; } }
@@ -3623,7 +3681,7 @@ function hurt(n,type,crit){
   return note;
 }
 function concCheck(n){ if(!G.conc || n<=0) return ""; if(G.statut!=="ok") return endConc("tu perds connaissance");
-  const dc = Math.max(10, Math.floor(n/2)), sb = checkBonus("sauvegarde","Constitution").b, d = d20("normal"), bl = G.buffs.beni ? roll("1d4").total : 0, tt = d.r + sb + bl;
+  const dc = Math.min(30, Math.max(10, Math.floor(n/2))), sb = checkBonus("sauvegarde","Constitution").b, d = d20("normal"), bl = G.buffs.beni ? roll("1d4").total : 0, tt = d.r + sb + bl;
   return tt>=dc ? ` Concentration maintenue sur ${G.conc.nom} (Constitution ${tt} contre DD ${dc}).` : endConc(`Constitution ${tt} contre DD ${dc}`); }
 const CONC = {"Bénédiction":"beni","Bouclier de la foi":"foi","Faveur divine":"faveur","Peau d'écorce":"ecorce","Arme magique":"armeMag","Esprits gardiens":"gardiens","Hâte":"hate","Marque du chasseur":"marque","Maléfice":"malef","Immobilisation de personne":"@etat","Motif hypnotique":"@etat","Peur":"@etat","Immobilisation de monstre":"@etat","Bannissement":"@etat"};
 function endConc(why){ const c = G.conc; if(!c) return ""; G.conc = null;
@@ -5042,7 +5100,9 @@ let diversDraft = "";
 function diversAdd(t){ t = String(t||"").replace(/\s+/g," ").trim().slice(0,400); if(!t) return false; const N = notesG();
   if(N.divers.some(d=>nk(d.t)===nk(t))) return false; const id = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
   N.divers.push({id, t}); if(N.divers.length>60) N.divers.shift(); neufPrune(N); (N.neufAt = N.neufAt||{})["d:"+id] = G.nAct||0; return true; }
-function nk(x){ return norm(x).replace(/^(le|la|les|l')\s*/,"").replace(/[^a-z0-9]+/g," ").trim(); }
+/* clé de nom : appelée des milliers de fois par rendu (fiche, carnet, prisonniers) ; mémorisée, la table repart de zéro au-delà de 20 000 entrées */
+const nkMemo = new Map();
+function nk(x){ const k = x ? String(x) : ""; let v = nkMemo.get(k); if(v!==undefined) return v; v = norm(k).replace(/^(le|la|les|l')\s*/,"").replace(/[^a-z0-9]+/g," ").trim(); if(nkMemo.size > 20000) nkMemo.clear(); nkMemo.set(k, v); return v; }
 function etatOf(e){ e = norm(e); return e.startsWith("vis") ? "visite" : e.startsWith("rum") ? "rumeur" : "connu"; }
 function markNew(N, id){ N.neuf.push(id); neufPrune(N); (N.neufAt = N.neufAt||{})[id] = G.nAct||0; }
 /* neufAt ne sert qu'au badge « nouveau » (3 actions) : retiré au-delà de 6 actions (marge pour les 3 annulations) */
@@ -5650,7 +5710,9 @@ function hexLayer(mp, TT, R, E, PL, cell){ const F = R.map(e=>({t:e.type, n:norm
   return `<g class="mhex" pointer-events="none">${g}${ov.sort((a,b)=>a[0]-b[0]).map(q=>q[1]).join("")}</g>`; }
 /* Route dessinée : passe par les points du tracé, courbe lissée */
 function roadKind(n){ n = norm(n||""); return /barge|bac\b/.test(n) ? "mbarge" : /^(route|grand)/.test(n) ? "mroad" : "mtrail"; }
-function mapSVG(mp){ const L = Object.entries(mp.lieux).filter(([k,l])=>l.x!=null&&l.y!=null), E = (mp.eaux||[]).filter(e=>e.pts && e.pts.length), R = (mp.reliefs||[]).filter(e=>e.pts && e.pts.length);
+/* libellés lisibles sur la vignette du carnet : leur taille suit la largeur affichée de la carte (mapPx, mesurée au rendu), pour viser 11 px à l'écran */
+let mapPx = 0;
+function mapSVG(mp, px){ const L = Object.entries(mp.lieux).filter(([k,l])=>l.x!=null&&l.y!=null), E = (mp.eaux||[]).filter(e=>e.pts && e.pts.length), R = (mp.reliefs||[]).filter(e=>e.pts && e.pts.length);
   if(!L.length && !E.length && !R.length) return `<p class="lede" style="margin:0">Aucun lieu placé.</p>`;
   const AM = mp.type==="region" && mp.atlas ? ATLAS.find(a=>a.id===mp.atlas) : null;
   const FE = AM ? (AM.E||[]).map(e=>Object.assign({nom:e[0], type:e[1], pts:e[2]}, e[4] ? {cote:e[4]} : {})) : E, FR = AM ? (AM.R||[]).map(e=>({nom:e[0], type:e[1], pts:e[2], w:e[5]||1})) : R;
@@ -5725,7 +5787,8 @@ function mapSVG(mp){ const L = Object.entries(mp.lieux).filter(([k,l])=>l.x!=nul
   { const hl = mp.pos && mp.lieux[mp.pos]; if(z && hl && hl.x!=null && lk.has(hl)){ const hx = X(hl), hy = Y(hl), zh = z[2]*H/W, m = cell*0.8;
     if(hx < z[0]+m || hx > z[0]+z[2]-m || hy < z[1]+m || hy > z[1]+zh-m){ z = [Math.max(0, Math.min(W-z[2], hx-z[2]/2)), Math.max(0, Math.min(H-zh, hy-zh/2)), z[2]]; if(MAPZ[mp.nom]) MAPZ[mp.nom] = z; } } }
   const vb = z ? `${z[0]} ${z[1]} ${z[2]} ${z[2]*H/W}` : `0 0 ${W} ${H}`;
-  return `<svg class="map map-${t}${z&&z[2]<W-0.5?" zoomed":""}" viewBox="${vb}" data-k="${esc(mp.nom)}" data-w="${W}" data-h="${H}"${FOC?` data-f="${FOC.map(v=>v.toFixed(1)).join(" ")}"`:""} role="img" aria-label="Carte : ${esc(mp.nom)}. Molette : zoom ; glisser : déplacer ; double-clic : vue entière">${MAP_DEFS}${t!=="region"?`<defs>${texDefs()}</defs>`:""}${g}${fog}${placeLabels(labs, obst, W, H)}</svg>`; }
+  const mk = px ? Math.min(1.8, Math.max(1, 11/9 * (z ? z[2] : W) / px)) : 1; if(mk > 1) labs.forEach(l=>{ l.size *= mk; });
+  return `<svg class="map map-${t}${z&&z[2]<W-0.5?" zoomed":""}"${mk > 1 ? ` style="--mlk:${mk.toFixed(2)}"` : ""} viewBox="${vb}" data-k="${esc(mp.nom)}" data-w="${W}" data-h="${H}"${FOC?` data-f="${FOC.map(v=>v.toFixed(1)).join(" ")}"`:""} role="img" aria-label="Carte : ${esc(mp.nom)}. Molette : zoom ; glisser : déplacer ; double-clic : vue entière">${MAP_DEFS}${t!=="region"?`<defs>${texDefs()}</defs>`:""}${g}${fog}${placeLabels(labs, obst, W, H)}</svg>`; }
 let mapFogN = 0;
 function hourOf(h){ const s = norm(h); const m = s.match(/(\d{1,2})\s*(?:h|:)\s*(\d{2})?/) || s.match(/^(\d{1,2})$/); if(m) return (+m[1] % 24) + (m[2] ? +m[2]/60 : 0);
   const kw = [[/minuit/,0],[/aube|point du jour/,6],[/matin/,9],[/midi/,12],[/apres-midi|apres midi/,15],[/crepuscule|couchant/,19],[/soir/,20],[/nuit/,23]]; const k = kw.find(x=>x[0].test(s)); return k ? k[1] : null; }
@@ -5784,7 +5847,7 @@ function notesView(){ const N = notesG(), isNew = isNewNote;
   h += SEC.dom + SEC.intr + SEC.map + SEC.pris + SEC.pnj + SEC.lieux + SEC.div + SEC.corr;
   return h; }
 /* Boutons de zoom, carte et légende (carnet et carte agrandie) */
-function mapBody(mp){ return `<div class="mapzoom"><button type="button" class="btn sm" data-mz="1" title="Zoomer" aria-label="Zoomer">+</button><button type="button" class="btn sm" data-mz="-1" title="Dézoomer" aria-label="Dézoomer">−</button>${mp.type==="region"&&mp.atlas?`<button type="button" class="btn sm" data-mz="0" title="Recentrer sur ce que tu connais" aria-label="Recentrer">⌖</button>`:""}</div>${mapSVG(mp)}</div><div class="maplg"><span><i class="lg lg-visite"></i>visité</span><span><i class="lg lg-connu"></i>connu</span><span><i class="lg lg-rumeur"></i>rumeur</span><span><i class="lg lg-here"></i>toi</span>${(mp.eaux||[]).length?`<span><i class="lg lg-eau"></i>eau</span>`:""}${sanctZones(mp).length?`<span><i class="lg lg-sanct"></i>sanctuaire</span>`:""}${(mp.reliefs||[]).some(z=>z.type==="foret"||z.type==="clairiere")?`<span><i class="lg lg-foret"></i>forêt</span>`:""}${(mp.reliefs||[]).some(z=>z.type==="montagne"||z.type==="colline")?`<span><i class="lg lg-mont"></i>relief</span>`:""}</div>`; }
+function mapBody(mp, big){ return `<div class="mapzoom"><button type="button" class="btn sm" data-mz="1" title="Zoomer" aria-label="Zoomer">+</button><button type="button" class="btn sm" data-mz="-1" title="Dézoomer" aria-label="Dézoomer">−</button>${mp.type==="region"&&mp.atlas?`<button type="button" class="btn sm" data-mz="0" title="Recentrer sur ce que tu connais" aria-label="Recentrer">⌖</button>`:""}</div>${mapSVG(mp, big ? 0 : mapPx || 260)}</div><div class="maplg"><span><i class="lg lg-visite"></i>visité</span><span><i class="lg lg-connu"></i>connu</span><span><i class="lg lg-rumeur"></i>rumeur</span><span><i class="lg lg-here"></i>toi</span>${(mp.eaux||[]).length?`<span><i class="lg lg-eau"></i>eau</span>`:""}${sanctZones(mp).length?`<span><i class="lg lg-sanct"></i>sanctuaire</span>`:""}${(mp.reliefs||[]).some(z=>z.type==="foret"||z.type==="clairiere")?`<span><i class="lg lg-foret"></i>forêt</span>`:""}${(mp.reliefs||[]).some(z=>z.type==="montagne"||z.type==="colline")?`<span><i class="lg lg-mont"></i>relief</span>`:""}</div>`; }
 /* Liste déroulante des cartes connues (carnet et carte agrandie) : un choix change la carte affichée.
    📍 suit le héros : il précède chaque carte où il se trouve, avec le lieu ; la carte la plus précise vient en premier */
 function mapSelect(M, cur, here){ const at = ([k,m])=>k===here ? 2 : m.pos && m.lieux && m.lieux[m.pos] ? 1 : 0;
@@ -5796,7 +5859,7 @@ function bigMapModal(){ const N = G.notes; if(!N || !N.big) return ""; const MU 
   if(!mp){ N.big = false; return ""; }
   return `<div class="mapmodal" role="dialog" aria-modal="true" aria-label="Carte agrandie" data-close="big"><div class="mapmodal-box"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${esc(mp.nom)} <small class="lede">${mp.lbl||MAPT[mp.type]||""}</small></h3><button type="button" class="btn sm" data-g="mapbig">Fermer</button></div>
     <div class="maptabs">${mapSelect(MU, cur, N.cur)}</div>
-    <div class="mapbox">${mapBody(mp)}</div></div>`; }
+    <div class="mapbox">${mapBody(mp, true)}</div></div>`; }
 function invView(){
   const h = G.hero, groups = {arme:[],armure:[],conso:[],objet:[]}, seen = {};
   const bag = sacCounts(), inBag = {}, bagIt = [], bagSeen = {}, sacOn = !!G.sac; let sacSkip = sacOn;
@@ -5854,7 +5917,7 @@ function rest(kind){ const camp = kind==="long" && campOk() ? {f:campFeu(), g:ca
   const c = cls(), L = G.niveau; G.repas = false; clockAdd(kind==="long" ? 480 : 60); if(kind==="long") G.lastLong = G.clock; G._restAt = G.clock; G._restMin = kind==="long" ? 480 : 60; compLeave();
   if(kind==="long"){
     if(G.aide){ G.pvmax -= G.aide; G.aide = 0; }
-    G.pv = G.pvmax; G.pvtemp = 0; G.dv = Math.min(L, (G.dv||0) + Math.max(1, Math.floor(L/2))); G.conc = null;
+    G.pv = G.pvmax; G.pvtemp = 0; G.dv = L; G.conc = null;
     for(const k in G.res) G.res[k].val = G.res[k].max; for(const k in G.slots){ G.slots[k].val = G.slots[k].max; if(G.slots[k].pmax!=null) G.slots[k].p = G.slots[k].pmax; }
     G.buffs = {}; G.used = {}; G.forme = null; G.mort = {s:0,f:0}; G.statut = "ok"; G.rimpl = 0; G.canPrepare = PREPC.includes(G.cls) || !!(mcCls() && PREPC.includes(mcCls().id)); G.prepDone = {}; G.wmChg = true;
     logJ("sys",`Repos long : PV, sorts et capacités récupérés ; dés de vie ${G.dv}/${L}.`+(G.canPrepare?" Tu peux changer tes sorts préparés (panneau de droite).":"")); lrSnap(); return;
@@ -5890,7 +5953,7 @@ window.enterGame = function(btn){
 
 /* ---------- Le maître du jeu ---------- */
 const BIBLE = spx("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");
-const BESTIAIRE = spx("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");
+const BESTIAIRE = spx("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");
 const REGLES = `Tu es le maître du jeu d'une partie de jeu de rôle EN SOLO (5e édition, SRD 5.2). Un seul joueur incarne le héros décrit plus bas.
 STYLE. Français, présent, « tu ». Ton sombre et chaleureux, détails sensoriels concrets, PNJ à la voix propre (répliques entre guillemets). Narration brève et vive, à la mesure de la scène, sauf indication contraire, sans titres ni listes. Ne décide jamais à la place du héros au-delà de son action. Termine sur une situation qui appelle une décision.
 LIBERTÉ DU JOUEUR. Fiction de dark fantasy pour adultes : le héros peut être mauvais et tenter toute action du monde du jeu, même amorale, cruelle ou criminelle (mentir, voler, menacer, faire chanter, trahir, torturer, tuer un innocent, servir un culte…). Tu ne refuses pas, ne fais pas la morale, ne sors pas de la fiction et n'adoucis rien en coulisse : tu racontes la tentative, demandes un test si l'issue est incertaine, puis montres le résultat avec franchise. Les conséquences viennent du monde et restent crédibles (peur, haine, complicité, réputation, prime, vengeance, mais aussi profit et alliés douteux). Violence âpre et concrète, sans complaisance gore. Deux limites, traitées par une ellipse sans sermon : les scènes sexuelles restent hors champ (rien de sexuel n'implique jamais un enfant), et les procédés dangereux du monde réel (poison, explosif, piratage…) restent en termes de jeu, sans recette exploitable.
@@ -5914,11 +5977,11 @@ ${BIBLE}
 ⟦ARTISANAT⟧ARTISANAT (SRD 5.2.1). Fabriquer un objet non magique exige l'outil adapté et sa maîtrise, des matières premières valant la moitié de son prix et 1 jour de 8 h par tranche de 10 po du prix (arrondi au jour supérieur ; un aide qui maîtrise l'outil divise le temps par deux). Outils : forgeron (armes de corps à corps, armures intermédiaires et lourdes, balles d'arme à feu), bricoleur (mousquet, pistolet, lanternes, serrures, pièges, menottes), herboriste (potion de soins : 25 po et 1 jour), calligraphe ou maîtrise d'Arcanes (parchemin de sort, sort préparé chaque jour : sort mineur 1 jour et 15 po, niv. 1 1 jour et 25 po, niv. 2 3 jours et 100 po, niv. 3 5 jours et 150 po, niv. 4 10 jours et 1 000 po, niv. 5 25 jours et 1 500 po). Objet magique : maîtrise d'Arcanes et de l'outil, 5 jours et 50 po (courant), 10 jours et 200 po (peu courant), 50 jours et 2 000 po (rare), moitié pour un consommable ; matières trouvées 3 fois sur 4 en ville, 1 fois sur 4 ailleurs. Le secret de la poudre appartient aux artificiers : le héros ne fabrique mousquet, pistolet ou balles qu'après avoir été formé par l'un d'eux. Fais avancer "temps" ("ellipse_jours"), retire matières et or par "effets" et ajoute l'objet fini.⟦/ARTISANAT⟧
 FORMAT DE RÉPONSE (la page lit ce JSON). La narration, puis une ligne contenant exactement ⟦META⟧, puis un unique objet JSON valide, sans bloc de code. Mets toujours "choix", "repos_ok", "temps", "terrain", "localite" et "resume" (une phrase factuelle : qui, quoi, où) ; n'ajoute les autres champs que s'ils changent, et omets ceux qui seraient null, vides ou à zéro (seule exception : "marchand":null quand le héros quitte un marchand). Exemple minimal :
 {"choix":[{"action":"Je questionne Hob sur Tobin","alignement":"Neutre bon"}],"repos_ok":["court"],"temps":{"date":"14 des Brumes","heure":"18:40","meteo":"bruine et brume"},"terrain":"ville","localite":{"nom":"Brumefer","taille":"bourg"},"resume":"Hob révèle que Tobin a été vu au campement des mineurs."}
-Champs facultatifs : "lieu" (lieu actuel), "quete" (objectif principal en une phrase), "test", "combat", "fin_combat", "effets":{"degats","soins","monnaie":{"po","pa","pc"},"xp","ajouter":[],"retirer":[]}, "armes", "armes_lieu", "repos", "faits", "objectifs", "notes", "decouvre", "marchand".
+Champs facultatifs : "lieu" (lieu actuel), "quete" (objectif principal en une phrase), "test", "combat", "fin_combat", "effets":{"degats","soins","monnaie":{"po","pa","pc"},"xp","ajouter":[],"retirer":[],"etats":{"ajouter":[{"id":"empoisonne","minutes":60,"source":"…"}],"retirer":[]}}, "armes", "armes_lieu", "repos", "faits", "objectifs", "notes", "decouvre", "marchand".
 "choix" : hors test et hors combat, une action par alignement de « CHOIX PROPOSÉS » (3 à 5), courte, concrète, à la 1re personne, adaptée à la situation, avec son "alignement" exact ; jamais vide, jamais un autre alignement.
 "test" : {"type":"competence|sauvegarde|carac","nom":"Discrétion","dd":13,"mode":"normal|avantage|desavantage","cause":"circonstance qui justifie l'avantage ou le désavantage, sinon vide","raison":"pour quoi faire"} ; "choix" est alors vide.
 INFLUENCER (règle 5.2) : quand le héros pousse un PNJ ou une créature à faire quelque chose (Persuasion, Tromperie, Intimidation, Représentation, ou Dressage pour une bête), ajoute dans "test" "influence":{"cible":"nom exact","demande":"ce qu'il demande, en quelques mots","attitude":"amicale|indifferente|hostile","int":valeur d'Intelligence de la cible} ; la page fixe le DD (15, ou l'Intelligence de la cible si elle est plus haute) et donne l'avantage si la cible est amicale, le désavantage si elle est hostile. Aucun test si la demande va dans le sens des envies de la cible (elle accepte) ou si elle lui répugne, trahit ses valeurs ou son allégeance (elle refuse) : narre directement. Après un échec, la même demande à la même cible est impossible pendant 24 h : la cible refuse sans test, seule une autre demande peut être tentée.
-⟦COMBAT⟧"combat" : {"ennemis":[{"nom":"Kobold","pv":5,"ca":12,"att":4,"deg":"1d4+2","type":"perforant","init":2,"sauv":0,"xp":25,"portee":"contact|distance","distance":9}]} ("distance" : mètres entre l'ennemi et le héros, 1.5 au contact) ; "choix" est alors vide. "fin_combat": true si les ennemis restants fuient ou se rendent.⟦/COMBAT⟧`;
+⟦COMBAT⟧"combat" : {"ennemis":[{"nom":"Kobold","pv":5,"ca":12,"att":4,"deg":"1d4+2","type":"perforant","init":2,"sauv":0,"xp":25,"portee":"contact|distance","distance":9}]} ("distance" : mètres entre l'ennemi et le héros, 1.5 au contact ; facultatif : "effet":{"etat":"agrippe|aterre|empoisonne|entrave|effraye|aveugle|charme|paralyse|etourdi|neutralise","dd":13,"ab":"con"} quand son attaque impose un état SRD 5.2 au héros (avec "ab", le héros fait une sauvegarde pour l'éviter puis à la fin de chacun de ses tours ; sans "ab", l'état s'applique au coup et "dd" est le DD pour s'en libérer) ; "res", "vuln", "imm", listes de types de dégâts SRD 5.2 auxquels la créature résiste, est vulnérable ou immunisée, à donner seulement pour une créature hors du BESTIAIRE) ; "choix" est alors vide. "fin_combat": true si les ennemis restants fuient ou se rendent.⟦/COMBAT⟧`;
 
 function invList(a){ const m = new Map(); (a||[]).forEach(x=>{ const k = String(x).trim(); if(k) m.set(k, (m.get(k)||0) + 1); }); return [...m].map(([k,n])=>n>1 ? k+" ×"+n : k); }
 /* Hors scène d'inventaire (q donné) : équipement, objets magiques ou consommables et objets que la scène évoque ; le reste dans le datalake */
@@ -5930,7 +5993,7 @@ function heroBrief(short, invQ){
   const SKIP = short ? /^(Caractéristiques|Attaques|Capacités|Ressources) :/ : null;
   return [
     `${h.nom}, ${h.peuple}, ${h.classe} niveau ${G.niveau}, historique ${h.historique}, ${h.alignement}.`,
-    `PV ${G.pv}/${G.pvmax}${G.pvtemp?` (+${G.pvtemp} temporaires)`:""}, CA ${curAC()}, état : ${G.statut==="ok"?"valide":G.statut}${G.forme?`, sous forme de ${G.forme.nom.toLowerCase()} (${G.forme.pv}/${G.forme.pvmax} PV)`:""}. XP ${G.xp}.${(()=>{ try{ return encBrief(); }catch(e){ return ""; } })()}`,
+    `PV ${G.pv}/${G.pvmax}${G.pvtemp?` (+${G.pvtemp} temporaires)`:""}, CA ${curAC()}, état : ${G.statut==="ok"?"valide":G.statut}${etatsTxt()}${G.forme?`, sous forme de ${G.forme.nom.toLowerCase()} (${G.forme.pv}/${G.forme.pvmax} PV)`:""}. XP ${G.xp}.${(()=>{ try{ return encBrief(); }catch(e){ return ""; } })()}`,
     `Caractéristiques : ${AB.map(a=>ABS[a]+" "+h.carac[a]+" ("+sg(h.mods[a])+")").join(", ")}. Maîtrise +${h.maitrise}.`,
     (()=>{ const S = subcls().filter(x=>x.ok); return S.length ? `Sous-classe : ${S.map(x=>x.cls+", "+x.nom).join(" ; ")}.` : ""; })(),
     `Compétences maîtrisées : ${h.competences.filter(c=>c.maitrise).map(c=>c.nom+" "+sg(c.bonus)).join(", ")}.`,
@@ -6052,7 +6115,7 @@ function buildLean(action, extra){ const h = G.hero, last = lastMJ().slice(-700)
 ${genreRule()}
 ${ageRule()}
 ${audRule()}${krakenRule() ? "\n"+krakenRule() : ""}${infRule() ? "\n"+infRule() : ""}
-HÉROS : ${h.nom}, ${h.peuple}, ${h.classe} niveau ${G.niveau}, PV ${G.pv}/${G.pvmax}, CA ${curAC()}, état : ${G.statut==="ok"?"valide":G.statut}.${G.niveau>20 ? ` NIVEAUX ÉPIQUES : niveau global ${G.niveau} sur ${MAXLVL} (deux classes au plus, 20 niveaux chacune). Suis la partie en cours de la BIBLE, quel que soit le niveau, avec des menaces à la mesure d'un héros de légende.` : ""}${partNote()}
+HÉROS : ${h.nom}, ${h.peuple}, ${h.classe} niveau ${G.niveau}, PV ${G.pv}/${G.pvmax}, CA ${curAC()}, état : ${G.statut==="ok"?"valide":G.statut}${etatsTxt()}.${G.niveau>20 ? ` NIVEAUX ÉPIQUES : niveau global ${G.niveau} sur ${MAXLVL} (deux classes au plus, 20 niveaux chacune). Suis la partie en cours de la BIBLE, quel que soit le niveau, avec des menaces à la mesure d'un héros de légende.` : ""}${partNote()}
 LIEU : ${G.lieu}. TEMPS : ${tempsTxt()}.
 OBJECTIFS ACTIFS :
 ${objBrief()}
@@ -7088,6 +7151,9 @@ function applyMeta(m, said){
   const ef = m.effets || {};
   if(ef.degats){ const r = roll(ef.degats); const note = hurt(r.total, ""); logJ("de",`Dégâts ${esc(ef.degats)} : ${r.detail} = <b>−${r.total} PV</b>.${note}`); }
   if(ef.soins){ const r = roll(ef.soins); const g = heal(r.total); logJ("de",`Soins ${esc(ef.soins)} : ${r.detail} = <b>+${g} PV</b>.`); }
+  { const es = ef.etats && typeof ef.etats==="object" ? ef.etats : null; if(es){ (Array.isArray(es.ajouter) ? es.ajouter : []).forEach(x=>{ const o = typeof x==="string" ? {id:x} : (x||{}); const t = etatAdd(o.id||o.etat, {src:o.source||o.src, dd:o.dd, ab:o.ab, minutes:o.minutes}); if(t) logJ("de", t.trim()); });
+    (Array.isArray(es.retirer) ? es.retirer : []).forEach(x=>{ const id = etatId(x), t = id ? etatDel(id) : ""; if(t) logJ("de", t.trim()); }); } }
+  try{ etatsTick(); }catch(er){ console.error(er); }
   { const mo = ef.monnaie && typeof ef.monnaie==="object" ? ef.monnaie : {}; const hasMo = ["po","pa","pc"].some(k=>+mo[k]);
     let d = Math.round((+mo.po||0)*CU_PO + (+mo.pa||0)*CU_PA + (+mo.pc||0) + (hasMo ? 0 : (+ef.or||0)*CU_PO));
     const sp = d<0 ? statedPay(said) : null;
@@ -7172,20 +7238,25 @@ function testChance(b, dd, mode){ const need = Math.min(21, Math.max(1, dd - b))
   return mode==="avantage" ? 1-(1-p)*(1-p) : mode==="desavantage" ? p*p : p; }
 function doTest(){
   const t = G.test; if(!t) return; const {b,label} = checkBonus(t.type, t.nom);
-  const mode = t.mode==="avantage"||t.mode==="desavantage" ? t.mode : "normal";
+  const tA = t.mode==="avantage" ? ["MJ"] : [], tD = t.mode==="desavantage" ? ["MJ"] : [], isSave = t.type==="sauvegarde";
+  if(!isSave && (hasE("empoisonne") || hasE("effraye"))) tD.push("état"); if(isSave && /^dex/.test(norm(t.nom)) && hasE("entrave")) tD.push("état Entravé");
+  const mode = modeOf(tA, tD);
   let d = d20(mode), extra = 0, xtxt = "";
   if(G.buffs.beni && t.type==="sauvegarde"){ const r = roll("1d4"); extra = r.total; xtxt = ` + ${r.total} (bénédiction)`; }
   { const sk = /^comp/.test(norm(t.type)) && G.hero.competences.find(c=>norm(c.nom)===norm(t.nom)); if(sk && sk.maitrise && hasC("roublard",11) && d.r<10){ d = Object.assign({}, d, {txt:d.txt+" → 10, talent fiable", r:10}); } }
-  { const ind = G.res["Indomptable"]; if(t.type==="sauvegarde" && ind && ind.val>0 && d.r + b + extra < t.dd){ ind.val--; const d2 = d20(mode); logJ("de", `Indomptable : la sauvegarde ratée (${d.r}) est relancée.`); d = d2; } }
+  if(d.r + b + extra < t.dd){ const ir = inspReroll(d, mode); if(ir) d = ir; }
+  { const ind = G.res["Indomptable"]; if(t.type==="sauvegarde" && ind && ind.val>0 && d.r + b + extra < t.dd){ ind.val--; const d2 = d20(mode), il = gclv("guerrier"); logJ("de", `Indomptable : la sauvegarde ratée (${d.r}) est relancée, + ${il} (niveau de guerrier).`); d = d2; extra += il; xtxt += ` + ${il} (indomptable)`; } }
   let tot = d.r + b + extra, ok = tot >= t.dd, fate = "";
   { const fr = G.res["Faveur du destin"]; if(!ok && fr && fr.val>0 && tot + 8 >= t.dd){ fr.val--; const dv = roll("2d4").total; tot += dv; ok = tot >= t.dd; fate = ` + ${dv} (faveur du destin)`; } }
+  if(t.type==="sauvegarde" && /^(for|dex)/.test(norm(t.nom)) && ["paralyse","etourdi","petrifie"].some(hasE)){ ok = false; fate += " (ratée d'office : tu es hors d'état d'agir)"; }
   logJ("de", `${esc(label)} : d20 (${d.txt}) ${sg(b)}${xtxt}${fate} = <b>${tot}</b> contre DD ${t.dd} → <b>${ok?"réussite":"échec"}</b>${d.r===20?" (20 naturel)":d.r===1?" (1 naturel)":""}`);
   G.test = null; justTested = t.nom;
   if(t.inf && !ok){ infRefus().push({cible:t.inf.cible, demande:t.inf.demande, at:G.clock||0}); logJ("sys", `${esc(t.inf.cible)} refuse : pas de nouvel essai de cette demande avant 24 h.`); }
   mj(`Résultat du test de ${label} (${t.raison||"action en cours"}) : ${tot} contre DD ${t.dd}, ${ok?"RÉUSSITE":"ÉCHEC"}${d.r===20?" éclatante":d.r===1?" cuisante":""}.${t.inf && !ok ? ` Influencer raté : ${t.inf.cible} refuse ; la même demande lui est impossible pendant 24 h.` : ""} Raconte la conséquence.`, null);
 }
 function deathSave(){
-  const r0 = d20("normal").r, bl = (r0>1 && r0<20) ? bless() : {v:0,t:""}, r = r0===1||r0===20 ? r0 : Math.min(19, r0+bl.v); let t = `Jet contre la mort : d20 = <b>${r0}</b>${bl.t} → `;
+  let d0 = d20("normal"); if(d0.r<10){ const ir = inspReroll(d0, "normal"); if(ir) d0 = ir; }
+  const r0 = d0.r, bl = (r0>1 && r0<20) ? bless() : {v:0,t:""}, r = r0===1||r0===20 ? r0 : Math.min(19, r0+bl.v); let t = `Jet contre la mort : d20 = <b>${r0}</b>${d0.ds && d0.txt!==String(r0) ? " ("+d0.txt+")" : ""}${bl.t} → `;
   if(r===20){ G.pv = 1; G.statut = "ok"; G.mort = {s:0,f:0}; t += "tu reprends connaissance avec 1 PV !"; }
   else if(r===1){ G.mort.f += 2; t += "deux échecs."; }
   else if(r>=10){ G.mort.s++; t += `réussite (${G.mort.s}/3).`; }
@@ -7422,10 +7493,10 @@ function compAttack(){ if(!compFight()) return; const p = G.compagnon, al = G.co
   let t = `${esc(p.nom)} attaque ${esc(e.nom)}${first && T.k==="first" ? ` (${esc(T.n)})` : ""} : d20 (${a2==null ? r : a1+" / "+a2+", avantage"}) ${sg(p.att - compMalus())}${compMalus()?" (faim, fatigue)":""} = <b>${tot}</b> contre CA ${e.ca} → <b>${crit?"critique !":hit?"touché":"raté"}</b>`;
   if(hit){ const dm = roll(crit ? critExpr(p.deg) : p.deg); let n = dm.total, xt = "";
     if(first && T.k==="first" && T.dmg){ const x = roll(crit ? critExpr(T.dmg) : T.dmg); n += x.total; xt += ` + ${x.detail} (${esc(T.n.toLowerCase())})`; }
-    if(T.k==="venom"){ const sv = saveFoe(e, 11), x = roll("2d6"), v = sv.ok ? Math.floor(x.total/2) : x.total; n += v; xt += ` + ${x.detail}${sv.ok?" ÷ 2":""} poison (sauvegarde ${sv.v} contre DD 11)`; }
+    if(T.k==="venom"){ const sv = saveFoe(e, 11, false, {ab:"con"}), x = roll("2d6"), v = sv.ok ? Math.floor(x.total/2) : x.total; n += v; xt += ` + ${x.detail}${sv.ok?" ÷ 2":""} poison (sauvegarde ${sv.v} contre DD 11)`; }
     t += `, ${dm.detail}${xt} = <b>${n}</b> ${esc(p.type)}.`;
     if(T.k==="grab" && n < e.pv){ c.compGrab = e.id; t += ` ${esc(T.n)} : ${esc(e.nom)} est entravé.`; }
-    t += dmgToFoe(e, n); } else t += ".";
+    t += dmgToFoe(e, n, p.type); } else t += ".";
   clog(t); }
 function compHit(e){ const p = G.compagnon, r = 1+rand(20), tot = r + e.att, crit = r===20, hit = crit || (r!==1 && tot>=p.ca);
   if(e.portee!=="distance") e.contact = true;
@@ -7477,7 +7548,7 @@ const CSP = {
  "Sommeil":{k:"sommeil",d:"5d8",niv:1,up:"2d8"},
  "Immobilisation de personne":{k:"etat",niv:2,etat:"paralyse"}, "Motif hypnotique":{k:"etat",niv:3,etat:"fascine",multi:1}, "Peur":{k:"etat",niv:3,etat:"fui",multi:1},
  "Toucher du vampire":{k:"vamp",d:"3d6",t:"nécrotique",niv:3,up:"1d6"},
- "Soins":{k:"soin",d:"1d8",niv:1,up:"1d8"}, "Mot de guérison":{k:"soin",d:"1d4",niv:1,bonus:1,up:"1d4"},
+ "Soins":{k:"soin",d:"2d8",niv:1,up:"2d8"}, "Mot de guérison":{k:"soin",d:"2d4",niv:1,bonus:1,up:"2d4"},
  "Prière de guérison":{k:"soin",d:"2d8",niv:2,up:"1d8"}, "Mot de guérison de groupe":{k:"soin",d:"1d4",niv:3,bonus:1,up:"1d4"},
  "Aide":{k:"aide",niv:2},
  "Bénédiction":{k:"buff",niv:1,buff:"beni",txt:"Bénédiction : +1d4 à tes attaques et sauvegardes pendant le combat."},
@@ -7531,12 +7602,12 @@ function aoeTargets(name, zone){ const z = zone || AOE[name]; const al = G.comba
   const c = targets(1)[0]; if(!c) return []; const d0 = foeD(c);
   return [c, ...al.filter(e=>e!==c && Math.abs(foeD(e)-d0) <= z[1])]; }
 function aoeTxt(name, tg, zone){ const z = zone || AOE[name]; if(!z) return ""; return ` [zone : ${z[2]}${z[0]==="pt"?" autour de "+(tg[0]?esc(tg[0].nom):"la cible"):""} ; ${tg.length} ennemi${tg.length>1?"s":""} pris${tg.length>1?"":""} dedans]`; }
-function clearCombatBuffs(){ try{ if((G.buffs && G.buffs.rage) || (G.emp && G.emp.rage)) empRageFin(); }catch(e){ console.error(e); } if(G.compagnon && G.compagnon.pv<=0) G.compagnon.pv = 1; try{ allyAfter(); }catch(e){} ["temer","rage","beni","foi","esquive","faveur","marque","malef","sacree","armeSpi","gardiens","hate","cache","radieuse","ecorce","armeMag"].forEach(k=>delete G.buffs[k]); if(G.conc && (G.conc.buff[0]==="@" || !G.buffs[G.conc.buff])) G.conc = null; opt = {...OPT0}; sel = []; }
-const BEST_MAP = (()=>{ const o = {}; BESTIAIRE.split("\n")[1].split(/\s*;\s*/).forEach(x=>{ const m = x.trim().replace(/\.$/,"").match(/^(.*?) CA (\d+) PV (\d+) att ([+-]\d+) (\S+) (\S+) init ([+-]\d+) sauv ([+-]\d+) XP (\d+)$/);
-  if(m) o[nk(m[1].split(",")[0])] = {ca:+m[2], pv:+m[3], att:+m[4], deg:m[5], type:m[6], init:+m[7], sauv:+m[8], xp:+m[9]}; }); [["jaguar","panthere"],["panthere des neiges","panthere"],["boa","serpent constricteur"],["mamba vert","serpent venimeux geant"],["crotale diamantin","serpent venimeux geant"],["vipere","serpent venimeux geant"],["corvin","corvin haste"],["sevrane","sevrane l ourdisseuse"],["mere brume","mere brume affaiblie"],["snik","snik"],["grondin","ogre"]].forEach(([a,b])=>{ if(o[b]) o[a] = o[b]; });
+function clearCombatBuffs(){ try{ const et = etatsFinCombat(); if(et) logJ("sys", et.trim()); }catch(e){ console.error(e); } try{ if((G.buffs && G.buffs.rage) || (G.emp && G.emp.rage)) empRageFin(); }catch(e){ console.error(e); } if(G.compagnon && G.compagnon.pv<=0) G.compagnon.pv = 1; try{ allyAfter(); }catch(e){} ["temer","rage","beni","foi","esquive","faveur","marque","malef","sacree","armeSpi","gardiens","hate","cache","radieuse","ecorce","armeMag"].forEach(k=>delete G.buffs[k]); if(G.conc && (G.conc.buff[0]==="@" || !G.buffs[G.conc.buff])) G.conc = null; opt = {...OPT0}; sel = []; }
+const BEST_MAP = (()=>{ const o = {}; BESTIAIRE.split("\n")[1].split(/\s*;\s*/).forEach(x=>{ const m = x.trim().replace(/\.$/,"").match(/^(.*?) CA (\d+) PV (\d+) att ([+-]\d+) (\S+) (\S+) init ([+-]\d+) sauv ([+-]\d+) XP (\d+)(?: (.*))?$/);
+  if(m) o[nk(m[1].split(",")[0])] = Object.assign({ca:+m[2], pv:+m[3], att:+m[4], deg:m[5], type:m[6], init:+m[7], sauv:+m[8], xp:+m[9]}, dmgTags(m[10])); }); [["jaguar","panthere"],["panthere des neiges","panthere"],["boa","serpent constricteur"],["mamba vert","serpent venimeux geant"],["crotale diamantin","serpent venimeux geant"],["vipere","serpent venimeux geant"],["corvin","corvin haste"],["sevrane","sevrane l ourdisseuse"],["mere brume","mere brume affaiblie"],["snik","snik"],["grondin","ogre"]].forEach(([a,b])=>{ if(o[b]) o[a] = o[b]; });
   NOTABLES.forEach(r=>{ const c = r[10], x = {ca:r[5], pv:r[6], att:c[0], deg:c[1], type:c[2], init:c[3], sauv:c[4], xp:c[5], portee:c[6], not:1}, k = notK(r); o[k] = x; r[11].filter(a=>k.split(" ").includes(nk(a))).forEach(a=>{ if(!o[nk(a)]) o[nk(a)] = x; }); }); return o; })();
 /* Budget d'une rencontre en solo = seuil « moyen » du DMG pour un personnage, niveaux 1 à 20 */
-const BUDGET = {1:50, 2:100, 3:150, 4:250, 5:500, 6:600, 7:750, 8:900, 9:1100, 10:1200, 11:1600, 12:2000, 13:2200, 14:2500, 15:2800, 16:3200, 17:3900, 18:4200, 19:4900, 20:5700};
+const BUDGET = {1:50, 2:100, 3:150, 4:250, 5:500, 6:600, 7:750, 8:1000, 9:1300, 10:1600, 11:1900, 12:2200, 13:2600, 14:2900, 15:3300, 16:3800, 17:4500, 18:5000, 19:5500, 20:6400};
 /* Au-delà du niveau 20, le budget de rencontre continue de croître (+10 % par niveau global) */
 function budgetOf(n){ n = Math.max(1, Math.min(MAXLVL, Math.floor(n||1))); return n<=20 ? BUDGET[n] : Math.round(BUDGET[20] * Math.pow(1.1, n-20)); }
 function foeSanitize(list){ const L = Math.max(1, Math.min(20, G.niveau||1)), bud = budgetOf(G.niveau); let maxKnown = 0;
@@ -7555,8 +7626,9 @@ function foeSanitize(list){ const L = Math.max(1, Math.min(20, G.niveau||1)), bu
   if(cut) logJ("sys", `Rencontre ramenée au budget de ton niveau : ${cut} adversaire(s) en moins.`);
   return out; }
 function startCombat(list, so={}){ try{ refreshGear(); }catch(e){}
-  const ennemis = foeSanitize(list).map((e,i)=>({id:"e"+i, nom:String(e.nom||"Adversaire"), pv:Math.max(1,+e.pv||7), pvmax:Math.max(1,+e.pv||7), ca:+e.ca||12, att:+e.att||3, deg:String(e.deg||"1d6"), type:String(e.type||"contondant"), init:+e.init||0, sauv:+e.sauv||0, xp:Math.max(0, e.xp===0 || e.xp==="0" ? 0 : (+e.xp||25)), etat:"ok", portee:e.portee==="distance"?"distance":"contact", contact:(+e.distance>0 && +e.distance<=1.5), dist:Math.max(1.5, Math.min(120, +e.distance || (e.portee==="distance"?18:9)))}));
-  const hi = d20("normal"); const iniB = checkBonus("competence","initiative").b, hInit = hi.r + iniB;
+  const ennemis = foeSanitize(list).map((e,i)=>({id:"e"+i, nom:String(e.nom||"Adversaire"), pv:Math.max(1,+e.pv||7), pvmax:Math.max(1,+e.pv||7), ca:+e.ca||12, att:+e.att||3, deg:String(e.deg||"1d6"), type:String(e.type||"contondant"), init:+e.init||0, sauv:+e.sauv||0, res:dmgList(e.res), vuln:dmgList(e.vuln), imm:dmgList(e.imm), etatHit:foeEtat(e.effet), xp:Math.max(0, e.xp===0 || e.xp==="0" ? 0 : (+e.xp||25)), etat:"ok", portee:e.portee==="distance"?"distance":"contact", contact:(+e.distance>0 && +e.distance<=1.5), dist:Math.max(1.5, Math.min(120, +e.distance || (e.portee==="distance"?18:9)))}));
+  const iA = [], iD = []; if(so.foeFirst) iD.push("surpris"); if(heroIncap()) iD.push("neutralisé"); if(hasE("invisible")) iA.push("invisible"); if(hasC("barbare",7)) iA.push("instinct sauvage");
+  const iM = modeOf(iA, iD), hi = d20(iM); const iniB = checkBonus("competence","initiative").b, hInit = hi.r + iniB;
   G.wmChg = false; { const fr = G.res && G.res["Faveur du destin"]; if(fr) fr.val = fr.max; }
   G.combat = {ennemis, round:1, log:[], act:false, bon:false, hit:false, snk:false, colos:false, atkLeft:0, flurry:false};
   G.combat.amical = so.amical ? 1 : 0;
@@ -7567,16 +7639,27 @@ function startCombat(list, so={}){ try{ refreshGear(); }catch(e){}
   sel = []; opt = {...OPT0};
   logJ("sys","Combat !"); if(G.combat.lant) clog(`🏮 La lanterne de cuivre pulse d'un vert malade : Veilleurs et cultistes ont +${LANT_BON} à leurs attaques et à leurs sauvegardes tant qu'elle brûle.`);
   { const ib = G.res["Inspiration bardique"]; if(ib && hasC("barde",20) && ib.val<1){ ib.val = 1; logJ("de","Inspiration supérieure : tu regagnes une Inspiration bardique."); } const ki = G.res["Ki"]; if(ki && hasC("moine",20) && ki.val<1){ ki.val = Math.min(ki.max, 4); logJ("de","Perfection : tu regagnes 4 points de ki."); } }
-  clog(`Initiative : toi d20 (${hi.txt}) ${sg(iniB)} = <b>${hInit}</b>`);
+  clog(`Initiative : toi d20 (${hi.txt}${advWhy({A:iA, D:iD, mode:iM})}) ${sg(iniB)} = <b>${hInit}</b>`);
   const first = [];
-  ennemis.forEach(e=>{ const r = 1+rand(20)+e.init; e.ini = r; if(so.foeFirst || (!so.heroFirst && r>hInit)) first.push(e); });
+  ennemis.forEach(e=>{ const a = 1+rand(20), r = (so.heroFirst ? Math.min(a, 1+rand(20)) : a) + e.init; e.ini = r; if(r>hInit) first.push(e); });   /* surpris (heroFirst) : désavantage à l'initiative */
   if(G.compagnon && G.compagnon.monte){ G.compagnon.monte = false; clog(`Tu sautes à terre pour combattre.`); }
   if(G.compagnon && G.compagnon.pv>0){ if(compFight()) G.compagnon.fat = (G.compagnon.fat||0) + 1; clog(compFight() ? `${esc(G.compagnon.nom)} se jette dans la mêlée à tes côtés.` : (G.compagnon.dress||0)<1 ? `${esc(G.compagnon.nom)}, pas encore dressé au combat, se tient à l'écart.` : `${esc(G.compagnon.nom)}, trop ${compState().faim>=2?"affamé":"épuisé"} pour combattre, se tient à l'écart.`); }
   try{ allyStart(); }catch(er){ console.error(er); }
   clog("Ennemis : "+ennemis.map(e=>`${esc(e.nom)} ${e.ini}`).join(", "));
-  if(first.length){ clog(so.foeFirst ? "Surprise : la bête frappe avant toi." : "Ils sont plus rapides que toi."); enemyPhase(first); if(milJailCheck()) return; if(G.statut==="mort") setTimeout(endGame,0); }
+  if(so.heroFirst) clog("Tes adversaires sont surpris : désavantage à leur initiative."); if(so.foeFirst) clog("Surprise : tu as le désavantage à l'initiative.");
+  if(first.length){ clog("Ils sont plus rapides que toi."); enemyPhase(first); if(milJailCheck()) return; if(G.statut==="mort") setTimeout(endGame,0); }
 }
-function dmgToFoe(e, n){
+/* Types de dégâts SRD 5.2 et défenses des adversaires : immunité (0), puis résistance (÷ 2, arrondi inférieur), puis vulnérabilité (× 2) */
+function dmgTypes(){ return ["acide","contondant","feu","force","foudre","froid","nécrotique","perforant","poison","psychique","radiant","tonnerre","tranchant"]; }   /* fonction : appelée dès le chargement (BEST_MAP) */
+function dmgType(t){ const n = norm(t); return dmgTypes().find(x=>norm(x)===n) || null; }
+function dmgList(v){ return [...new Set((Array.isArray(v) ? v : String(v||"").split(/[\/,;]+/)).map(dmgType).filter(Boolean))]; }
+function dmgTags(t){ const o = {}; String(t||"").replace(/\b(res|vuln|imm) (\S+)/g, (m, k, v)=>{ o[k] = dmgList(v); return m; }); return o; }
+function dmgAdj(e, n, ty){ const t = dmgType(ty); if(!t || !(n>0)) return {n, txt:""};
+  if((e.imm||[]).includes(t)) return {n:0, txt:` ${esc(e.nom)} est immunisé (${t}) : <b>0</b>.`};
+  let m = n; const w = []; if((e.res||[]).includes(t)){ m = Math.floor(m/2); w.push("résistance"); } if((e.vuln||[]).includes(t)){ m *= 2; w.push("vulnérabilité"); }
+  return {n:m, txt: w.length ? ` ${esc(e.nom)} : ${w.join(" puis ")} (${t}), ${n} → <b>${m}</b>.` : ""}; }
+function dmgToFoe(e, n, ty){ if(e.etat==="mort") return ""; const a = dmgAdj(e, n, ty); return a.txt + dmgToFoeRaw(e, a.n); }
+function dmgToFoeRaw(e, n){
   if(e.etat==="mort") return "";
   if(e.etat==="coma"){ if(n<=0) return ""; e.etat = "mort"; e.pv = 0; try{ const nom = notNom(e.nom); if(nom) notKill(nom, true); }catch(er){} return ` <b>Tu achèves ${esc(e.nom)}</b>, sans défense dans le coma.`; }
   e.pv = Math.max(0, e.pv-n);
@@ -7599,8 +7682,11 @@ function advFor(e, o={}){
   foeFix(e); if(e.aterre) (o.melee ? A : D).push(o.melee ? "cible à terre" : "cible à terre, tir à distance");
   if(e.trace) A.push("cible illuminée par l'éclair traçant");
   if(e.vex!=null && G.combat && G.combat.round<=e.vex+1) A.push("ouverture");
-  if(G.buffs.cache) A.push("tu es caché"); if(G.buffs.insp) A.push("inspiration héroïque");
+  if(G.buffs.cache) A.push("tu es caché");
   if(o.reckless) A.push("attaque téméraire");
+  if(hasE("invisible")) A.push("tu es invisible");
+  ["aveugle","empoisonne","effraye","entrave","aterre"].forEach(k=>{ if(hasE(k)) D.push("état " + ETATS[k][0]); });
+  if(hasE("agrippe") && norm(G.etats.agrippe.src) && norm(G.etats.agrippe.src)!==norm(e.nom)) D.push("agrippé par un autre adversaire");
   if(!o.melee && engaged()) D.push("tir à distance au contact d'un ennemi");
   if(o.enc){ try{ if(encHeavy()) D.push("charge trop lourde"); }catch(er){} }
   { const ct = compTalAdv(e, o); if(ct) A.push(ct); }
@@ -7635,27 +7721,29 @@ function twfPanel(){ if(!G || !G.build || !Array.isArray(G.inv) || G.forme) retu
 function nickOk(){ const c = G.combat; return !!c && !G.forme && c.nickR!==c.round && (G.hero.attaques||[]).some(a=>a.mast==="coup" && atkHeld(a)); }
 /* Maîtrise des armes : effet de la propriété après le jet d'attaque */
 function wmApply(a, e, r, c){ const h = G.hero, k = a.mast, m = (h.mods||{})[a.ab || atkAb(a)] || 0; let t = "";
-  if(!r.hit){ if(k==="ecorchure" && m>0 && r.d.txt!=="—" && e.etat!=="mort"){ t += ` Écorchure : l'arme frôle ${esc(e.nom)}, <b>${m}</b> ${a.t}.` + dmgToFoe(e, m); } return t; }
+  if(!r.hit){ if(k==="ecorchure" && m>0 && r.d.txt!=="—" && e.etat!=="mort"){ t += ` Écorchure : l'arme frôle ${esc(e.nom)}, <b>${m}</b> ${a.t}.` + dmgToFoe(e, m, a.t); } return t; }
   if(k==="enchainement"){ if(c.cleaveR===c.round || /munitions|lancer/i.test(a.p||"")) return t; const e2 = c.ennemis.find(x=>x!==e && active(x) && x.contact && x.etat!=="coma"); if(!e2) return t; c.cleaveR = c.round;
     const r2 = attackRoll(e2, atkHit(a, false), a.n+" (enchaînement)", {melee:true, enc:true}); t += ` ${r2.txt}`;
-    if(r2.hit){ const die = String(a.dmg).split(" ")[0], neg = Math.min(0, m), dm = roll(r2.crit ? critExpr(die) : die), n = Math.max(0, dm.total + neg); t += `, ${dm.detail}${neg ? " "+sg(neg) : ""} = <b>${n}</b> ${a.t}, sans modificateur.` + dmgToFoe(e2, n); } else t += ".";
+    if(r2.hit){ const die = String(a.dmg).split(" ")[0], neg = Math.min(0, m), dm = roll(r2.crit ? critExpr(die) : die), n = Math.max(0, dm.total + neg); t += `, ${dm.detail}${neg ? " "+sg(neg) : ""} = <b>${n}</b> ${a.t}, sans modificateur.` + dmgToFoe(e2, n, a.t); } else t += ".";
     return t; }
   if(e.etat==="mort" || e.etat==="coma" || e.etat==="fui") return t;
   if(k==="sape"){ e.sape = c.round; t += ` Sape : ${esc(e.nom)} aura le désavantage à sa prochaine attaque.`; }
   else if(k==="ouverture"){ e.vex = c.round; t += ` Ouverture : avantage à ta prochaine attaque contre ${esc(e.nom)}.`; }
   else if(k==="ralentissement"){ e.lent = c.round; t += ` Ralentissement : la vitesse de ${esc(e.nom)} baisse de 3 m jusqu'à ton prochain tour.`; }
   else if(k==="repousser"){ if(wmBig(e)) t += ` Repousser : ${esc(e.nom)} est trop massif pour reculer.`; else { e.contact = false; e.dist = 4.5; t += ` Repousser : <b>${esc(e.nom)} recule à 4,5 m</b>.`; } }
-  else if(k==="renversement" && !e.aterre){ const dc = 8 + m + (h.maitrise||2), sv = saveFoe(e, dc); if(sv.v===99) return t; if(!sv.ok) e.aterre = true; t += ` Renversement : sauvegarde de Constitution ${sv.v} contre DD ${dc} → ${sv.ok ? "il garde l'équilibre" : `<b>${esc(e.nom)} tombe à terre</b>`}.`; }
+  else if(k==="renversement" && !e.aterre){ const dc = 8 + m + (h.maitrise||2), sv = saveFoe(e, dc, false, {ab:"con"}); if(sv.v===99) return t; if(!sv.ok) e.aterre = true; t += ` Renversement : sauvegarde de Constitution ${sv.v} contre DD ${dc} → ${sv.ok ? "il garde l'équilibre" : `<b>${esc(e.nom)} tombe à terre</b>`}.`; }
   return t; }
 function attackRoll(e, bonus, label, o={}){
+  if(hasE("charme") && norm(G.etats.charme.src)===norm(e.nom)) return {d:{r:1, txt:"—"}, tot:0, crit:false, hit:false, mode:"normal", txt:`État Charmé : tu ne peux pas attaquer ${esc(e.nom)}.`};
   { const sb = sanctBlock(e); if(sb && !sb.ok) return {d:{r:1, txt:"—"}, tot:0, crit:false, hit:false, mode:"normal", txt:sb.txt}; if(sb) clog(sb.txt); }
   const R = advFor(e, o), mode = R.mode;
-  if(G.buffs.cache) delete G.buffs.cache; if(G.buffs.insp) delete G.buffs.insp;
+  if(G.buffs.cache) delete G.buffs.cache;
   if(e.trace) delete e.trace; if(e.vex!=null) delete e.vex;
-  const d = d20(mode), bl = bless(); const tot = d.r + bonus + bl.v;
+  let d = d20(mode); const bl = bless(); let tot = d.r + bonus + bl.v;
   let crit = d.r >= (o.critMin||20), hit = crit || (d.r!==1 && tot>=e.ca);
+  if(!hit){ const ir = inspReroll(d, mode); if(ir){ d = ir; tot = d.r + bonus + bl.v; crit = d.r >= (o.critMin||20); hit = crit || (d.r!==1 && tot>=e.ca); } }
   if(o.melee && !o.noMove) e.contact = true;
-  if(hit && o.melee && (e.etat==="endormi"||e.etat==="paralyse")) crit = true;
+  if(hit && foeD(e)<=1.5 && (e.etat==="endormi"||e.etat==="paralyse")) crit = true;   /* SRD 5.2 : critique automatique à 1,5 m, quelle que soit l'attaque */
   return {d, tot, crit, hit, mode, txt:`${label} contre ${esc(e.nom)} : d20 (${d.txt}${advWhy(R)}) ${sg(bonus)}${bl.t} = <b>${tot}</b> contre CA ${e.ca} → <b>${crit?"coup critique !":hit?"touché":"raté"}</b>`};
 }
 function advPanel(){
@@ -7703,14 +7791,14 @@ function weaponAttack(i, kind){
     const gwf = !beast && melee && /deux mains/i.test(a.n+" "+(a.p||"")) && heroStyles().includes("Arme à deux mains");
     let dm = roll(r.crit ? critExpr(base) : base, gwf ? 2 : 0), savT = "";
     if(!beast && c.savR!==c.round && (h.dons_origine||[]).includes("Attaquant sauvage")){ const d2 = roll(r.crit ? critExpr(base) : base, gwf ? 2 : 0); c.savR = c.round; savT = ` (attaquant sauvage : ${dm.total} et ${d2.total}, tu gardes ${Math.max(dm.total, d2.total)})`; if(d2.total > dm.total) dm = d2; }
-    let tot = dm.total, dt = dm.detail + (gwf ? " (1 et 2 relancés)" : "") + savT; { const xd=(String(base).match(/d\d+/)||[])[0]; if(xd && r.crit && melee && !beast && G.race==="demi-orc" && !(G.build && G.build.bg52)){ const sv=roll("1"+xd); tot+=sv.total; dt+=" + "+sv.detail.replace(/^\+ /,"")+" (attaques sauvages)"; } }
+    let tot = dm.total, dt = dm.detail + (gwf ? " (1 et 2 comptés 3)" : "") + savT; { const xd=(String(base).match(/d\d+/)||[])[0]; if(xd && r.crit && melee && !beast && G.race==="demi-orc" && !(G.build && G.build.bg52)){ const sv=roll("1"+xd); tot+=sv.total; dt+=" + "+sv.detail.replace(/^\+ /,"")+" (attaques sauvages)"; } }
     if(r.crit && melee && !beast && hasC("barbare",9)){ const xd = (String(base).match(/d\d+/)||[])[0]; if(xd){ const nb = hasC("barbare",17) ? 3 : hasC("barbare",13) ? 2 : 1; const bc = roll(nb+xd); tot += bc.total; dt += " + "+bc.detail.replace(/^\+ /,"")+" (critique brutal)"; } }
     extras.forEach(([x,l])=>{ const rr = roll(r.crit && /d/.test(x) ? critExpr(x) : x); tot += rr.total; dt += ` + ${rr.detail.replace(/^\+ /,"")} (${l})`; });
-    t += `, dégâts ${dt} = <b>${tot}</b> ${a.t}.` + dmgToFoe(e, tot);
+    t += `, dégâts ${dt} = <b>${tot}</b> ${a.t}.` + dmgToFoe(e, tot, a.t);
     if(e.etat!=="mort"){
       if(hasC("moine",5) && opt.stun && melee && !beast && (e.etat==="paralyse"||e.etat==="etourdi")){ t += ` ${esc(e.nom)} est déjà neutralisé : pas de frappe étourdissante.`; opt.stun = false; }
-      if(hasC("moine",5) && opt.stun && melee && !beast){ const k = G.res["Ki"]; if(k && k.val>0){ k.val--; const dc = 8+h.maitrise+h.mods.sag; const sv = 1+rand(20)+e.sauv; if(sv<dc){ e.etat = "etourdi"; t += ` Frappe étourdissante : ${sv} contre DD ${dc}, <b>${esc(e.nom)} est étourdi</b>.`; } else t += ` Frappe étourdissante : ${esc(e.nom)} résiste (${sv}).`; } opt.stun = false; }
-      if(kind==="bonus" && c.flurry && hasC("moine",3)){ const dc = 8+h.maitrise+h.mods.sag; const sv = 1+rand(20)+e.sauv; if(sv<dc && !e.aterre){ e.aterre = true; t += ` Main ouverte : <b>${esc(e.nom)} tombe à terre</b>.`; } }
+      if(hasC("moine",5) && opt.stun && melee && !beast){ const k = G.res["Ki"]; if(k && k.val>0){ k.val--; const dc = 8+h.maitrise+h.mods.sag; const sv = saveFoe(e, dc, false, {ab:"con", zone:true}); if(!sv.ok){ e.etat = "etourdi"; t += ` Frappe étourdissante : ${sv.v} contre DD ${dc}, <b>${esc(e.nom)} est étourdi</b>.`; } else t += ` Frappe étourdissante : ${esc(e.nom)} résiste (${sv.v}).`; } opt.stun = false; }
+      if(kind==="bonus" && c.flurry && hasC("moine",3)){ const dc = 8+h.maitrise+h.mods.sag; const sv = saveFoe(e, dc, false, {ab:"dex", zone:true}); if(!sv.ok && !e.aterre){ e.aterre = true; t += ` Main ouverte : <b>${esc(e.nom)} tombe à terre</b>.`; } }
     }
   } else t += ".";
   if(!beast && a.mast) t += wmApply(a, e, r, c);
@@ -7731,11 +7819,16 @@ function bonusAttack(kind){
 function spiritAttack(){
   const e = targets(1)[0]; if(!e) return; const h = G.hero; const m = Math.max(0, h.mods[h.sorts?h.sorts.carac:"sag"]);
   const r = attackRoll(e, spellAtk("Arme spirituelle"), "Arme spirituelle", {melee:true, noMove:true}); let t = r.txt;
-  if(r.hit){ const dm = roll((r.crit?"2d8":"1d8")+"+"+m); const hx = hexDmg(e, r.crit); t += `, ${dm.detail} = <b>${dm.total}</b> force${hx.txt}.` + dmgToFoe(e, dm.total+hx.n); } else t += ".";
+  if(r.hit){ const dm = roll((r.crit?"2d8":"1d8")+"+"+m); const hx = hexDmg(e, r.crit); t += `, ${dm.detail} = <b>${dm.total}</b> force${hx.txt}.` + dmgToFoe(e, dm.total+hx.n, "force"); } else t += ".";
   clog(t);
 }
 function markUsed(name){ G.used = G.used || {}; G.used[name] = (G.used[name]||0) + 1; }
-function saveFoe(e, dc, pts){ { const sb = sanctBlock(e); if(sb){ clog(sb.txt); if(!sb.ok) return {v:99, ok:true}; } } let r = 1+rand(20); if(pts){ const r2 = 1+rand(20); r = Math.min(r, r2); } return {v:r+e.sauv, ok:r+e.sauv>=dc}; }
+/* Sauvegarde d'un adversaire (SRD 5.2) : seul jet de sauvegarde des ennemis. pts : désavantage (Sort intensifié…).
+   o.ab : caractéristique ("for", "dex", "con", "sag"…) ; paralysé, étourdi ou inconscient, il rate d'office ses sauvegardes de Force et de Dextérité.
+   o.zone : effet de zone ou qui ne le vise pas, Sanctuaire ne s'applique pas. */
+function saveFoe(e, dc, pts, o={}){ if(!o.zone){ const sb = sanctBlock(e); if(sb){ clog(sb.txt); if(!sb.ok) return {v:99, ok:true}; } }
+  if((o.ab==="for" || o.ab==="dex") && ["paralyse","etourdi","endormi","coma"].includes(e.etat)) return {v:"échec d'office", ok:false, auto:true};
+  let r = 1+rand(20); if(pts){ const r2 = 1+rand(20); r = Math.min(r, r2); } return {v:r+e.sauv, ok:r+e.sauv>=dc}; }
 function hexDmg(e, crit){ let n = 0, txt = "";
   if(G.buffs.malef===e.id){ const r = roll(crit?critExpr("1d6"):"1d6"); n += r.total; txt += ` + ${r.detail.replace(/^\+ /,"")} nécrotique (maléfice)`; }
   if(G.buffs.embrase && G.combat && !G.combat.radUsed){ G.combat.radUsed = true; n += G.hero.maitrise; txt += ` + ${G.hero.maitrise} feu (embrasement)`; }
@@ -7784,23 +7877,23 @@ function castSpell(name, free){
       const beams = name==="Décharge occulte" ? 1 + (L>=5?1:0) + (L>=11?1:0) + (L>=17?1:0) : 1;
       const tg = targets().slice(0, beams); for(let i=0;i<beams;i++){ const e = tg.filter(x=>x.etat!=="mort")[i % Math.max(1,tg.filter(x=>x.etat!=="mort").length)] || targets(1)[0]; if(!e) break;
         const r = attackRoll(e, spellAtk(name), name, {melee:/Poigne|Infliger|Toucher/.test(name)}); t += (t?"<br>":"") + r.txt;
-        if(r.hit){ let d = name==="Décharge occulte" ? "1d10" : dice(sp.d); if(name==="Décharge occulte" && (G.build.invoc||[]).includes("Décharge déchirante")) d += "+"+Math.max(0,h.mods.cha); const dm = roll(r.crit?critExpr(d):d); const hx = hexDmg(e, r.crit); if(name==="Éclair traçant") e.trace = true; t += `, ${dm.detail} = <b>${dm.total}</b> ${sp.t}${hx.txt}${name==="Éclair traçant"?" (prochaine attaque contre elle avec avantage)":""}.` + dmgToFoe(e, dm.total+hx.n); } else if(name==="Flèche acide"){ const dm = roll(dice(sp.d)), n = Math.floor(dm.total/2); t += `, moitié : <b>${n}</b> acide.` + dmgToFoe(e, n); } else t += "."; }
+        if(r.hit){ let d = name==="Décharge occulte" ? "1d10" : dice(sp.d); if(name==="Décharge occulte" && (G.build.invoc||[]).includes("Décharge déchirante")) d += "+"+Math.max(0,h.mods.cha); const dm = roll(r.crit?critExpr(d):d); const hx = hexDmg(e, r.crit); if(name==="Éclair traçant") e.trace = true; t += `, ${dm.detail} = <b>${dm.total}</b> ${sp.t}${hx.txt}${name==="Éclair traçant"?" (prochaine attaque contre elle avec avantage)":""}.` + dmgToFoe(e, dm.total+hx.n, sp.t); } else if(name==="Flèche acide"){ const dm = roll(dice(sp.d)), n = Math.floor(dm.total/2); t += `, moitié : <b>${n}</b> acide.` + dmgToFoe(e, n, "acide"); } else t += "."; }
       break; }
     case "multiatt": {
       const n = sp.n + Math.max(0, slot - sp.niv); const tg = targets().slice(0, n);
-      for(let i=0;i<n;i++){ const alive = tg.filter(x=>x.etat!=="mort"); const e = alive[i % Math.max(1,alive.length)] || targets(1)[0]; if(!e) break; const r = attackRoll(e, spellAtk(name), `${name} (${i+1})`, {}); t += (t?"<br>":"") + r.txt; if(r.hit){ const dm = roll(r.crit?critExpr(sp.d):sp.d); const hx = hexDmg(e, r.crit); t += `, ${dm.detail} = <b>${dm.total}</b> ${sp.t}${hx.txt}.` + dmgToFoe(e, dm.total+hx.n); } else t += "."; }
+      for(let i=0;i<n;i++){ const alive = tg.filter(x=>x.etat!=="mort"); const e = alive[i % Math.max(1,alive.length)] || targets(1)[0]; if(!e) break; const r = attackRoll(e, spellAtk(name), `${name} (${i+1})`, {}); t += (t?"<br>":"") + r.txt; if(r.hit){ const dm = roll(r.crit?critExpr(sp.d):sp.d); const hx = hexDmg(e, r.crit); t += `, ${dm.detail} = <b>${dm.total}</b> ${sp.t}${hx.txt}.` + dmgToFoe(e, dm.total+hx.n, sp.t); } else t += "."; }
       break; }
     case "sv": {
       const dc = spellDC(name); const tg = sp.multi ? aoeTargets(name).slice(0, sp.max||99) : targets(1); const dm = roll(dice(sp.d)); const half = sp.moitie || (lv===0 && hasC("magicien",6));
       t = `${name}, DD ${dc} (${dm.detail} = ${dm.total} ${sp.t})${sp.multi?aoeTxt(name, tg):""} :`; if(!tg.length) t += " aucun ennemi dans la zone.";
-      tg.forEach((e,i)=>{ const s = saveFoe(e, dc, intens && i===0); const n = s.ok ? (half?Math.floor(dm.total/2):0) : dm.total; if(!s.ok && name==="Moquerie cruelle" && e.etat!=="mort") e.moque = true; t += `${sp.multi?"<br>":" "}${esc(e.nom)} sauvegarde ${s.v}${intens&&i===0?" (intensifié)":""} → ${s.ok?"réussie":"ratée"}, <b>${n}</b>${!s.ok&&name==="Moquerie cruelle"?" (désavantage à sa prochaine attaque)":""}.` + (n?dmgToFoe(e,n):""); });
+      tg.forEach((e,i)=>{ const s = saveFoe(e, dc, intens && i===0); const n = s.ok ? (half?Math.floor(dm.total/2):0) : dm.total; if(!s.ok && name==="Moquerie cruelle" && e.etat!=="mort") e.moque = true; t += `${sp.multi?"<br>":" "}${esc(e.nom)} sauvegarde ${s.v}${intens&&i===0?" (intensifié)":""} → ${s.ok?"réussie":"ratée"}, <b>${n}</b>${!s.ok&&name==="Moquerie cruelle"?" (désavantage à sa prochaine attaque)":""}.` + (n?dmgToFoe(e,n,sp.t):""); });
       break; }
-    case "auto": { const e = targets(1)[0]; const dm = roll(dice(sp.d)); t = `${name} sur ${esc(e.nom)} : ${dm.detail} = <b>${dm.total}</b> ${sp.t}.` + dmgToFoe(e, dm.total); break; }
+    case "auto": { const e = targets(1)[0]; const dm = roll(dice(sp.d)); t = `${name} sur ${esc(e.nom)} : ${dm.detail} = <b>${dm.total}</b> ${sp.t}.` + dmgToFoe(e, dm.total, sp.t); break; }
     case "sommeil": { const pool = roll(dice(sp.d)), zt = aoeTargets(name); t = `${name} : ${pool.detail} = ${pool.total} PV de sommeil${aoeTxt(name, zt)}.`; let p = pool.total;
       zt.filter(e=>e.etat==="ok").sort((a,b)=>a.pv-b.pv).forEach(e=>{ if(p>=e.pv){ p -= e.pv; e.etat = "endormi"; t += `<br><b>${esc(e.nom)} s'endort.</b>`; } }); break; }
     case "etat": { const dc = spellDC(name); const tg = sp.multi ? aoeTargets(name) : targets(1); t = `${name}, DD ${dc} (${sp.sav||"Sagesse"})${sp.multi?aoeTxt(name, tg):""} :`; if(!tg.length) t += " aucun ennemi dans la zone.";
       tg.forEach((e,i)=>{ if(e.etat==="mort") return; const s = saveFoe(e, dc, intens && i===0); if(!s.ok && (e.etat==="ok" || e.etat==="endormi" || (e.etat==="fascine" && sp.etat==="paralyse") || (e.etat==="etourdi" && sp.etat==="paralyse"))){ e.etat = sp.etat; e.dc = dc; e.concBy = name; } t += `${sp.multi?"<br>":" "}${esc(e.nom)} ${s.v} → ${s.ok?"résiste":"<b>"+ETATN[sp.etat]+"</b>"}.`; }); break; }
-    case "vamp": { const e = targets(1)[0]; const r = attackRoll(e, spellAtk(name), name, {melee:true}); t = r.txt; if(r.hit){ const d = dice(sp.d); const dm = roll(r.crit?critExpr(d):d); const hx = hexDmg(e, r.crit); const g = heal(Math.floor(dm.total/2)); t += `, ${dm.detail} = <b>${dm.total}</b> ${sp.t}${hx.txt}, tu regagnes <b>${g} PV</b>.` + dmgToFoe(e, dm.total+hx.n); } else t += "."; break; }
+    case "vamp": { const e = targets(1)[0]; const r = attackRoll(e, spellAtk(name), name, {melee:true}); t = r.txt; if(r.hit){ const d = dice(sp.d); const dm = roll(r.crit?critExpr(d):d); const hx = hexDmg(e, r.crit); const g = heal(Math.floor(dm.total/2)); t += `, ${dm.detail} = <b>${dm.total}</b> ${sp.t}${hx.txt}, tu regagnes <b>${g} PV</b>.` + dmgToFoe(e, dm.total+hx.n, sp.t); } else t += "."; break; }
     case "soin": { const m = (sp.nomod ? 0 : mAb) + (hasC("clerc") ? 2 + (slot||lv) : 0); const dm = roll(hasC("clerc",17) ? maxDice(dice(sp.d)) : dice(sp.d)); const g = heal(Math.max(1, dm.total+m)); t = `${name} : ${dm.detail} ${sg(m)} = <b>+${g} PV</b>.`; break; }
     case "aide": { const b0 = 5 + 5*Math.max(0, slot-2), b = Math.max(0, b0 - (G.aide||0)); G.aide = Math.max(G.aide||0, b0); G.pvmax += b; G.pv += b; t = `Aide : <b>+${b} PV maximum et actuels</b> jusqu'au prochain repos long.`; break; }
     case "buff": { G.buffs[sp.buff] = sp.buff==="gardiens" ? Math.max(3, slot||3) : true; t = sp.txt + (sp.buff==="gardiens" && slot>3 ? ` (${slot}d8 avec cet emplacement)` : ""); break; }
@@ -7821,7 +7914,7 @@ function breath(){
   const L = G.niveau||1, dc = 8 + G.hero.mods.con + G.hero.maitrise; const dm = roll(G.build.bg52 ? (L>=17?4:L>=11?3:L>=5?2:1)+"d10" : "2d6"); r.val--; c.act = true;
   const zone = /ligne/.test(dr[2]) ? ["moi",9,dr[2]] : ["moi",4.5,dr[2]], tg = aoeTargets("", zone);
   let t = `Souffle (${dr[2]}, ${dr[1]}), DD ${dc} ${dr[3]}, ${dm.detail} = ${dm.total}${aoeTxt("", tg, zone)} :`; if(!tg.length) t += " aucun ennemi à portée.";
-  tg.forEach(e=>{ const sv = 1+rand(20)+e.sauv; const ok = sv>=dc; const n = ok?Math.floor(dm.total/2):dm.total; t += `<br>${esc(e.nom)} ${sv} → ${ok?"réussie":"ratée"}, <b>${n}</b>.` + dmgToFoe(e,n); });
+  tg.forEach(e=>{ const s = saveFoe(e, dc, false, {ab:/con/i.test(dr[3]) ? "con" : "dex", zone:true}), ok = s.ok; const n = ok?Math.floor(dm.total/2):dm.total; t += `<br>${esc(e.nom)} ${s.v} → ${ok?"réussie":"ratée"}, <b>${n}</b>.` + dmgToFoe(e,n,dr[1]); });
   clog(t); afterPlayer();
 }
 function usePotion(){ const it = G.inv.find(x=>{ const c = consoOf(x); return c && !c.meal; }); if(it) useConso(it); }
@@ -7841,10 +7934,11 @@ function classAct(k){
     case "fougue": { const r = R["Fougue"]; if(!c||!r||r.val<1||!c.act) return; r.val--; c.act = false; lg("<b>Fougue</b> : tu gagnes une action supplémentaire !"); break; }
     case "mains": { const r = R["Imposition des mains (PV)"]; if((c&&c.act)||!r||r.val<1) return; const n = Math.min(r.val, G.pvmax-G.pv); if(n<1){ toast("Tu es déjà en pleine forme."); return; } r.val -= n; heal(n); if(c) c.act = true; lg(`Imposition des mains : <b>+${n} PV</b> (réserve ${r.val}).`); break; }
     case "plenitude": { const r = R["Plénitude du corps"]; if((c&&c.act)||!r||r.val<1) return; if(G.pv>=G.pvmax){ toast("Tu es déjà en pleine forme."); return; } r.val--; const g = heal(3*gclv("moine")); if(c) c.act = true; lg(`Plénitude du corps : <b>+${g} PV</b>.`); break; }
+    case "evasion": { if(!c||c.act) return; c.act = true; c.atkLeft = 0; lg(etatEvasion()); break; }
     case "esquive": { if(!c||c.act) return; c.act = true; G.buffs.esquive = true; lg("Tu te mets en garde : les attaques contre toi ont le désavantage jusqu'à ton prochain tour."); break; }
     case "preserv": { const r = R["Conduit divin"]; if((c&&c.act)||!r||r.val<1) return; const cap = Math.floor(G.pvmax/2); if(G.pv>=cap){ toast("La Préservation de la vie ne soigne pas au-delà de la moitié de tes PV max."); return; } const n = Math.min(5*gclv("clerc"), cap-G.pv); r.val--; heal(n); if(c) c.act = true; lg(`Conduit divin, Préservation de la vie : <b>+${n} PV</b>.`); break; }
     case "renvoi": { const r = R["Conduit divin"]; if(!c||c.act||!r||r.val<1) return; const und = c.ennemis.filter(e=>active(e) && UNDEAD.test(e.nom)); if(!und.length){ toast("Aucun mort-vivant à renvoyer."); return; } r.val--; c.act = true; const dc = spellDC("Soins"); let t = `Renvoi des morts-vivants, DD ${dc} :`;
-      und.forEach(e=>{ const sv = 1+rand(20)+e.sauv; if(sv>=dc){ t += ` ${esc(e.nom)} ${sv} → résiste.`; } else if(hasC("clerc",5) && e.xp<=(hasC("clerc",17)?1100:hasC("clerc",14)?700:hasC("clerc",11)?450:hasC("clerc",8)?200:100)){ e.etat = "mort"; e.pv = 0; t += ` ${esc(e.nom)} ${sv} → <b>détruit</b>.`; } else { e.etat = "fui"; t += ` ${esc(e.nom)} ${sv} → <b>s'enfuit</b>.`; } }); lg(t); break; }
+      und.forEach(e=>{ const sv = saveFoe(e, dc, false, {ab:"sag", zone:true}).v; if(sv>=dc){ t += ` ${esc(e.nom)} ${sv} → résiste.`; } else if(hasC("clerc",5) && e.xp<=(hasC("clerc",17)?1100:hasC("clerc",14)?700:hasC("clerc",11)?450:hasC("clerc",8)?200:100)){ e.etat = "mort"; e.pv = 0; t += ` ${esc(e.nom)} ${sv} → <b>détruit</b>.`; } else { e.etat = "fui"; t += ` ${esc(e.nom)} ${sv} → <b>s'enfuit</b>.`; } }); lg(t); break; }
     case "embrase": { const r = R["Embrasement"]; if(!c||c.bon||!r||r.val<1) return; r.val--; c.bon = true; G.buffs.embrase = c.round; lg(`Embrasement : une braise s'allume sous ta peau (lumière vive sur 3 m) ; une fois par tour, <b>+${G.hero.maitrise} feu</b> sur une attaque ou un sort, pendant 1 minute.`); break; }
     case "atre": { const r = R["Chaleur de l'âtre"]; if((c&&c.act)||!r||r.val<1) return; if(G.pv>=G.pvmax){ toast("Tu es déjà en pleine forme."); return; } r.val--; const dm = roll("1d6+"+G.niveau); const g = heal(dm.total); if(c) c.act = true; lg(`Chaleur de l'âtre : ${dm.detail} = <b>+${g} PV</b>.`); break; }
     case "sacree": { const r = R["Conduit divin"]; if(!c||c.act||!r||r.val<1) return; r.val--; c.act = true; G.buffs.sacree = true; lg(`Arme sacrée : <b>+${Math.max(1,h.mods.cha)}</b> à tes attaques pendant le combat.`); break; }
@@ -7857,7 +7951,8 @@ function classAct(k){
     case "dimtp": { if(!c || !c.act || c.dimR===c.round || !hasBoon("Faveur de voyage dimensionnel")) return; c.dimR = c.round; c.ennemis.forEach(x=>{ if(x.contact) x.dist = 9; x.contact = false; }); lg("Voyage dimensionnel : tu disparais et réapparais à 9 m, hors de portée des lames."); break; }
     case "nuit": { if(!c || !hasBoon("Faveur de l'esprit de la nuit")) return; c.dark = !c.dark; lg(c.dark ? "Pénombre ou obscurité : l'esprit de la nuit t'enveloppe (résistance aux dégâts, sauf psychiques et radiants)." : "Tu quittes l'ombre : l'esprit de la nuit se retire."); break; }
     case "ombre": { if(!c || c.bon || !c.dark || !hasBoon("Faveur de l'esprit de la nuit")) return; c.bon = true; G.buffs.cache = true; lg("Tu te fonds dans l'ombre : <b>invisible</b> jusqu'à ta prochaine attaque."); break; }
-    case "recul": { if(!c||c.act) return; c.act = true; c.atkLeft = 0; c.ennemis.forEach(x=>{ if(x.contact) x.dist = 9; x.contact=false; }); lg("Tu te désengages et prends tes distances : plus d'ennemi à ton contact pour l'instant."); break; }
+    case "eloigner": { if(!c||c.moved||!engaged()||heroStuck()) return; c.moved = true; lg(leaveMelee()); if(G.statut==="mort"){ gsave(); setTimeout(endGame,0); return; } break; }
+    case "recul": { if(!c||c.act||heroStuck()) return; c.act = true; c.atkLeft = 0; c.ennemis.forEach(x=>{ if(x.contact) x.dist = 9; x.contact=false; }); lg("Tu te désengages et prends tes distances : plus d'ennemi à ton contact pour l'instant."); break; }
     case "revert": { if(!G.forme) return; if(c){ if(c.bon) return; c.bon = true; } G.forme = null; lg("Tu reprends ta forme normale."); break; }
     case "ombres": { G.buffs.mage = true; lg("Armure des ombres : Armure de mage active (CA 13 + DEX)."); break; }
     default: return;
@@ -7888,14 +7983,13 @@ function enemyPhase(list){
   const c = G.combat;
   if(!list && G.buffs.gardiens){
     const dc = spellDC("Esprits gardiens"), gd = Math.max(3, +G.buffs.gardiens||3); let t = `Esprits gardiens (DD ${dc}) :`;
-    aoeTargets("Esprits gardiens").forEach(e=>{ if(e.etat==="mort"||e.etat==="fui") return; const dm = roll(gd+"d8"); const sv = 1+rand(20)+e.sauv; const n = sv>=dc ? Math.floor(dm.total/2) : dm.total; t += `<br>${esc(e.nom)} ${sv} → <b>${n}</b>.` + dmgToFoe(e,n); });
+    aoeTargets("Esprits gardiens").forEach(e=>{ if(e.etat==="mort"||e.etat==="fui") return; const dm = roll(gd+"d8"); const sv = saveFoe(e, dc, false, {ab:"sag", zone:true}).v; const n = sv>=dc ? Math.floor(dm.total/2) : dm.total; t += `<br>${esc(e.nom)} ${sv} → <b>${n}</b>.` + dmgToFoe(e,n,"radiant"); });
     clog(t);
   }
-  let dodged = false;
   (list||c.ennemis).forEach(e=>{
     if(G.statut==="mort") return;
     if(e.etat==="etourdi"){ clog(`${esc(e.nom)} est étourdi et ne peut pas agir.`); e.etat = "ok"; return; }
-    if(e.etat==="paralyse"){ const sv = 1+rand(20)+e.sauv; if(sv>=(e.dc||13)){ e.etat = "ok"; clog(`${esc(e.nom)} se libère de la paralysie (${sv}).`); } else clog(`${esc(e.nom)} reste paralysé (${sv}).`); return; }
+    if(e.etat==="paralyse"){ const sv = saveFoe(e, e.dc||13, false, {ab:"sag", zone:true}).v; if(sv>=(e.dc||13)){ e.etat = "ok"; clog(`${esc(e.nom)}, paralysé, perd son tour ; à la fin de celui-ci, il se libère (sauvegarde ${sv}).`); } else clog(`${esc(e.nom)} reste paralysé (sauvegarde ${sv}).`); return; }
     foeFix(e); if(e.etat!=="ok") return;
     if(c.mil && G.statut!=="ok") return;   /* la milice ne frappe pas un héros à terre : elle l'arrête */
     if(e.sanct){ if(e.pv < e.pvmax && e.soin > 0){ e.soin--; const r = roll("1d8+3"), g = Math.min(e.pvmax - e.pv, r.total); e.pv += g; clog(`${esc(e.nom)} invoque la Dame des Cendres et se soigne : ${r.detail} = <b>+${g} PV</b> (${e.pv}/${e.pvmax}).`); }
@@ -7903,6 +7997,18 @@ function enemyPhase(list){
     if(e.lent===c.round && !e.contact && e.portee!=="distance" && foeD(e) > 6){ e.dist = Math.max(1.5, foeD(e) - 6); clog(`${esc(e.nom)}, ralenti, avance sans parvenir jusqu'à toi (encore ${String(e.dist).replace(".",",")} m).`); return; }
     { const al = allyPick(); if(al){ allyHit(e, al); return; } }
     if(compFight() && G.statut==="ok" && Math.random() < compAggro()){ compHit(e); return; }
+    foeStrike(e);
+  });
+}
+/* Vitesse 0 : agrippé, entravé, paralysé ou pétrifié */
+function heroStuck(){ return ["agrippe","entrave","paralyse","petrifie"].some(hasE); }
+/* Le héros quitte le contact avec son mouvement : chaque ennemi au contact, en état d'agir et qui a encore sa réaction ce round, l'attaque (SRD 5.2) */
+function leaveMelee(){ const c = G.combat; let n = 0;
+  c.ennemis.filter(e=>e.contact && active(e) && !HELPLESS.includes(e.etat) && e.portee!=="distance" && e.reac!==c.round).forEach(e=>{ if(G.statut!=="ok") return; e.reac = c.round; n++; foeStrike(e, {oa:true}); });
+  if(G.statut==="ok"){ c.ennemis.forEach(x=>{ if(x.contact) x.dist = 9; x.contact = false; }); }
+  return G.statut==="ok" ? `Tu t'éloignes de 9 m${n ? ` sous ${n} attaque${n>1?"s":""} d'opportunité` : ", sans que personne ne puisse te retenir"} ; ton action reste disponible.` : "Tu tombes en tentant de t'éloigner."; }
+/* Attaque d'un adversaire contre le héros : à son tour, ou attaque d'opportunité (o.oa, réaction) quand le héros quitte son allonge sans se désengager */
+function foeStrike(e, o={}){ const c = G.combat;
     const A = [], D = [];
     if(G.statut==="a_terre") A.push("tu es inconscient");
     if(G.buffs.temer) A.push("ton attaque téméraire");
@@ -7910,21 +8016,21 @@ function enemyPhase(list){
     if(G.buffs.cache) D.push("tu es caché");
     if(e.moque){ D.push("moquerie cruelle"); delete e.moque; }
     if(e.sape!=null){ if(e.sape===c.round) D.push("sape"); delete e.sape; }
-    if(hasC("roublard",18) && G.statut==="ok") A.length = 0;
+    if(G.statut==="ok"){ ["aveugle","paralyse","petrifie","entrave","etourdi"].forEach(k=>{ if(hasE(k)) A.push("état " + ETATS[k][0]); }); if(hasE("aterre")) (e.portee!=="distance" ? A : D).push(e.portee!=="distance" ? "tu es à terre" : "tu es à terre, tir à distance"); if(hasE("invisible")) D.push("tu es invisible"); }
+    if(hasC("roublard",18) && G.statut==="ok" && !heroIncap()) A.length = 0;
     const mode = modeOf(A, D), why = advWhy({A, D, mode});
     if(e.aterre){ delete e.aterre; clog(`${esc(e.nom)} se relève.`); }
-    if(e.portee!=="distance") e.contact = true;
+    if(e.portee!=="distance" && !o.oa) e.contact = true;
     const ac = curAC();
     const a = 1+rand(20), b = mode==="normal" ? null : 1+rand(20); const r = b==null ? a : (mode==="avantage" ? Math.max(a,b) : Math.min(a,b));
     let tot = r + e.att, cut = "";
     if(opt.cing){ const ins = G.res["Inspiration bardique"]; if(ins && ins.val>0){ ins.val--; const dv = roll(bardDie()).total; tot -= dv; cut = ` − ${dv} (mots cinglants)`; } opt.cing = false; }
-    const crit = r===20 || (G.statut==="a_terre" && e.portee!=="distance" && r!==1 && tot>=ac); let hit = crit || (r!==1 && tot>=ac), fate = "";
+    const crit = r===20 || ((G.statut==="a_terre" || hasE("paralyse")) && e.portee!=="distance" && r!==1 && tot>=ac); let hit = crit || (r!==1 && tot>=ac), fate = "";
     if(hit && !crit && G.statut==="ok"){ const fr = G.res["Faveur du destin"]; if(fr && fr.val>0 && tot - 8 < ac){ fr.val--; const dv = roll("2d4").total; tot -= dv; hit = tot >= ac; fate = ` − ${dv} (faveur du destin)`; } }
-    let t = `${esc(e.nom)} attaque : d20 (${b==null?a:a+" / "+b}${mode!=="normal"?", "+(mode==="avantage"?"avantage":"désavantage"):""}${why}) ${sg(e.att)}${cut}${fate} = <b>${tot}</b> contre ta CA ${ac} → <b>${crit?"critique !":hit?"touché":"raté"}</b>`;
-    if(hit){ const dm = roll(crit?critExpr(e.deg):e.deg); let n = dm.total, ud = ""; if(hasC("roublard",5) && !dodged && G.statut==="ok"){ dodged = true; n = Math.floor(n/2); ud = " (esquive instinctive : moitié)"; } t += `, ${dm.detail} = <b>${n}</b> ${esc(e.type)}${ud}.`; t += hurt(n, e.type, crit); { const tr = G.res["Tonnerre de la tempête"]; if(tr && tr.val>0 && n>0 && G.statut==="ok" && e.pv>0){ tr.val--; const d = roll("1d8"); t += ` Tonnerre de la tempête : ${d.detail} = <b>${d.total}</b> tonnerre à ${esc(e.nom)}.` + dmgToFoe(e, d.total); } } }
+    let t = `${o.oa ? "Attaque d'opportunité : " : ""}${esc(e.nom)} attaque : d20 (${b==null?a:a+" / "+b}${mode!=="normal"?", "+(mode==="avantage"?"avantage":"désavantage"):""}${why}) ${sg(e.att)}${cut}${fate} = <b>${tot}</b> contre ta CA ${ac} → <b>${crit?"critique !":hit?"touché":"raté"}</b>`;
+    if(hit){ const dm = roll(crit?critExpr(e.deg):e.deg); let n = dm.total, ud = ""; if(hasC("roublard",5) && c.heroReac!==c.round && G.statut==="ok"){ c.heroReac = c.round; n = Math.floor(n/2); ud = " (esquive instinctive : moitié)"; } t += `, ${dm.detail} = <b>${n}</b> ${esc(e.type)}${ud}.`; t += hurt(n, e.type, crit) + foeEtatHit(e); { const tr = G.res["Tonnerre de la tempête"]; if(tr && tr.val>0 && n>0 && G.statut==="ok" && e.pv>0){ tr.val--; const d = roll("1d8"); t += ` Tonnerre de la tempête : ${d.detail} = <b>${d.total}</b> tonnerre à ${esc(e.nom)}.` + dmgToFoe(e, d.total, "tonnerre"); } } }
     else t += ".";
     clog(t);
-  });
 }
 /* ===== Alliés : notables qui accompagnent le héros (G.allies = [{nom, pv}]) et se battent à ses côtés ;
    à 0 PV ils tombent inconscients (jamais tués par la page) et se relèvent à 1 PV après le combat ===== */
@@ -7948,7 +8054,7 @@ function allyAttack(){ const c = G.combat; if(!c) return; allyActive().forEach(a
     const e = sel.map(id=>al.find(x=>x.id===id)).filter(Boolean)[0] || al[0], d = 1+rand(20), em = empAtt(a), tot = d + st.att - em, crit = d===20, hit = crit || (d!==1 && tot>=e.ca);
     if(st.portee!=="distance") e.contact = true;
     let t = `${esc(a.nom)} attaque ${esc(e.nom)} : d20 (${d}) ${sg(st.att - em)}${em ? " (Emprise)" : ""} = <b>${tot}</b> contre CA ${e.ca} → <b>${crit?"critique !":hit?"touché":"raté"}</b>`;
-    if(hit){ const dm = roll(crit ? critExpr(st.deg) : st.deg); t += `, ${dm.detail} = <b>${dm.total}</b> ${esc(st.type)}.` + dmgToFoe(e, dm.total).replace(/Tu achèves/, esc(a.nom) + " achève"); } else t += ".";
+    if(hit){ const dm = roll(crit ? critExpr(st.deg) : st.deg); t += `, ${dm.detail} = <b>${dm.total}</b> ${esc(st.type)}.` + dmgToFoe(e, dm.total, st.type).replace(/Tu achèves/, esc(a.nom) + " achève"); } else t += ".";
     clog(t); }); }
 function allyHit(e, a){ const st = allySt(a), r = 1+rand(20), tot = r + e.att, crit = r===20, hit = crit || (r!==1 && tot>=st.ca);
   if(e.portee!=="distance") e.contact = true;
@@ -8156,6 +8262,7 @@ function milJailCheck(){ const c = G.combat; if(!c || !c.mil || (G.statut!=="a_t
 function jailBrief(){ if(!G || !G.jail) return ""; return ` LE HÉROS EST AUX GEÔLES du poste de la milice de Brumefer (depuis ${G.jail.d || "peu"}). Il en sort en payant l'amende de 50 po (mets "milice_apaisee":true) ou après trois jours de geôle (mets "ellipse_jours":3 puis "milice_apaisee":true) ; une évasion le laisse recherché (mets "evasion":true).`; }
 function endTurn(){
   const c = G.combat; if(!c) return;
+  try{ etatsFinTour(); }catch(er){ console.error(er); }
   compAttack();
   try{ allyAttack(); }catch(er){ console.error(er); }
   if(!c.ennemis.some(active)){ endCombatWin(); return; }
@@ -8166,7 +8273,7 @@ function endTurn(){
   if(G.statut==="mort"){ endGame(); return; }
   if(!c.ennemis.some(active)){ endCombatWin(); return; }
   if(c.noShield){ c.noShield = false; if(G.statut!=="mort") clog(`Tu reprends ton bouclier : <b>CA ${curAC()}</b>.`); }
-  c.round++; if(c.mil && (c.round-1) % 3 === 0) milRenfort(); c.radUsed = false; c.light = false; if(G.buffs.embrase && c.round - G.buffs.embrase >= 10){ delete G.buffs.embrase; clog("Embrasement : la braise s'éteint."); } c.act = false; c.bon = false; c.hit = false; c.snk = false; c.colos = false; c.fdiv = false; c.atkLeft = 0; c.flurry = false; c.spellBon = false; c.spellAct = 0;
+  c.round++; if(c.mil && (c.round-1) % 3 === 0) milRenfort(); c.radUsed = false; c.light = false; if(G.buffs.embrase && c.round - G.buffs.embrase >= 10){ delete G.buffs.embrase; clog("Embrasement : la braise s'éteint."); } if(hasE("aterre") && G.statut==="ok") clog(etatDel("aterre", "tu te relèves, moitié de ton mouvement").trim()); c.act = false; c.bon = false; c.moved = false; c.hit = false; c.snk = false; c.colos = false; c.fdiv = false; c.atkLeft = 0; c.flurry = false; c.spellBon = false; c.spellAct = 0;
   const log = c.log.join(" "); c.log = [];
   gsave();
   mj(`Round ${c.round-1} terminé. Déroulé mécanique : ${log} Narre brièvement ce round, fidèlement aux résultats. META : "choix" vide, "combat" null ; "fin_combat": true seulement si les adversaires restants fuient ou se rendent.`, null, {quick:true, lean:true});
@@ -8394,8 +8501,19 @@ function gtabsSync(){ const n = document.querySelector("#game .gtabs"); if(!n) r
   n.querySelectorAll("button").forEach(x=>{ const on = x.dataset.v===cur; x.classList.toggle("sel", on); if(on) x.setAttribute("aria-current", "true"); else x.removeAttribute("aria-current"); }); }
 window.addEventListener("scroll", ()=>{ if(VIEW==="jeu" && phoneOn()) gtabsSync(); }, {passive:true});
 window.addEventListener("resize", ()=>{ if(G){ const ph = phoneOn(); if(VIEW==="jeu" && wasPhone!==null && ph!==wasPhone && !busy) grender(); wasPhone = ph; hudH(); if(VIEW==="jeu") scrollJ(); } });
+/* focus clavier : le rendu refait la partie, le focus revient sur le même contrôle, ou sur sa colonne s'il a disparu */
+function gfocusKey(){ const ae = document.activeElement, g = $("game"); if(!ae || !g || !g.contains(ae) || ae.id==="journal") return null;
+  if(ae.id && !ae.dataset.g) return {id:ae.id};
+  const box = ae.closest(".gnotes,.gside,.play,.hud,.gtabs,.modal,dialog"); return {g:ae.dataset.g, v:ae.dataset.v, i:ae.dataset.i, tag:ae.tagName, box:box ? [...box.classList].find(c=>/^(gnotes|gside|play|hud|gtabs|modal)$/.test(c)) : null}; }
+function gfocusBack(k){ if(!k) return; const ae = document.activeElement; if(ae && ae!==document.body && document.contains(ae)) return;
+  let el = null;
+  if(k.id) el = document.getElementById(k.id);
+  else if(k.g){ const all = [...document.querySelectorAll(`#game ${k.tag.toLowerCase()}[data-g="${CSS.escape(k.g)}"]`)]; el = all.find(e=>e.dataset.v==k.v && e.dataset.i==k.i) || (all.length===1 ? all[0] : null); }
+  if(!el || el.disabled || el.offsetParent===null){ el = k.box ? document.querySelector("#game ." + k.box) : null; if(el && el.tabIndex < 0) el.tabIndex = -1; }
+  if(el) try{ el.focus({preventScroll:true}); }catch(e){} }
 function grender(){
   if(!G){ setView("forge"); return; }
+  const fk = gfocusKey();
   { const sd = document.getElementById("set-dlg"); if(sd && sd.open) setFill(); }
   const h = G.hero, pct = Math.round(100*G.pv/G.pvmax);
   const next = G.niveau<MAXLVL ? XP_LVL[G.niveau] : null;
@@ -8413,31 +8531,41 @@ function grender(){
   if(sampleState==="refuse") banner = `<div class="banner">Tu as refusé l'accès à Claude pour cette page : recharge-la pour qu'on te le redemande.</div>`;
   let play;
   if(G.lu) play = luView();
-  else play = `<div class="journal" id="journal" aria-live="polite"></div><div class="dock" id="dock">${dock()}</div>`;
+  else play = `<div class="journal" id="journal" role="log" aria-live="polite" aria-label="Narration" tabindex="0"></div><div class="dock" id="dock">${dock()}</div>`;
   const oldJ = document.getElementById("journal"), jPos = oldJ ? [oldJ.scrollTop] : null;
   const keep = ["g-act","g-free","g-q"].map(id=>{ const el = document.getElementById(id); return el && el.value ? [id, el.value, document.activeElement===el] : null; }).filter(Boolean);
-  const html = hud + `<div class="game"><aside class="ledger gnotes" aria-label="Carnet de notes">${notesView()}</aside><div class="play">${banner}${play}</div><aside class="ledger gside">${side()}</aside></div>` + (G.shop && !G.combat ? shopModal() : "") + bigMapModal() + regModal() + domModal()
+  /* fiche et carnet (2 000 nœuds) : refaits seulement si leur contenu change ; sinon le même élément est remis en place, avec son défilement et ses volets ouverts */
+  const sh = side(), nh = notesView(), oS = document.querySelector("#game .gside"), oN = document.querySelector("#game .gnotes");
+  const keepS = !!oS && oS._g===G && oS._h===sh, keepN = !!oN && oN._g===G && oN._h===nh;
+  const html = hud + `<div class="game"><div class="play" role="region" aria-labelledby="h-play"><h3 class="sr-only" id="h-play">Partie</h3>${banner}${play}</div>${keepS ? `<i data-keep="s"></i>` : `<aside class="ledger gside" aria-labelledby="h-side"><h3 class="sr-only" id="h-side">Fiche du personnage</h3>${sh}</aside>`}${keepN ? `<i data-keep="n"></i>` : `<aside class="ledger gnotes" aria-labelledby="h-notes"><h3 class="sr-only" id="h-notes">Carnet de notes</h3>${nh}</aside>`}</div>` + (G.shop && !G.combat ? shopModal() : "") + bigMapModal() + regModal() + domModal()
     + `<nav class="gtabs" aria-label="Aller à"><button type="button" class="chip" data-g="gjump" data-v="partie">Partie</button><button type="button" class="chip" data-g="gjump" data-v="fiche">Fiche</button><button type="button" class="chip" data-g="gjump" data-v="carnet">Carnet</button></nav>`;
-  gswap($("game"), html, oldJ);
+  gswap($("game"), html, oldJ, {s:oS, n:oN});
+  { const a = document.querySelector("#game .gside"), b = document.querySelector("#game .gnotes"); if(a){ a._h = sh; a._g = G; } if(b){ b._h = nh; b._g = G; } }
   jfill(oldJ, jPos);
   keep.forEach(([id,v,f])=>{ const el = document.getElementById(id); if(el && !el.value){ el.value = v; if(f){ el.focus(); try{ el.setSelectionRange(v.length, v.length); }catch(e){} } } });
   const dk = document.getElementById("dock"); if(dk) autogrow(dk);
   { const sg = dk && dk.querySelector("details.sugg"); if(sg) sg.addEventListener("toggle", ()=>{ sugOpen = sg.open; }); }
   wasPhone = phoneOn();
   hudH(); gtabsSync();
+  gfocusBack(fk);
+  /* vignette de carte : si sa largeur a changé, le carnet est refait une fois avec des libellés à la bonne taille */
+  { const mb = document.querySelector("#game .gnotes .mapbox"), w = mb ? mb.clientWidth : 0; if(w && Math.abs(w - (mapPx||260)) > 20){ mapPx = w; requestAnimationFrame(()=>{ if(G && VIEW==="jeu") grender(); }); } }
 }
 /* le journal reste en place pendant le rendu : détaché puis rattaché, ses centaines d'entrées seraient restylées à chaque clic. On remplace autour de lui, de son parent jusqu'à #game. */
-function gswap(root, html, oldJ){
+function gswap(root, html, oldJ, keep){
   const T = document.createElement("div"); T.innerHTML = html; const nj = T.querySelector("#journal");
-  if(!oldJ || !nj || oldJ._g!==G || !root.contains(oldJ)){ root.replaceChildren(...T.childNodes); return; }
+  const res = n=>n.nodeType===1 && n.dataset.keep && keep && keep[n.dataset.keep] ? keep[n.dataset.keep] : n;
+  /* les enfants de P deviennent ceux de Q ; N (nouveau) est remplacé par L (ancien), les marques data-keep par l'élément gardé ; ce qui est déjà en place ne bouge pas (pas de restylage) */
+  const sync = (P, Q, L, N)=>{ const want = [...Q.childNodes].map(n=>n===N ? L : res(n)), ws = new Set(want);
+    [...P.childNodes].forEach(c=>{ if(!ws.has(c)) c.remove(); });
+    let cur = P.firstChild; for(const w of want){ if(w===cur){ cur = cur.nextSibling; continue; } P.insertBefore(w, cur); } };
+  if(!oldJ || !nj || oldJ._g!==G || !root.contains(oldJ)){ T.querySelectorAll("[data-keep]").forEach(p=>p.replaceWith(res(p))); root.replaceChildren(...T.childNodes); return; }
   let L = oldJ, N = nj;
   while(L !== root){ const P = L.parentNode, Q = N.parentNode;
-    while(P.firstChild !== L) P.firstChild.remove();
-    while(L.nextSibling) L.nextSibling.remove();
-    while(Q.firstChild !== N) P.insertBefore(Q.firstChild, L);
-    while(N.nextSibling) P.appendChild(N.nextSibling);
+    sync(P, Q, L, N);
     if(P !== root){ [...P.attributes].forEach(a=>{ if(!Q.hasAttribute(a.name)) P.removeAttribute(a.name); }); [...Q.attributes].forEach(a=>{ if(P.getAttribute(a.name)!==a.value) P.setAttribute(a.name, a.value); }); }
-    L = P; N = Q; } }
+    L = P; N = Q; }
+  root.querySelectorAll("[data-keep]").forEach(p=>p.replaceWith(res(p))); }
 const jrow = x=>`<div class="j-${x.k}">${x.t}</div>`;
 function jfill(old, pos){ const el = document.getElementById("journal"); if(!el) return; const J = G.journal;
   if(old){ const lv = old.querySelector("#live"); if(lv) lv.remove(); }
@@ -8451,7 +8579,8 @@ function jfill(old, pos){ const el = document.getElementById("journal"); if(!el)
   if(busy){ const v = visibleNarr(liveText); box.insertAdjacentHTML("beforeend", `<div id="live" class="${v?"j-mj":"j-live"}">${v?fmtNarr(v):`<span class="spin"></span>Le maître du jeu réfléchit…`}</div>`); }
   jWire(box); if(added && pos) jStick = true;
   const top = pos ? pos[0] : 0, put = ()=>{ if(box.isConnected){ box.scrollTop = jStick ? box.scrollHeight : top; box._box = jBox(box); } };
-  put(); setTimeout(put, 0); requestAnimationFrame(put); }
+  /* journal gardé tel quel : sa position ne change pas, inutile de forcer la mise en page tout de suite (l'image suivante la recale) */
+  if(added || box!==old || busy) put(); setTimeout(put, 0); requestAnimationFrame(put); }
 function dock(){
   const c = G.combat;
   if(G.statut==="mort") return `<div class="endcard"><h3>Fin de l'aventure</h3><p>${esc(G.hero.nom)} repose désormais dans la brume.</p><div class="row">${G.lrSave ? `<button type="button" class="btn primary" data-g="lrload" title="La partie revient à la fin de ce repos long ; ce qui a suivi n'a pas eu lieu">Reprendre au dernier repos long${G.lrSave._lbl ? ` <small>(${esc(G.lrSave._lbl)})</small>` : ""}</button>` : `<button type="button" class="btn primary" data-g="retry" title="Aucun repos long encore : le héros reprend au début de l'aventure">Reprendre au début de l'aventure</button>`}<button type="button" class="btn" data-g="view" data-v="forge">Créer un nouveau personnage</button></div></div>`;
@@ -8483,7 +8612,7 @@ function hagglePct(){ const h = haggle(); return h ? h.pct : 0; }
 function persuasionBonus(){ const sk = (G.hero.competences||[]).find(c=>norm(c.nom)==="persuasion"); return sk ? sk.bonus : G.hero.mods.cha; }
 function doHaggle(){ const mc = shopMerchant(); if(!mc || haggle()) return;
   const dd = mc.dd || 15, b = persuasionBonus(), d = d20(notPersMal() ? "desavantage" : "normal"), tot = d.r + b;
-  const ok = d.r===20 || (d.r!==1 && tot >= dd);
+  const ok = tot >= dd;
   const gap = d.r===20 || d.r===1 ? 10 : Math.abs(tot - dd);
   const pct = Math.min(25, 10 + 5*Math.floor(gap/5));
   G.haggle = {key:haggleKey(mc), pct: ok ? pct : -pct, txt:`Persuasion : d20 (${d.txt}) ${sg(b)} = ${tot} contre DD ${dd}`};
@@ -8657,6 +8786,7 @@ function optChip(k, label, dis){ return `<button type="button" class="chip ${opt
 function combatDock(){
   const c = G.combat, h = G.hero, L = G.niveau, R = G.res, B = c.bon, beast = !!G.forme;
   const noAtk = c.act && !(c.atkLeft>0), AA = c.act;
+  if(heroIncap() && G.statut==="ok"){ const k = ETAT_INCAP.find(hasE); return `<h4>Combat · round ${c.round}</h4><div class="me-row">${heroCard()}</div><div class="foes">${c.ennemis.filter(e=>e.etat!=="mort"&&e.etat!=="fui").map(e=>`<span class="foe"><b>${esc(e.nom)}</b> ${e.pv}/${e.pvmax} PV</span>`).join("")}</div><div class="row" style="justify-content:space-between"><span class="lede" style="margin:0">État <b>${ETATS[k][0]}</b> : tu ne peux pas agir ce tour.</span><button type="button" class="btn primary" data-g="end">Fin du tour</button></div>`; }
   const TG = targets().map(e=>e.id);
   const foes = c.ennemis.map(e=>`<button type="button" class="foe ${TG.includes(e.id)?"tgt":""} ${e.etat==="mort"||e.etat==="fui"?"mort":""}" data-g="foe" data-v="${e.id}" ${e.etat==="mort"||e.etat==="fui"?"disabled":""}><span class="foe-h"><b>${esc(e.nom)}</b>${TG.includes(e.id)?`<span class="tgt-l" role="img" aria-label="${TG[0]===e.id?"Cible":"Cible supplémentaire"}" title="${TG[0]===e.id?"Cible":"Cible supplémentaire"}">🎯</span>`:""} <small>${e.etat==="fui"?"en fuite":foeDist(e)}</small></span><span class="bar"><i style="width:${Math.round(100*e.pv/e.pvmax)}%"></i></span><span class="foe-s"><small>${e.pv}/${e.pvmax} PV · CA ${e.ca}</small><span class="ics">${e.etat==="mort"?"":foeIcons(e)}</span></span></button>`).join("");
   const list = beast ? G.forme.atk : h.attaques;
@@ -8692,8 +8822,10 @@ function combatDock(){
   if(hasC("ensorceleur",3)){ const m = G.build.meta||[], p = R["Points de sorcellerie"]; if(m.includes("Sort accéléré")) tog.push(optChip("accel","Sort accéléré (2 pts)",!p||p.val<2)); if(m.includes("Sort intensifié")) tog.push(optChip("intens","Sort intensifié (3 pts)",!p||p.val<3)); }
   if(R["Souffle"]) act.push(`<button type="button" class="btn sm" data-g="breath" ${AA||R["Souffle"].val<1?"disabled":""}>Souffle draconique</button>`);
   if(G.inv.some(x=>norm(x).includes("potion de soins"))) act.push(`<button type="button" class="btn sm" data-g="potion" ${AA?"disabled":""}>Boire une potion</button>`);
+  if(hasE("agrippe") || (hasE("entrave") && G.etats.entrave.dd)) act.push(`<button type="button" class="btn sm" data-g="ca" data-v="evasion" ${AA?"disabled":""} title="Action : test de Force (Athlétisme) ou de Dextérité (Acrobaties) contre le DD">Se libérer (DD ${(G.etats.agrippe||G.etats.entrave).dd||10})</button>`);
   act.push(`<button type="button" class="btn sm" data-g="ca" data-v="esquive" ${AA?"disabled":""}>Esquiver</button>`);
-  act.push(`<button type="button" class="btn sm" data-g="ca" data-v="recul" ${AA||!engaged()?"disabled":""} title="Action : tu t'éloignes sans provoquer d'attaque ; tes tirs ne sont plus gênés jusqu'à ce qu'un ennemi revienne au contact.">Se désengager</button>`);
+  act.push(`<button type="button" class="btn sm" data-g="ca" data-v="eloigner" ${c.moved||!engaged()||heroStuck()?"disabled":""} title="Mouvement, sans dépenser ton action : tu quittes le contact, mais chaque ennemi au contact peut te porter une attaque d'opportunité (sa réaction).">S'éloigner</button>`);
+  act.push(`<button type="button" class="btn sm" data-g="ca" data-v="recul" ${AA||!engaged()||heroStuck()?"disabled":""} title="Action : tu t'éloignes sans provoquer d'attaque ; tes tirs ne sont plus gênés jusqu'à ce qu'un ennemi revienne au contact.">Se désengager</button>`);
   return `<h4>Combat · round ${c.round}</h4><div class="me-row">${heroCard()}</div><div class="foes">${foes}</div>${compCombatCard()}${allyCards()}
    <div class="row"><span class="lede" style="margin:0">Cible en rouge : clique un adversaire pour la changer ; Ctrl+clic pour en ajouter (sorts à plusieurs cibles).</span>${advPanel()}${spells?slotSelect():""}</div>
    ${tog.length?`<div class="row">${tog.join("")}</div>`:""}
@@ -8809,7 +8941,7 @@ document.addEventListener("click", e=>{
     case "rabil": { const r = G.res[v], c = G.combat; if(!r || r.val<1 || !RACE_ACT[v] || (c && c.bon) || busy) return; r.val--; if(c) c.bon = true;
       let t = `${esc(v)} : ${RACE_ACT[v]}`; if(v==="Montée d'adrénaline"){ G.pvtemp = Math.max(G.pvtemp||0, G.hero.maitrise); t += ` (<b>${G.pvtemp} PV temporaires</b>)`; } if(v==="Forme imposante") G.buffs.imposante = true;
       if(c) clog(t); else logJ("sys", t); saveRender(); return; }
-    case "insp": { const r = G.res["Inspiration héroïque"]; if(!r || r.val<1 || G.buffs.insp) return; r.val--; G.buffs.insp = true; if(G.combat) clog("Inspiration héroïque : avantage à ta prochaine attaque."); else logJ("sys", "Inspiration héroïque : avantage à ta prochaine attaque."); saveRender(); return; }
+    case "insp": { const r = G.res["Inspiration héroïque"]; if(!r || r.val<1 || G.buffs.insp) return; r.val--; G.buffs.insp = true; if(G.combat) clog("Inspiration héroïque prête : ton prochain d20 raté sera relancé."); else logJ("sys", "Inspiration héroïque prête : ton prochain d20 raté sera relancé."); saveRender(); return; }
     case "drowsp": { const c = G.combat, sr = (G.hero.sorts_raciaux||[]).find(x=>x.res && x.nom===v), r = sr && G.res[sr.res]; if(!r||r.val<1||(c&&(c.act||(c.spellBon&&spLvl(v)>=1)))||busy||G.forme||G.buffs.rage) return; r.val--; castSpell(v, true); return; }
     case "conso": useConso(v); return;
     case "renc": rencAct(v); return;
@@ -8878,8 +9010,8 @@ document.addEventListener("keydown", e=>{
 });
 
 try{ migrate(); }catch(err){ console.error(err); }
+render();
 setView(VIEW);
-if(VIEW==="forge") render();
 </script>
 <dialog class="cl-dlg" id="cl-dlg" aria-labelledby="cl-t"></dialog>
 <dialog class="cl-dlg set-dlg" id="set-dlg" aria-labelledby="set-t"></dialog><dialog class="cl-dlg set-dlg" id="sav-dlg" aria-labelledby="sav-t"></dialog><dialog class="cl-dlg mem-dlg" id="mem-dlg" aria-labelledby="mem-t"></dialog>

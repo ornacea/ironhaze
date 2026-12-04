@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.156.33 — 2026-12-04
+- Corrections et améliorations : en combat, le héros peut frapper d'opportunité un ennemi qui s'éloigne, agripper ou bousculer ses adversaires ; les tireurs reculent pour tirer et les ennemis grièvement blessés peuvent prendre la fuite.
+
 ## 0.156.32 — 2026-12-04
 - Corrections et améliorations : le paquetage de départ par défaut suit la SRD 5.2 (équipement de classe et sa bourse, plus 50 po d'historique) ; le tirage de richesse reste proposé.
 

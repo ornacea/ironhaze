@@ -555,7 +555,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.32</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.156.33</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -971,6 +971,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch}
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.156.33","d":"2026-12-04","items":["Corrections et améliorations : en combat, le héros peut frapper d'opportunité un ennemi qui s'éloigne, agripper ou bousculer ses adversaires ; les tireurs reculent pour tirer et les ennemis grièvement blessés peuvent prendre la fuite."]},
 {"v":"0.156.32","d":"2026-12-04","items":["Corrections et améliorations : le paquetage de départ par défaut suit la SRD 5.2 (équipement de classe et sa bourse, plus 50 po d'historique) ; le tirage de richesse reste proposé."]},
 {"v":"0.156.31","d":"2026-12-04","items":["Corrections et améliorations : Esprit tactique, Sorcellerie innée, Astuce magique, Frappe rusée, Frappe brutale, Pas véloce, Proie supérieure et Marque du chasseur sans emplacement sont désormais appliqués par le jeu (classes SRD 5.2)."]},
 {"v":"0.156.30","d":"2026-12-04","items":["Corrections et améliorations : manifestations de l'occultiste dès le niveau 1, Ordre divin du clerc, aptitudes de sous-classe 5.2, et passage volontaire des personnages existants aux classes 5.2."]},
@@ -3671,6 +3672,7 @@ function checkBonus0(type,nom){
 function abKey(n){ const x = norm(n).slice(0,3); return ({for:"for",str:"for",dex:"dex",con:"con",int:"int",sag:"sag",wis:"sag",cha:"cha"})[x] || null; }
 const FOE_IC = {coma:["🛌","Dans le coma : vivant ; seule une attaque délibérée contre lui l'achève, jamais une zone"],endormi:["💤","Endormi : tes attaques ont l'avantage, il se réveille s'il subit des dégâts"],paralyse:["⛓️","Paralysé : ne peut pas agir, tes attaques ont l'avantage, critique au contact"],etourdi:["💫","Étourdi : perd son prochain tour, tes attaques ont l'avantage"],fascine:["🌀","Fasciné : ne peut pas agir ; le premier dégât le libère"],fui:["🏃","En fuite"]};
 function foeIcons(e){ foeFix(e); const o = []; if(FOE_IC[e.etat]) o.push(FOE_IC[e.etat]); if(e.lant && e.etat!=="mort" && e.etat!=="fui") o.push(["🏮","Faveur de la lanterne : +2 aux attaques et aux sauvegardes"]);
+  if(e.agrip && e.etat!=="fui") o.push(["✊","Agrippé : vitesse 0, il ne peut ni fuir, ni reculer, ni se relever"]);
   if(e.aterre && e.etat!=="fui") o.push(["⤵️","À terre : avantage au contact, désavantage à distance ; se relève à son tour"]);
   if(e.concBy && (e.etat==="paralyse"||e.etat==="fascine")) o[0] && (o[0] = [o[0][0], o[0][1]+" (ta concentration : "+e.concBy+")"]);
   if(e.moque) o.push(["😖","Moquerie cruelle : désavantage à sa prochaine attaque"]);
@@ -7888,19 +7890,19 @@ function advPanel(){
   return `<span class="advp" aria-live="polite">Contre <b>${esc(e.nom)}</b> · corps à corps : ${lab(m)}${why(m)} · distance : ${lab(d)}${why(d)}</span>`; }
 function startAttack(){ const c = G.combat; if(c.atkLeft>0) return true; if(c.act) return false; c.act = true; c.atkLeft = (G.forme ? G.forme.n : (G.hero.attaque_extra||1)) + (G.buffs.hate?1:0); return true; }
 function atkHit(a, beast){ return a.hit + (G.buffs.armeMag&&!beast?1:0) + (G.buffs.sacree&&!beast?Math.max(1,G.hero.mods.cha):0); }
-function weaponAttack(i, kind){
-  const c = G.combat; if(!c) return;
+function weaponAttack(i, kind, oaT){
+  const c = G.combat; if(!c) return; const oa = kind==="oa";
   const list = G.forme ? G.forme.atk : G.hero.attaques; const a = list[i]; if(!a) return; if(!G.forme && (!hasAmmo(a) || !atkHeld(a))) return;
-  if(kind!=="bonus"){ if(!startAttack()) return; c.atkLeft--; }
-  if(!c.noShield && shieldBonus() && atkTwoHanded(a)){ c.noShield = true; clog(`Tu passes ton bouclier dans le dos pour tenir ${esc(a.n.replace(/ tenue à deux mains$/, ""))} à deux mains : <b>CA ${curAC()}</b> jusqu'à ton prochain tour.`); }
-  const e = targets(1)[0]; if(!e){ afterPlayer(); return; }
+  if(kind!=="bonus" && !oa){ if(!startAttack()) return; c.atkLeft--; }
+  if(!oa && !c.noShield && shieldBonus() && atkTwoHanded(a)){ c.noShield = true; clog(`Tu passes ton bouclier dans le dos pour tenir ${esc(a.n.replace(/ tenue à deux mains$/, ""))} à deux mains : <b>CA ${curAC()}</b> jusqu'à ton prochain tour.`); }
+  const e = oa ? oaT : targets(1)[0]; if(!e){ if(!oa) afterPlayer(); return; }
   const h = G.hero, L = G.niveau, beast = !!G.forme;
   const ranged = /munitions/i.test(a.p||"") || /fléchette/i.test(a.n), melee = !ranged;
   let bonus = atkHit(a, beast);
   const str = beast || atkAb(a)==="for";
-  const reck = opt.reckless && melee && str && hasC("barbare",2) && !beast; if(reck) G.buffs.temer = true;
+  const reck = !oa && opt.reckless && melee && str && hasC("barbare",2) && !beast; if(reck) G.buffs.temer = true;
   const brut = reck && opt.brutal && cls52G() && hasC("barbare",9) && c.brutR!==c.round; if(brut){ c.brutR = c.round; opt.brutal = false; }
-  const r = attackRoll(e, bonus, a.n, {melee, enc:!beast, reckless:reck && !brut, critMin:beast ? 20 : hasC("guerrier",15) ? 18 : hasC("guerrier",3) ? 19 : 20});
+  const r = attackRoll(e, bonus, oa ? "Attaque d'opportunité (" + a.n + ")" : a.n, {melee, enc:!beast, reckless:reck && !brut, critMin:beast ? 20 : hasC("guerrier",15) ? 18 : hasC("guerrier",3) ? 19 : 20});
   let t = r.txt;
   if(!r.hit && !beast && r.d.txt!=="—"){
     if(hasBoon("Faveur de prouesse au combat") && c.prowR!==c.round){ c.prowR = c.round; r.hit = true; t += " → <b>faveur de prouesse au combat : touché</b>"; }
@@ -7923,7 +7925,7 @@ function weaponAttack(i, kind){
     else if(hasC("roublard") && opt.sneak && !c.snk && /finesse|munitions/i.test(a.p||"")){ const nd = Math.ceil(gclv("roublard")/2);
       if(cls52G() && hasC("roublard",5)) ruse = ["rPoison","rTerre","rRetrait"].filter(k=>opt[k]).slice(0, Math.min(hasC("roublard",11) ? 2 : 1, nd-1));
       extras.push([(nd - ruse.length)+"d6","attaque sournoise" + (ruse.length ? ", " + ruse.length + "d6 pour la frappe rusée" : "")]); c.snk = true; opt.sneak = false; ruse.forEach(k=>{ opt[k] = false; }); }
-    if(hasC("paladin",2) && opt.smite && melee && !beast){ const k = pickSlot(1); if(k){ useSlot(k); const n = Math.min(5, 1+k) + (UNDEAD.test(e.nom) || /diable|demon|démon|diablotin|succube|incube|fielon|fiélon|imp\b/i.test(e.nom) ? 1 : 0); extras.push([n+"d8","châtiment divin, emplacement niv. "+k]); } opt.smite = false; }
+    if(hasC("paladin",2) && opt.smite && melee && !beast && !oa){ const k = pickSlot(1); if(k){ useSlot(k); const n = Math.min(5, 1+k) + (UNDEAD.test(e.nom) || /diable|demon|démon|diablotin|succube|incube|fielon|fiélon|imp\b/i.test(e.nom) ? 1 : 0); extras.push([n+"d8","châtiment divin, emplacement niv. "+k]); } opt.smite = false; }
     { const g = !beast && giantOnHit(), gr = g && G.res[g]; if(g && opt.giant && gr && gr.val>0 && c.giantR!==c.round){ gr.val--; c.giantR = c.round; opt.giant = false;
       if(g==="Brûlure du feu") extras.push(["1d10","brûlure du feu"]); else if(g==="Morsure du givre"){ extras.push(["1d6","morsure du givre, froid"]); t += " (morsure du givre : sa vitesse baisse de 3 m)"; } else if(g==="Chute des collines"){ e.aterre = true; t += " (chute des collines : la cible est jetée à terre)"; } } }
     const gwf = !beast && melee && /deux mains/i.test(a.n+" "+(a.p||"")) && heroStyles().includes("Arme à deux mains");
@@ -7946,8 +7948,8 @@ function weaponAttack(i, kind){
     }
   } else t += ".";
   if(!beast && a.mast) t += wmApply(a, e, r, c);
-  if(kind!=="bonus"){ c.hit = true; c.light = !G.forme && (a.tw || /légère/i.test(a.p||"")) && !a.offhand; }
-  clog(t); afterPlayer();
+  if(kind!=="bonus" && !oa){ c.hit = true; c.light = !G.forme && (a.tw || /légère/i.test(a.p||"")) && !a.offhand; }
+  clog(t); if(!oa) afterPlayer();
 }
 function heroStyles(){ const b = G.build||{}; return [b.style, b.style2, b.mc && b.mc.style].filter(Boolean); }
 function bonusAttack(kind){
@@ -8145,12 +8147,50 @@ function enemyPhase(list){
     if(c.mil && G.statut!=="ok") return;   /* la milice ne frappe pas un héros à terre : elle l'arrête */
     if(e.sanct){ if(e.pv < e.pvmax && e.soin > 0 && !(e.nosoin >= c.round)){ e.soin--; const r = roll("1d8+3"), g = Math.min(e.pvmax - e.pv, r.total); e.pv += g; clog(`${esc(e.nom)} invoque la Dame des Cendres et se soigne : ${r.detail} = <b>+${g} PV</b> (${e.pv}/${e.pvmax}).`); }
       else clog(`${esc(e.nom)} ne frappe pas : elle prie la Dame des Cendres et appelle la milice à l'aide.`); return; }
+    if(foeBreak(e)) return;
     if(e.lent===c.round && !e.contact && e.portee!=="distance" && foeD(e) > 6){ e.dist = Math.max(1.5, foeD(e) - 6); clog(`${esc(e.nom)}, ralenti, avance sans parvenir jusqu'à toi (encore ${String(e.dist).replace(".",",")} m).`); return; }
     { const al = allyPick(); if(al){ allyHit(e, al); return; } }
     if(compFight() && G.statut==="ok" && Math.random() < compAggro()){ compHit(e); return; }
     foeStrike(e);
   });
 }
+/* Attaque d'opportunité du héros (SRD 5.2) : quand un ennemi à son contact s'en éloigne, le héros peut y consacrer sa réaction, avec une arme de corps à corps tenue (ou une attaque de sa forme sauvage) */
+function oaWeapon(){ if(G.forme) return (G.forme.atk||[]).length ? 0 : -1; return (G.hero.attaques||[]).findIndex(a=>!a.offhand && atkHeld(a) && !/munitions/i.test(a.p||"") && !/fléchette/i.test(a.n)); }
+function heroOA(e){ const c = G.combat; if(!c || G.statut!=="ok" || heroIncap() || c.heroReac===c.round || !e.contact || !active(e)) return false;
+  const i = oaWeapon(); if(i<0) return false; c.heroReac = c.round; weaponAttack(i, "oa", e); return true; }
+/* Moral : un ennemi réduit au quart de ses PV fait une fois un jet de sauvegarde de Sagesse DD 10 ; raté, il fuit. Jamais les morts-vivants, les créatures sans esprit, les PNJ du récit ni la milice. */
+const FEARLESS = /golem|automate|élémentaire|elementaire|vase|gelée|gelee|pouding|limon|essaim|tertre/i;
+function foeMorale(e){ const c = G.combat; if(e.moral || c.mil || c.amical || e.sanct || !(e.pv <= e.pvmax/4) || UNDEAD.test(e.nom) || FEARLESS.test(e.nom)) return null;
+  try{ if(notFind(e.nom)) return null; }catch(er){} e.moral = true; return saveFoe(e, 10, false, {ab:"sag", zone:true}); }
+/* Au début du tour d'un ennemi : il quitte peut-être le contact. Un tireur recule pour tirer sans désavantage ; un ennemi qui flanche s'enfuit. L'agrippé ne peut pas partir : le tireur tire au contact, le fuyard tente de se libérer. Renvoie true si l'ennemi a fini son tour. */
+function foeBreak(e){ const c = G.combat;
+  if(e.agrip && (!e.contact || G.statut!=="ok" || heroIncap())){ delete e.agrip; clog(`${esc(e.nom)} n'est plus agrippé.`); }
+  if(e.portee==="distance" && e.contact && G.statut==="ok" && !heroIncap()){
+    if(e.agrip) return false;
+    heroOA(e); if(!active(e)) return true;
+    e.contact = false; e.dist = 9; if(e.aterre){ delete e.aterre; clog(`${esc(e.nom)} se relève.`); } clog(`${esc(e.nom)} recule de 9 m pour tirer.`); return false; }
+  const m = foeMorale(e); if(!m) return false;
+  if(m.ok){ clog(`${esc(e.nom)}, grièvement blessé, hésite mais tient bon (Sagesse ${m.v} contre DD 10).`); return false; }
+  if(e.agrip){ const r = 1+rand(20), tot = r + (e.sauv||0); if(tot >= e.agrip){ delete e.agrip; clog(`${esc(e.nom)} flanche (Sagesse ${m.v}) et s'arrache à ta prise (${tot} contre DD ${e.agrip}) ; son tour s'achève.`); } else clog(`${esc(e.nom)} flanche (Sagesse ${m.v}) et se débat en vain contre ta prise (${tot} contre DD ${e.agrip}).`); return true; }
+  if(e.contact){ heroOA(e); if(!active(e)) return true; }
+  e.etat = "fui"; e.contact = false; delete e.aterre;
+  if(hasE("agrippe") && norm((G.etats.agrippe||{}).src||"")===norm(e.nom)) clog(etatDel("agrippe", "ton agresseur s'enfuit").trim());
+  clog(`${esc(e.nom)} flanche (Sagesse ${m.v} contre DD 10) et <b>s'enfuit</b>.`); return true; }
+/* Attaque à mains nues, option Lutte ou Bousculade (SRD 5.2) : elle remplace une attaque. La cible fait un jet de sauvegarde de Force ou de Dextérité contre DD 8 + FOR (ou DEX pour le moine) + maîtrise. */
+function unarmedDC(){ const m = G.hero.mods||{}; return 8 + G.hero.maitrise + (hasC("moine") ? Math.max(m.for||0, m.dex||0) : (m.for||0)); }
+function unarmedOpt(k){ const c = G.combat; if(!c) return; const e = targets(1)[0]; if(!e){ afterPlayer(); return; }
+  if(!startAttack()) return; c.atkLeft--; e.contact = true;
+  const dc = unarmedDC(), nm = k==="lutte" ? "Lutte" : k==="bousT" ? "Bousculade (à terre)" : "Bousculade (repousser)";
+  let t = `${nm} contre ${esc(e.nom)}`;
+  if(wmBig(e)) t += " : la créature est bien trop grande.";
+  else if(k==="lutte" && e.agrip) t += " : tu le tiens déjà.";
+  else if(k==="bousT" && e.aterre) t += " : il est déjà à terre.";
+  else { const sv = saveFoe(e, dc, false, {ab:"for"});
+    if(sv.ok) t += ` : sauvegarde ${sv.v} contre DD ${dc}, il résiste.`;
+    else if(k==="lutte"){ e.agrip = dc; t += ` : sauvegarde ${sv.v} contre DD ${dc}, <b>${esc(e.nom)} est agrippé</b> (vitesse 0 : il ne peut ni fuir, ni reculer, ni se relever).`; }
+    else if(k==="bousT"){ e.aterre = true; t += ` : sauvegarde ${sv.v} contre DD ${dc}, <b>${esc(e.nom)} tombe à terre</b>.`; }
+    else { e.contact = false; e.dist = 3; delete e.agrip; t += ` : sauvegarde ${sv.v} contre DD ${dc}, <b>${esc(e.nom)} est repoussé de 1,5 m</b>.`; } }
+  c.hit = true; c.light = false; clog(t); afterPlayer(); }
 /* Vitesse 0 : agrippé, entravé, paralysé ou pétrifié */
 function heroStuck(){ return ["agrippe","entrave","paralyse","petrifie"].some(hasE); }
 /* Le héros quitte le contact avec son mouvement : chaque ennemi au contact, en état d'agir et qui a encore sa réaction ce round, l'attaque (SRD 5.2) */
@@ -8167,11 +8207,13 @@ function foeStrike(e, o={}){ const c = G.combat;
     if(G.buffs.cache) D.push("tu es caché");
     if(e.moque){ D.push("moquerie cruelle"); delete e.moque; }
     if(e.empoi && c.round <= e.empoi) D.push("empoisonné (frappe rusée)");
+    if(e.portee==="distance" && e.contact && G.statut==="ok" && !heroIncap()) D.push("tir au contact");
+    if(e.aterre && e.agrip) D.push("à terre, agrippé");
     if(e.sape!=null){ if(e.sape===c.round) D.push("sape"); delete e.sape; }
     if(G.statut==="ok"){ ["aveugle","paralyse","petrifie","entrave","etourdi"].forEach(k=>{ if(hasE(k)) A.push("état " + ETATS[k][0]); }); if(hasE("aterre")) (e.portee!=="distance" ? A : D).push(e.portee!=="distance" ? "tu es à terre" : "tu es à terre, tir à distance"); if(hasE("invisible")) D.push("tu es invisible"); }
     if(hasC("roublard",18) && G.statut==="ok" && !heroIncap()) A.length = 0;
     const mode = modeOf(A, D), why = advWhy({A, D, mode});
-    if(e.aterre){ delete e.aterre; clog(`${esc(e.nom)} se relève.`); }
+    if(e.aterre && !e.agrip){ delete e.aterre; clog(`${esc(e.nom)} se relève.`); }
     if(e.portee!=="distance" && !o.oa) e.contact = true;
     const ac = curAC();
     const a = 1+rand(20), b = mode==="normal" ? null : 1+rand(20); const r = b==null ? a : (mode==="avantage" ? Math.max(a,b) : Math.min(a,b));
@@ -8980,6 +9022,7 @@ function combatDock(){
   if(R["Souffle"]){ const off = AA||R["Souffle"].val<1?"disabled":""; if(G.build.bg52) act.push(`<button type="button" class="btn sm" data-g="breath" data-v="cone" ${off}>Souffle : cône 4,5 m</button>`, `<button type="button" class="btn sm" data-g="breath" data-v="ligne" ${off}>Souffle : ligne 9 m</button>`); else act.push(`<button type="button" class="btn sm" data-g="breath" ${off}>Souffle draconique</button>`); }
   if(G.inv.some(x=>norm(x).includes("potion de soins"))) act.push(`<button type="button" class="btn sm" data-g="potion" ${AA?"disabled":""}>Boire une potion</button>`);
   if(hasE("agrippe") || (hasE("entrave") && G.etats.entrave.dd)) act.push(`<button type="button" class="btn sm" data-g="ca" data-v="evasion" ${AA?"disabled":""} title="Action : test de Force (Athlétisme) ou de Dextérité (Acrobaties) contre le DD">Se libérer (DD ${(G.etats.agrippe||G.etats.entrave).dd||10})</button>`);
+  { const ud = unarmedDC(), dis = noAtk ? "disabled" : ""; act.push(`<button type="button" class="btn sm" data-g="una" data-v="lutte" ${dis} title="Remplace une attaque. La cible fait une sauvegarde de Force ou de Dextérité contre DD ${ud} ; ratée, elle est agrippée : vitesse 0, elle ne peut ni fuir ni se relever.">Lutte</button>`, `<button type="button" class="btn sm" data-g="una" data-v="bousT" ${dis} title="Remplace une attaque. Sauvegarde de Force ou de Dextérité contre DD ${ud} ; ratée, la cible tombe à terre.">Bousculer : à terre</button>`, `<button type="button" class="btn sm" data-g="una" data-v="bousR" ${dis} title="Remplace une attaque. Sauvegarde de Force ou de Dextérité contre DD ${ud} ; ratée, la cible est repoussée de 1,5 m.">Bousculer : repousser</button>`); }
   act.push(`<button type="button" class="btn sm" data-g="ca" data-v="esquive" ${AA?"disabled":""}>Esquiver</button>`);
   act.push(`<button type="button" class="btn sm" data-g="ca" data-v="eloigner" ${c.moved||!engaged()||heroStuck()?"disabled":""} title="Mouvement, sans dépenser ton action : tu quittes le contact, mais chaque ennemi au contact peut te porter une attaque d'opportunité (sa réaction).">S'éloigner</button>`);
   act.push(`<button type="button" class="btn sm" data-g="ca" data-v="recul" ${AA||!engaged()||heroStuck()?"disabled":""} title="Action : tu t'éloignes sans provoquer d'attaque ; tes tirs ne sont plus gênés jusqu'à ce qu'un ennemi revienne au contact.">Se désengager</button>`);
@@ -9093,6 +9136,7 @@ document.addEventListener("click", e=>{
       if(e.ctrlKey || e.metaKey || e.shiftKey){ if(!sel.length && targets(1)[0]) sel = [targets(1)[0].id]; const i = sel.indexOf(v); if(i>=0){ if(sel.length>1) sel.splice(i,1); } else sel.push(v); }
       else sel = [v]; grender(); return; }
     case "atk": weaponAttack(+v); return;
+    case "una": unarmedOpt(v); return;
     case "bon": bonusAttack(v); return;
     case "cast": castSpell(v); return;
     case "breath": breath(v); return;

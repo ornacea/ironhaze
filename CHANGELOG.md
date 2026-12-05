@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.9 — 2026-12-05
+- Corrections et améliorations : chaque sort utilise la bonne caractéristique de sauvegarde, et les soins de groupe soignent aussi les alliés et le compagnon.
+
 ## 0.158.8 — 2026-12-05
 - Corrections et améliorations : effets des sorts alignés sur la SRD 5.2.1 (descriptions, zones, portées, types de dégâts et sauvegardes corrigés).
 

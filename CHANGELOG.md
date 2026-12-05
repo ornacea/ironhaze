@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.15 — 2026-12-05
+- Corrections et améliorations : le maître du jeu reçoit des consignes plus courtes, pour des réponses un peu plus rapides et moins coûteuses.
+
 ## 0.158.14 — 2026-12-05
 - Corrections et améliorations : en narration Soignée, un réglage permet de raccourcir la réflexion du maître du jeu pour qu'il réponde plus vite ; le tableau de consommation indique le temps d'attente.
 

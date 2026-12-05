@@ -440,7 +440,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 .cloud-conf{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;width:min(560px,calc(100vw - 32px));background:var(--surface);color:var(--ink);border:2px solid var(--accent);border-radius:12px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.45)}.cloud-conf p{margin:0 0 10px}.cloud-btns{display:flex;gap:8px;flex-wrap:wrap}.cloud-btns .btn{flex:1 1 200px;text-align:left}.cloud-btns small{opacity:.75;font-weight:400}
 .slots .chip.slot-del{border-style:dashed;color:var(--accent)}.slots .chip.slot-del.sel{background:var(--accent);color:var(--accent-ink);border-style:solid}
 .towns .chip.shop-unk{filter:grayscale(1);opacity:.45;border-style:dashed;cursor:not-allowed}
-.towns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}.towns .chip{font-size:.8rem;padding:4px 10px}.towns .chip.shop-ic{font-size:1.1rem;line-height:1;padding:4px 8px;min-width:36px;min-height:32px;justify-content:center}.towns .lede{font-size:.85rem;margin-right:2px}
+.towns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}.towns .chip{font-size:var(--fs-sm);padding:4px 10px}.towns .chip.shop-ic{font-size:1.1rem;line-height:1;padding:4px 8px;min-width:36px;min-height:32px;justify-content:center}.towns .lede{font-size:var(--fs-sm);margin-right:2px}
 .testbox{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:1px dashed var(--brass);border-radius:var(--r);padding:10px 12px}
 .testbox p{margin:0}
 .foes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -574,7 +574,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.17</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.18</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -990,6 +990,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.18","d":"2026-12-05","items":["Corrections et améliorations : création de personnage et chargement de partie plus fiables, boutons mieux lus par les lecteurs d'écran, textes du bourg plus lisibles, code réorganisé"]},
 {"v":"0.158.17","d":"2026-12-05","items":["Corrections et améliorations : synchronisation plus sûre pendant une action, bouton Arrêter étendu, messages de la page regroupés et repliables, affichage compact du personnage sur téléphone"]},
 {"v":"0.158.16","d":"2026-12-05","items":["Corrections et améliorations : chargement des parties plus rapide ; aucune brume ne pèse sur le héros dans un lieu sûr ; code allégé et simplifié."]},
 {"v":"0.158.15","d":"2026-12-05","items":["Corrections et améliorations : le maître du jeu reçoit des consignes plus courtes, pour des réponses un peu plus rapides et moins coûteuses."]},
@@ -3335,6 +3336,7 @@ async function genPerso(){ if(persoBusy) return;
   const sample = (typeof getSample==="function") ? getSample() : null;
   if(!sample){ ["trait","ideal","bond","flaw"].forEach(id=>{ const L=suggestions(id); if(L.length) S[id]=pick(L); }); toast("Claude n'est pas disponible ici : champs remplis avec les suggestions locales."); render(); return; }
   persoBusy = true; render();
+  const S0 = S; /* le héros visé : un tirage au sort ou un chargement pendant la génération en installe un autre */
   const fem = S.genre==="Féminin";
   const prompt = `Tu aides à créer un personnage de jeu de rôle (règles de la 5e édition, SRD 5.2, univers de dark fantasy « Ironhaze's Curse », une cité industrielle noyée de brume).
 Voici le personnage :
@@ -3349,8 +3351,8 @@ Accorde tout au ${fem?"féminin":S.genre==="Non-binaire"?"genre neutre quand c'e
 Réponds uniquement avec un objet JSON : {"trait":"…","ideal":"…","bond":"…","flaw":"…"}`;
   try{
     const o = await sample.json(prompt, {cache:false, tag:"personnage"});
-    ["trait","ideal","bond","flaw"].forEach(k=>{ if(o && typeof o[k]==="string" && o[k].trim()) S[k]=o[k].trim(); });
-    toast("Personnalité proposée par Claude.");
+    if(S !== S0) toast("Le héros a changé pendant la génération : personnalité non appliquée.");
+    else { ["trait","ideal","bond","flaw"].forEach(k=>{ if(o && typeof o[k]==="string" && o[k].trim()) S[k]=o[k].trim(); }); toast("Personnalité proposée par Claude."); }
   }catch(e){
     if(e && e.code==="not_granted") toast("Accès à Claude refusé : utilise les suggestions ou le tirage au sort.");
     else if(e && e.code==="rate_limited") toast("Claude est très sollicité : réessaie dans un moment.");
@@ -3466,7 +3468,7 @@ document.addEventListener("click",e=>{
     case "herodl": { const ch = character(); saveFile(`brumefer-heros-${fileSlug(ch.nom||S.name||"heros")}.txt`, `BRUMEFER · HÉROS · ${ch.nom||S.name||"?"} · ${ch.classe||""} · ${new Date().toLocaleString("fr-FR")}\nFichier de héros de « Ironhaze's Curse ». Charge-le depuis la Forge (Fichier du héros) ou dans un emplacement libre. Ne modifie pas la ligne ci-dessous.\n`+JSON.stringify(ch)); return; }
     case "enter": window.enterGame && window.enterGame(el); return;
     case "loadsave": { if(busy || notesBusy){ toastBusy(); return; } const o = el._data || null;
-      if(o && o.hero && Array.isArray(o.journal)){ jSan(o); G = o; busy = false; try{ migrate(); }catch(err){ console.error(err); } gsave(); slotSum(); setView("jeu"); grender(); toast(`Partie de ${G.hero.nom||"ton héros"} chargée dans l'emplacement ${SLOT}.`); return; }
+      if(o && o.hero && Array.isArray(o.journal)){ jSan(o); G = o; busy = false; uiReset(); try{ migrate(); }catch(err){ console.error(err); } gsave(); slotSum(); setView("jeu"); grender(); toast(`Partie de ${G.hero.nom||"ton héros"} chargée dans l'emplacement ${SLOT}.`); return; }
       const st = o && (o._creation || o); if(st && typeof st==="object" && "race" in st){ S = Object.assign(blank(), st); S.step = reach(); toast("Héros chargé dans la forge : entre à Brumefer pour commencer."); break; }
       toast("Ce fichier n'est ni une sauvegarde ni un héros de Brumefer."); return; }
     case "import": { try{ const o=el._data; const st=o._creation||o; if(!st||!("race" in st)) throw 0; S=Object.assign(blank(),st); S.step=reach(); toast("Héros chargé."); }catch(err){ toast("Ce fichier n'est pas un héros de Brumefer valide."); return; } break; }
@@ -3798,8 +3800,25 @@ function refreshGear(){ if(!G || !G.hero || !G.build) return; try{ const h = her
   { const ep = (h.sorts && h.sorts.emplPacte) || {}; for(const k in ns){ const pm = ep[k]||0, o = G.slots && G.slots[k]; ns[k].pmax = pm; ns[k].p = Math.min(pm, ns[k].val, o && o.p!=null ? o.p + Math.max(0, pm-(o.pmax||0)) : pm); } }
   G.slots = ns; G.hero = h;
 }
-function migrate(){ if(!G) return; migrate0(); try{ if(G.hero && G.build && !G.hero.maitrises_armes) refreshGear(); }catch(e){ console.error(e); } try{ fixJoueur(); try{ doms().forEach(d=>domNivSync(d)); }catch(e){ console.error(e); } prisG(); prisObjSync(); }catch(e){ console.error(e); } try{ objDedup(); objPurgeVague(); }catch(e){ console.error(e); } try{ compPastMig(); }catch(e){ console.error(e); } try{ actMig(); partSync(); }catch(e){ console.error(e); } try{ if(G.mem && G.mem.p && G.mem.p.length) memFixAll(); }catch(e){ console.error(e); } try{ if(G.notes) neufPrune(G.notes); }catch(e){ console.error(e); }
-  try{ (G.journal||[]).forEach(x=>{ if(x && typeof x.t==="string"){ if(x.t.includes("[[")) x.t = noSpk(x.t); if(x.t.includes('class="spk"')) x.t = x.t.replace(/<span class="spk" data-spk="[^"]*"><\/span>/g,""); } }); (G.hist||[]).forEach(h=>{ if(h && typeof h.m==="string" && h.m.includes("[[")) h.m = noSpk(h.m); }); }catch(e){} try{ giftMig(); }catch(e){ console.error(e); } try{ refreshGear(); }catch(e){} try{ notesG(); pnjSync(); prisCarnetFuse(); pnjSync(); atlReorph(); atlSync(); }catch(e){ console.error(e); } }
+/* Recalages faits à chaque chargement, dans l'ordre. Chacun est idempotent ; une étape qui échoue est signalée
+   dans la console sans empêcher les suivantes (dans une étape, une erreur arrête la suite de cette étape seulement). */
+const MIGRATIONS = [
+  ["maîtrises d'armes", () => { if(G.hero && G.build && !G.hero.maitrises_armes) refreshGear(); }],
+  ["joueur, domaines et pris", () => { fixJoueur(); try{ doms().forEach(d=>domNivSync(d)); }catch(e){ console.error(e); } prisG(); prisObjSync(); }],
+  ["objectifs", () => { objDedup(); objPurgeVague(); }],
+  ["anciens compagnons", () => compPastMig()],
+  ["activités", () => { actMig(); partSync(); }],
+  ["mémoire", () => { if(G.mem && G.mem.p && G.mem.p.length) memFixAll(); }],
+  ["notes", () => { if(G.notes) neufPrune(G.notes); }],
+  ["marques de voix", () => {
+    (G.journal||[]).forEach(x=>{ if(x && typeof x.t==="string"){ if(x.t.includes("[[")) x.t = noSpk(x.t); if(x.t.includes('class="spk"')) x.t = x.t.replace(/<span class="spk" data-spk="[^"]*"><\/span>/g,""); } });
+    (G.hist||[]).forEach(h=>{ if(h && typeof h.m==="string" && h.m.includes("[[")) h.m = noSpk(h.m); }); }],
+  ["armes offertes", () => giftMig()],
+  ["équipement", () => refreshGear()],
+  ["carnet, PNJ et atlas", () => { notesG(); pnjSync(); prisCarnetFuse(); pnjSync(); atlReorph(); atlSync(); }],
+];
+function migrate(){ if(!G) return; migrate0();
+  for(const [nom, f] of MIGRATIONS){ try{ f(); }catch(e){ console.error("Migration « " + nom + " » :", e); } } }
 function migrate0(){
   if(!G) return;
   G.journal = asArr(G.journal); G.hist = asArr(G.hist); G.inv = asArr(G.inv); G.res = G.res || {}; G.buffs = G.buffs || {};
@@ -7598,13 +7617,30 @@ function applyMeta(m, said){
   try{ if(m && m.hors_portee) perdusAdd(m.hors_portee); }catch(e){ console.error(e); }
   gainLeft = Math.max(100, 50*G.niveau) * CU_PO;
   const lieu0 = G.lieu;
+  metaMarchand(m, lieu0);
+  const reposOk0 = (G.reposOk||[]).slice(); G.reposOk = Array.isArray(m.repos_ok) ? m.repos_ok.filter(x=>x==="court"||x==="long") : []; try{ reposPeager(); }catch(e){ console.error(e); } try{ reposCamp(); }catch(e){ console.error(e); } try{ krakenMeta(m); }catch(e){ console.error(e); }
+  metaLieu(m, lieu0);
+  metaRecit(m, said);
+  metaTemps(m, said);
+  colHold = false; try{ tcCheck(); }catch(e){ console.error(e); } /* titres mesurés au temps (4E) : l'heure du tour est maintenant avancée */
+  try{ domMeta(m); }catch(e){ console.error(e); }
+  const ef = m.effets || {};
+  metaCorps(ef);
+  metaBourse(ef, said);
+  const foodOut = metaInventaire(m, ef, said);
+  metaSuite(m, said, ef, reposOk0, foodOut);
+}
+/* applyMeta, 1 : marchand présent et choix proposés */
+function metaMarchand(m, lieu0){
   if("marchand" in m){ const x = m.marchand; G.marchand = x && typeof x==="object" && (x.nom||x.type) ? {nom:String(x.nom||"Le marchand"), type:String(x.type||"tout").toLowerCase(), prix:Math.max(0.3, Math.min(3, +x.prix||1)), dd:Math.max(5, Math.min(30, +x.dd||15)),
       stock:(asArr(x.stock)).filter(y=>y&&y.nom&&+y.po>0).slice(0,20).map(y=>({nom:String(y.nom), po:+y.po}))} : null; }
   else if(m.lieu && G.marchand && String(m.lieu)!==lieu0) G.marchand = null;
   if(!G.marchand && !shopGuess()) G.haggle = null;
   if(Array.isArray(m.choix)) G.choix = choixNorm(m.choix.concat(typeof m.choix_alignement==="string" ? [{action:m.choix_alignement, alignement:heroAlign()}] : []));
   G.choixAl = "";
-  const reposOk0 = (G.reposOk||[]).slice(); G.reposOk = Array.isArray(m.repos_ok) ? m.repos_ok.filter(x=>x==="court"||x==="long") : []; try{ reposPeager(); }catch(e){ console.error(e); } try{ reposCamp(); }catch(e){ console.error(e); } try{ krakenMeta(m); }catch(e){ console.error(e); }
+}
+/* applyMeta, 2 : lieu, terrain, brume, localité et boutiques repérées */
+function metaLieu(m, lieu0){
   if(m.lieu && String(m.lieu)!==G.lieu) G.moved = G.nAct||0;
   if(m.lieu) G.lieu = String(m.lieu);
   if(m.quete) G.quete = String(m.quete);
@@ -7622,6 +7658,9 @@ function applyMeta(m, said){
     if(G.marchand) (SHOP_TYPE[G.marchand.type]||[]).forEach(id=>ids.push(id));
     BOUTIQUES.forEach(b=>{ if(SHOP_KW[b.id].test(txt)) ids.push(b.id); });
     if(ids.length) shopFind(ids); }
+}
+/* applyMeta, 3 : titres, actes, lanternes, registre, pris, notables, faits, objectifs et notes */
+function metaRecit(m, said){
   /* titres du MJ avant la clôture de l'acte : le dénouement choisi (25A…) passe avant le titre que la page accorde à la fin de la partie (25D) */
   try{ tcMeta(m); }catch(e){ console.error(e); }
   const partM0 = partCur(); /* « partie_terminee » envoyé avec l'« acte_acheve » du dernier acte ne clôt pas une seconde partie */
@@ -7640,6 +7679,9 @@ function applyMeta(m, said){
   try{ applyNotes(m); }catch(e){}
   try{ prisDelivNet(m); prisInventScan(m); }catch(e){ console.error(e); }
   notSync();
+}
+/* applyMeta, 4 : heure, météo, date et ellipses */
+function metaTemps(m, said){
   if(m.temps && typeof m.temps==="object"){ const t = G.temps || {}, date0 = t.date, met0 = t.meteo, narr = m._narr || "", cue = TIME_CUE.test(norm((said||"")+" "+narr)) || /voyag|march|route|chemin|attend|dor[ms]|sommeil|journee|jours?\b|semaines?|camp|repos/.test(norm(said||"")); calInit();
     if(m.temps.meteo){ const w = String(m.temps.meteo).slice(0,80); if(norm(w)!==norm(met0||"")) t.metAt = G.clock; t.meteo = w; }
     if(m.temps.heure) t.heure = String(m.temps.heure).slice(0,80); if(!G.cal && m.temps.date) t.date = String(m.temps.date).slice(0,80); G.temps = t;
@@ -7650,14 +7692,17 @@ function applyMeta(m, said){
     if(G.cal) calRefresh(); if(G.clock!=null) G.temps.heure = hm(G.clock); if(G.temps.meteo && G.temps.metAt==null) G.temps.metAt = G.clock;
     { const ej = Math.min(3650, Math.floor(+m.temps.ellipse_jours||0)); if(ej>=1){ clockAdd(ej*1440); { const h = hourOf(m.temps.heure||""); if(h!=null){ G.clock = calDay()*1440 + Math.round(h*60); G.temps.heure = hm(G.clock); } } if(m.temps.meteo) G.temps.metAt = G.clock; if(!G.cal && m.temps.date) G.temps.date = String(m.temps.date).slice(0,80); if(G.compagnon) G.compagnon.mange = G.clock;
       logJ("sys", `⏳ Ellipse : ${ej} jour${ej>1?"s":""} passent dans l'histoire.`); } } }
-  colHold = false; try{ tcCheck(); }catch(e){ console.error(e); } /* titres mesurés au temps (4E) : l'heure du tour est maintenant avancée */
-  try{ domMeta(m); }catch(e){ console.error(e); }
-  const ef = m.effets || {};
+}
+/* applyMeta, 5 : dégâts, soins et états */
+function metaCorps(ef){
   if(ef.degats){ const r = roll(ef.degats); const note = hurt(r.total, ""); logJ("de",`Dégâts ${esc(ef.degats)} : ${r.detail} = <b>−${r.total} PV</b>.${note}`); }
   if(ef.soins){ const r = roll(ef.soins); const g = heal(r.total); logJ("de",`Soins ${esc(ef.soins)} : ${r.detail} = <b>+${g} PV</b>.`); }
   { const es = ef.etats && typeof ef.etats==="object" ? ef.etats : null; if(es){ (Array.isArray(es.ajouter) ? es.ajouter : []).forEach(x=>{ const o = typeof x==="string" ? {id:x} : (x||{}); const t = etatAdd(o.id||o.etat, {src:o.source||o.src, dd:o.dd, ab:o.ab, minutes:o.minutes}); if(t) logJ("de", t.trim()); });
     (Array.isArray(es.retirer) ? es.retirer : []).forEach(x=>{ const id = etatId(x), t = id ? etatDel(id) : ""; if(t) logJ("de", t.trim()); }); } }
   try{ etatsTick(); }catch(er){ console.error(er); }
+}
+/* applyMeta, 6 : bourse (somme annoncée, gain répété, plafond) */
+function metaBourse(ef, said){
   { const mo = ef.monnaie && typeof ef.monnaie==="object" ? ef.monnaie : {}; const hasMo = ["po","pa","pc"].some(k=>+mo[k]);
     let d = Math.round((+mo.po||0)*CU_PO + (+mo.pa||0)*CU_PA + (+mo.pc||0) + (hasMo ? 0 : (+ef.or||0)*CU_PO));
     const sp = d<0 ? statedPay(said) : null;
@@ -7667,6 +7712,9 @@ function applyMeta(m, said){
       if(again){ logJ("sys", `Somme déjà versée à l'échange précédent (${money(d)}) : rien de plus.`); d = 0; } else G.lastGain = {cu:d, n:G.nAct||0}; }
     if(d>0) d = gainCap(d);
     if(d){ if(d<0 && -d>G.cu){ logJ("sys", `Pas assez d'argent : il manque ${money(-d-G.cu)}. Rien n'est payé.`); d = 0; } if(d){ G.cu += d; logJ("sys", `${d>0?"+":"−"} ${money(Math.abs(d))} (bourse : ${money(G.cu)})`); } } }
+}
+/* applyMeta, 7 : objets retirés et obtenus, armes données ; rend vrai si de la nourriture est sortie */
+function metaInventaire(m, ef, said){
   /* le MJ envoie parfois un objet seul au lieu d'une liste */
   const one = x => Array.isArray(x) ? x : (x!=null && x!=="" ? [x] : []); ef.retirer = one(ef.retirer); ef.ajouter = one(ef.ajouter);
   if(ef.retirer.length || ef.ajouter.length){ G.invNew = []; G.invLost = []; }
@@ -7687,6 +7735,10 @@ function applyMeta(m, said){
   /* Arme donnée ou confiée dans le récit sans "retirer" du MJ : la page la retire (sinon elle resterait utilisable en combat) */
   try{ const wq1 = G.inv.filter(isWeaponItem), gone = new Set(wq0.filter(x=>wq1.filter(y=>y===x).length < wq0.filter(y=>y===x).length).map(x=>itemBase(x).split(" ")[0]));
     giftWeapons({said, narr:m._narr, resume:m.resume}).filter(x=>!gone.has(itemBase(x).split(" ")[0])).forEach(x=>{ const r = removeItem(x); if(r) logJ("sys", `Arme laissée selon le récit : ${esc(r)}. Elle n'est plus dans ton inventaire.`); }); }catch(e){ console.error(e); }
+  return foodOut;
+}
+/* applyMeta, 8 : XP, repos, fin de combat, test demandé, repas du compagnon, combat annoncé, mort */
+function metaSuite(m, said, ef, reposOk0, foodOut){
   if(+ef.xp){ const cap = 100*G.niveau, x = Math.round(+ef.xp); if(x>cap) logJ("sys", `XP accordée par le MJ plafonnée à ${cap} (au lieu de ${x}).`); gainXP(Math.min(cap, x)); }
   if(m.repos==="court"||m.repos==="long"){ const why = G.combat ? "un combat est en cours" : G.statut!=="ok" ? "le héros n'est pas en état" : !reposOk0.concat(G.reposOk||[]).includes(m.repos) ? "l'endroit ne le permet pas" : restBlock(m.repos);
     if(why) logJ("sys", `Repos ${m.repos} impossible : ${why}.`); else rest(m.repos); }
@@ -9268,7 +9320,7 @@ function dock(){
   const mc = shopMerchant();
   const shopBtn = mc ? `<button type="button" class="btn sm shop-open" data-g="shopopen">Commercer avec ${esc(mc.nom)}</button>` : "";
   return (shopBtn?`<div class="row" style="margin-bottom:8px">${shopBtn}</div>`:"") + townRow() + `${ch ? (phoneOn() ? `<details class="sugg"${sugOpen?" open":""}><summary>Suggestions <small>${choixList().length}</small></summary><div class="chips">${ch}</div></details>` : `<div class="chips">${ch}</div>`) : ""}${askMode ? `<div class="field"><label for="g-act">Question au MJ (hors jeu : l'histoire n'avance pas)</label><div class="compose"><textarea id="g-act" class="autogrow" rows="1" placeholder="Une règle, un rappel, une incohérence, la fiche ou le carnet à mettre à jour…"></textarea><button type="button" class="btn primary" data-g="ask">Demander</button></div></div><div class="row"><button type="button" class="btn sm ghost" data-g="askoff">← Revenir à l'action</button></div>`
-  : `<div class="field"><label for="g-act" class="sr-only">Que fais-tu ?</label><div class="compose"><textarea id="g-act" class="autogrow" rows="1" placeholder="${phoneOn() ? "Que fais-tu ?" : "Que fais-tu ? Ex. : « Je parle au tavernier. »"}"></textarea><button type="button" class="btn primary" data-g="send">Agir</button></div></div><div class="row"><span class="row">${rest}${G.journal.some(x=>x.k==="joueur")?`<button type="button" class="btn sm ghost" data-g="undo" title="Revenir avant ta dernière action ; le MJ reprend ensuite l'histoire de façon cohérente">${undoArmed?"Confirmer l'annulation":"↶ Annuler<span class=\"xl\"> ma dernière action</span>"}</button>`:""}<button type="button" class="btn sm ghost" data-g="askon" title="Poser une question hors jeu : règle, rappel, incohérence à faire corriger, fiche ou carnet à mettre à jour">? Question<span class="xl"> au MJ</span></button></span></div>`}`;
+  : `<div class="field"><label for="g-act" class="sr-only">Que fais-tu ?</label><div class="compose"><textarea id="g-act" class="autogrow" rows="1" placeholder="${phoneOn() ? "Que fais-tu ?" : "Que fais-tu ? Ex. : « Je parle au tavernier. »"}"></textarea><button type="button" class="btn primary" data-g="send">Agir</button></div></div><div class="row"><span class="row">${rest}${G.journal.some(x=>x.k==="joueur")?`<button type="button" class="btn sm ghost" data-g="undo" title="Revenir avant ta dernière action ; le MJ reprend ensuite l'histoire de façon cohérente">${undoArmed?"Confirmer l'annulation":"<span aria-hidden=\"true\">↶ </span>Annuler<span class=\"xl\"> ma dernière action</span>"}</button>`:""}<button type="button" class="btn sm ghost" data-g="askon" title="Poser une question hors jeu : règle, rappel, incohérence à faire corriger, fiche ou carnet à mettre à jour"><span aria-hidden="true">? </span>Question<span class="xl"> au MJ</span></button></span></div>`}`;
 }
 /* ===================== Commerce ===================== */
 const SHOP_RE = /armurier|forgeron|forge|marchand|boutique|echoppe|apothicaire|alchimiste|colporteur|herboriste|bazar|comptoir|marche/;
@@ -9456,12 +9508,44 @@ function combatDock(){
   const c = G.combat, h = G.hero, L = G.niveau, R = G.res, B = c.bon, beast = !!G.forme;
   const noAtk = c.act && !(c.atkLeft>0), AA = c.act;
   if(heroIncap() && G.statut==="ok"){ const k = ETAT_INCAP.find(hasE); return `<h4>Combat · round ${c.round}</h4><div class="me-row">${heroCard()}</div><div class="foes">${c.ennemis.filter(e=>e.etat!=="mort"&&e.etat!=="fui").map(e=>`<span class="foe"><b>${esc(e.nom)}</b> ${e.pv}/${e.pvmax} PV</span>`).join("")}</div><div class="row" style="justify-content:space-between"><span class="lede" style="margin:0">État <b>${ETATS[k][0]}</b> : tu ne peux pas agir ce tour.</span><button type="button" class="btn primary" data-g="end">Fin du tour</button></div>`; }
+  const k = {c, h, L, R, B, beast, noAtk, AA};
+  const foes = cdFoes(k), atk = cdAttaques(k), spells = cdSorts(k);
+  const bon = [], act = [], tog = [];
+  cdCapacites(k, bon, act, tog); cdCommunes(k, act);
+  return `<h4>Combat · round ${c.round}</h4><div class="me-row">${heroCard()}</div><div class="foes">${foes}</div>${compCombatCard()}${allyCards()}
+   <div class="row"><span class="lede" style="margin:0">Cible en rouge : clique un adversaire pour la changer ; Ctrl+clic pour en ajouter (sorts à plusieurs cibles).</span>${advPanel()}${spells?slotSelect():""}</div>
+   ${tog.length?`<div class="row">${tog.join("")}</div>`:""}
+   <div class="row"><b>Attaquer${c.atkLeft>0?` (encore ${c.atkLeft})`:""} :</b>${atk}</div>
+   ${spells?`<div class="row"><b>Sorts :</b>${spells}</div>`:""}
+   ${bon.length?`<div class="row"><b>Action bonus :</b>${bon.join("")}</div>`:""}
+   <div class="row"><b>Autre :</b>${act.join("")}</div>
+   <div class="row"><input type="text" id="g-q" placeholder="Question au MJ (hors jeu) : règle, rappel, incohérence, fiche à mettre à jour…" style="flex:1 1 220px"><button type="button" class="btn sm ghost" data-g="askc">Demander</button></div>
+   <div class="row"><input type="text" id="g-free" placeholder="Autre action : fuir, parlementer, renverser une table…" style="flex:1 1 220px"><button type="button" class="btn sm" data-g="free" ${AA?"disabled":""}>Tenter</button></div>
+   <div class="row" style="justify-content:space-between"><span class="lede" style="margin:0">${noAtk?"Action utilisée.":c.atkLeft>0?"Attaques en cours.":"Action disponible."} ${B?"Action bonus utilisée.":"Action bonus disponible."}</span><button type="button" class="btn primary" data-g="end">Fin du tour</button></div>`;
+}
+/* combatDock : adversaires (cibles en rouge) */
+function cdFoes(k){
+  const {c, h, L, R, B, beast, noAtk, AA} = k;
   const TG = targets().map(e=>e.id);
   const foes = c.ennemis.map(e=>`<button type="button" class="foe ${TG.includes(e.id)?"tgt":""} ${e.etat==="mort"||e.etat==="fui"?"mort":""}" data-g="foe" data-v="${e.id}" ${e.etat==="mort"||e.etat==="fui"?"disabled":""}><span class="foe-h"><b>${esc(e.nom)}</b>${TG.includes(e.id)?`<span class="tgt-l" role="img" aria-label="${TG[0]===e.id?"Cible":"Cible supplémentaire"}" title="${TG[0]===e.id?"Cible":"Cible supplémentaire"}">🎯</span>`:""} <small>${e.etat==="fui"?"en fuite":foeDist(e)}</small></span><span class="bar"><i style="width:${Math.round(100*e.pv/e.pvmax)}%"></i></span><span class="foe-s"><small>${e.pv}/${e.pvmax} PV · CA ${e.ca}</small><span class="ics">${e.etat==="mort"?"":foeIcons(e)}</span></span></button>`).join("");
+  return foes;
+}
+/* combatDock : attaques d'arme ou de forme animale */
+function cdAttaques(k){
+  const {c, h, L, R, B, beast, noAtk, AA} = k;
   const list = beast ? G.forme.atk : h.attaques;
   const atk = list.map((a,i)=>a.offhand || !atkHeld(a) ? "" : `<button type="button" class="btn sm" data-g="atk" data-v="${i}" ${noAtk||(!beast&&!hasAmmo(a))?"disabled":""} ${!beast&&!hasAmmo(a)?'title="Plus de munitions"':""}>${esc(a.n)} <small>${sg(atkHit(a, beast))} · ${esc(G.buffs.armeMag&&!beast ? (/[+-]\s*\d+\s*$/.test(a.dmg) ? a.dmg.replace(/([+-])\s*(\d+)\s*$/, (m,sg0,n)=>{ const v = (sg0==="-"?-1:1)*(+n)+1; return (v<0?"−":"+")+Math.abs(v); }) : a.dmg+"+1") : a.dmg)}</small>${!beast&&!hasAmmo(a)?" <small>· sans munitions</small>":""}${!beast&&shieldBonus()&&atkTwoHanded(a)&&!c.noShield?` <small class="adv-d" title="Tu lâches ton bouclier pour ce tour">· CA −${shieldBonus()} ce tour</small>`:""}</button>`).join("");
+  return atk;
+}
+/* combatDock : sorts lançables, emplacement et action disponibles */
+function cdSorts(k){
+  const {c, h, L, R, B, beast, noAtk, AA} = k;
   const spells = beast && !hasC("druide",18) ? "" : allSpells().map(n=>{ const sp = CSP[n]; const lv = spLvl(n); const noSlot = lv>=1 && !pickSlot(lv) && !recallOk(lv) && !(n==="Marque du chasseur" && favOk()) && !freeCast(n, lv); const used = sp&&sp.bonus ? B : AA; const dz = SPDIST[n] && SPDIST[n][0]==="ad" && engaged(); return `<button type="button" class="btn sm" data-g="cast" data-v="${esc(n)}" ${used||noSlot||LONG_CAST[n]?"disabled":""} title="${LONG_CAST[n]?`${LONG_CAST[n]} minutes d'incantation : impossible en combat`:esc(spTextPlain(n))}">${esc(n)}${lv?` <small>niv. ${lv}</small>`:""}${sp&&sp.bonus?" (bonus)":""}${dz?` <small class="adv-d">· désavantage</small>`:""}</button>`; }).join("");
-  const bon = [], act = [], tog = [];
+  return spells;
+}
+/* combatDock : capacités de classe, de peuple et de faveur, rangées en action bonus (bon), action (act) et options à armer (tog), dans l'ordre d'affichage */
+function cdCapacites(k, bon, act, tog){
+  const {c, h, L, R, B, beast, noAtk, AA} = k;
   if(hasC("moine")){ bon.push(`<button type="button" class="btn sm" data-g="bon" data-v="ma" ${B||!c.hit?"disabled":""}>Mains nues</button>`); if(R["Ki"]){ bon.push(`<button type="button" class="btn sm" data-g="bon" data-v="deluge" ${B||!c.hit||R["Ki"].val<1?"disabled":""}>Déluge de coups (1 ki)</button>`); bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="patiente" ${B||R["Ki"].val<1?"disabled":""}>Défense patiente (1 ki)</button>`); bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="vent" ${(B && !(cls52G() && hasC("moine",11) && !c.fleet))||R["Ki"].val<1?"disabled":""}>Pas du vent (1 ki)</button>`); } if(hasC("moine",5)&&R["Ki"]) tog.push(optChip("stun","Frappe étourdissante (1 ki)",R["Ki"].val<1)); }
   bon.push(...raceBtns(B));
   if(R["Rage"]) bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="rage" ${B||G.buffs.rage||R["Rage"].val<1?"disabled":""}>Rage (${R["Rage"].val})</button>`);
@@ -9499,22 +9583,16 @@ function combatDock(){
   if(hasC("barde",3) && R["Inspiration bardique"]) tog.push(optChip("cing","Mots cinglants sur la prochaine attaque ennemie",R["Inspiration bardique"].val<1));
   if(hasC("ensorceleur", cls52G() ? 2 : 3)){ const m = G.build.meta||[], p = R["Points de sorcellerie"]; if(m.includes("Sort accéléré")) tog.push(optChip("accel","Sort accéléré (2 pts)",!p||p.val<2)); if(m.includes("Sort intensifié")) tog.push(optChip("intens","Sort intensifié (3 pts)",!p||p.val<3)); }
   if(R["Souffle"]){ const off = AA||R["Souffle"].val<1?"disabled":""; if(G.build.bg52) act.push(`<button type="button" class="btn sm" data-g="breath" data-v="cone" ${off}>Souffle : cône 4,5 m</button>`, `<button type="button" class="btn sm" data-g="breath" data-v="ligne" ${off}>Souffle : ligne 9 m</button>`); else act.push(`<button type="button" class="btn sm" data-g="breath" ${off}>Souffle draconique</button>`); }
+}
+/* combatDock : actions ouvertes à tous (potion, se libérer, lutte, esquiver, s'éloigner, reculer) */
+function cdCommunes(k, act){
+  const {c, h, L, R, B, beast, noAtk, AA} = k;
   if(G.inv.some(x=>norm(x).includes("potion de soins"))) act.push(`<button type="button" class="btn sm" data-g="potion" ${AA?"disabled":""}>Boire une potion</button>`);
   if(hasE("agrippe") || (hasE("entrave") && G.etats.entrave.dd)) act.push(`<button type="button" class="btn sm" data-g="ca" data-v="evasion" ${AA?"disabled":""} title="Action : test de Force (Athlétisme) ou de Dextérité (Acrobaties) contre le DD">Se libérer (DD ${(G.etats.agrippe||G.etats.entrave).dd||10})</button>`);
   { const ud = unarmedDC(), dis = noAtk ? "disabled" : ""; act.push(`<button type="button" class="btn sm" data-g="una" data-v="lutte" ${dis} title="Remplace une attaque. La cible fait une sauvegarde de Force ou de Dextérité contre DD ${ud} ; ratée, elle est agrippée : vitesse 0, elle ne peut ni fuir ni se relever.">Lutte</button>`, `<button type="button" class="btn sm" data-g="una" data-v="bousT" ${dis} title="Remplace une attaque. Sauvegarde de Force ou de Dextérité contre DD ${ud} ; ratée, la cible tombe à terre.">Bousculer : à terre</button>`, `<button type="button" class="btn sm" data-g="una" data-v="bousR" ${dis} title="Remplace une attaque. Sauvegarde de Force ou de Dextérité contre DD ${ud} ; ratée, la cible est repoussée de 1,5 m.">Bousculer : repousser</button>`); }
   act.push(`<button type="button" class="btn sm" data-g="ca" data-v="esquive" ${AA?"disabled":""}>Esquiver</button>`);
   act.push(`<button type="button" class="btn sm" data-g="ca" data-v="eloigner" ${c.moved||!engaged()||heroStuck()?"disabled":""} title="Mouvement, sans dépenser ton action : tu quittes le contact, mais chaque ennemi au contact peut te porter une attaque d'opportunité (sa réaction).">S'éloigner</button>`);
   act.push(`<button type="button" class="btn sm" data-g="ca" data-v="recul" ${AA||!engaged()||heroStuck()?"disabled":""} title="Action : tu t'éloignes sans provoquer d'attaque ; tes tirs ne sont plus gênés jusqu'à ce qu'un ennemi revienne au contact.">Se désengager</button>`);
-  return `<h4>Combat · round ${c.round}</h4><div class="me-row">${heroCard()}</div><div class="foes">${foes}</div>${compCombatCard()}${allyCards()}
-   <div class="row"><span class="lede" style="margin:0">Cible en rouge : clique un adversaire pour la changer ; Ctrl+clic pour en ajouter (sorts à plusieurs cibles).</span>${advPanel()}${spells?slotSelect():""}</div>
-   ${tog.length?`<div class="row">${tog.join("")}</div>`:""}
-   <div class="row"><b>Attaquer${c.atkLeft>0?` (encore ${c.atkLeft})`:""} :</b>${atk}</div>
-   ${spells?`<div class="row"><b>Sorts :</b>${spells}</div>`:""}
-   ${bon.length?`<div class="row"><b>Action bonus :</b>${bon.join("")}</div>`:""}
-   <div class="row"><b>Autre :</b>${act.join("")}</div>
-   <div class="row"><input type="text" id="g-q" placeholder="Question au MJ (hors jeu) : règle, rappel, incohérence, fiche à mettre à jour…" style="flex:1 1 220px"><button type="button" class="btn sm ghost" data-g="askc">Demander</button></div>
-   <div class="row"><input type="text" id="g-free" placeholder="Autre action : fuir, parlementer, renverser une table…" style="flex:1 1 220px"><button type="button" class="btn sm" data-g="free" ${AA?"disabled":""}>Tenter</button></div>
-   <div class="row" style="justify-content:space-between"><span class="lede" style="margin:0">${noAtk?"Action utilisée.":c.atkLeft>0?"Attaques en cours.":"Action disponible."} ${B?"Action bonus utilisée.":"Action bonus disponible."}</span><button type="button" class="btn primary" data-g="end">Fin du tour</button></div>`;
 }
 /* ouverture des volets repliables de la colonne de droite, gardée d'un rendu à l'autre et d'une visite à l'autre */
 const SIDE_OPEN = (()=>{ try{ return JSON.parse(localStorage.getItem("bf-side-open")||"{}") || {}; }catch(e){ return {}; } })();

@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.7 — 2026-12-05
+- Corrections et améliorations : listes de sorts et aptitudes de classe alignées sur la SRD 5.2.1 (sorts manquants ajoutés, dés corrigés, aptitudes 5.2 aux bons niveaux, Ordre primitif du druide).
+
 ## 0.158.6 — 2026-12-05
 - Corrections et améliorations : trois sorts mineurs du SRD 5.2.1 ajoutés (Éruption ensorcelée, Élémentalisme, Volute étoilée)
 

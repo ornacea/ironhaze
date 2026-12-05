@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.21 — 2026-12-05
+- Corrections et améliorations : combat plus fidèle aux règles 5.2 (types de dégâts, limites par tour, actions bonus, réactions)
+
 ## 0.158.20 — 2026-12-05
 - Corrections et améliorations : une bête apprivoisée au fil du récit devient bien ton compagnon et apparaît sur la fiche.
 

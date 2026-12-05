@@ -574,7 +574,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.20</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.21</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -990,6 +990,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.21","d":"2026-12-05","items":["Corrections et améliorations : combat plus fidèle aux règles 5.2 (types de dégâts, limites par tour, actions bonus, réactions)"]},
 {"v":"0.158.20","d":"2026-12-05","items":["Corrections et améliorations : une bête apprivoisée au fil du récit devient bien ton compagnon et apparaît sur la fiche."]},
 {"v":"0.158.19","d":"2026-12-05","items":["Corrections et améliorations : montée de niveau plus juste (points de vie, seconde classe, annulation), effets temporaires qui prennent fin avec le combat, jets contre la mort conformes aux règles"]},
 {"v":"0.158.18","d":"2026-12-05","items":["Corrections et améliorations : création de personnage et chargement de partie plus fiables, boutons mieux lus par les lecteurs d'écran, textes du bourg plus lisibles, code réorganisé"]},
@@ -3949,7 +3950,7 @@ function hasC(id, n){ return gclv(id) >= (n||1); }
 function mcCls(){ const b = G && G.build; return b && b.mc && b.mc.cls ? CLASSES.find(c=>c.id===b.mc.cls) : null; }
 const spLvl = n => SP[n] ? SP[n][0] : 0;
 function slotLevels(){ return Object.keys(G.slots||{}).map(Number).sort((a,b)=>a-b); }
-function useSlot(k){ const s = G.slots[k]; if(!s || s.val<1) return false; s.val--; if(s.p>0) s.p--; return true; }
+function useSlot(k){ const s = G.slots[k]; if(!s || s.val<1) return false; s.val--; if(s.p>0) s.p--; if(G.combat) G.combat.slotT = true; return true; }
 function pickSlot(min){ const okA = k => !G.slots[k].arc || k===min; if(castLvl && castLvl>=min && G.slots[castLvl] && G.slots[castLvl].val>0 && okA(castLvl)) return castLvl; for(const k of slotLevels()) if(k>=min && G.slots[k].val>0 && okA(k)) return k; return 0; }
 function spellAb(name){ const r = (G.hero.sorts_raciaux||[]).find(s=>s.nom===name); if(r) return r.carac; const so = G.hero.sorts; return so ? ((so.par && so.par[name]) || so.carac) : "int"; }
 function spellAtk(name){ return G.hero.maitrise + G.hero.mods[spellAb(name)]; }
@@ -4021,7 +4022,7 @@ function hurt(n,type,crit){
   if(G.buffs.rage && /contondant|perforant|tranchant/i.test(type||"")){ n = Math.floor(n/2); note = " (rage : moitié)"; }
   { const ty = norm(type||""), hitR = raceResist().find(x=>ty.includes(norm(x))); if(hitR && n>0 && !note){ n = Math.floor(n/2); note = ` (résistance ${hitR} : moitié)`; } }
   { const ty = norm(type||""); if(n>0 && !note && G.combat && G.combat.dark && hasBoon("Faveur de l'esprit de la nuit") && !/psychique|radiant/.test(ty)){ n = Math.floor(n/2); note = " (esprit de la nuit : moitié)"; } }
-  { const se = G.res["Endurance de la pierre"]; if(se && se.val>0 && n>0 && G.statut!=="a_terre" && (n >= G.pv || n >= Math.max(6, Math.ceil(G.pvmax/4)))){ const d = roll("1d12"), m = Math.min(n, Math.max(0, d.total + G.hero.mods.con)); se.val--; n -= m; note += ` Endurance de la pierre : ${d.detail} ${sg(G.hero.mods.con)} = −${m} dégâts.`; } }
+  { const se = G.res["Endurance de la pierre"], kc = G.combat; if(se && se.val>0 && n>0 && G.statut!=="a_terre" && !heroIncap() && !(kc && kc.heroReac===kc.round) && (n >= G.pv || n >= Math.max(6, Math.ceil(G.pvmax/4)))){ const d = roll("1d12"), m = Math.min(n, Math.max(0, d.total + G.hero.mods.con)); se.val--; if(kc) kc.heroReac = kc.round; n -= m; note += ` Endurance de la pierre : ${d.detail} ${sg(G.hero.mods.con)} = −${m} dégâts.`; } }
   const n0 = n;
   if(G.statut==="a_terre"){ if(n >= G.pvmax){ G.statut = "mort"; return note + " Les dégâts massifs t'achèvent."; } G.mort.f += crit?2:1; return note + deathNote(); }
   if(G.forme){ const f = G.forme; if(n < f.pv){ f.pv -= n; return note + ` (${f.nom} : ${f.pv}/${f.pvmax} PV)` + concCheck(n0); } n -= f.pv; G.forme = null; note += ` Ta forme de ${f.nom.toLowerCase()} se dissipe.`; if(n<=0) return note + concCheck(n0); }
@@ -4089,12 +4090,12 @@ function takeOne(k){ const x = G.inv[k], m = String(x).match(/^(\d+)\s+(.*)$/);
   if(m && +m[1]>1){ G.inv[k] = qtyStr(+m[1]-1, m[2]); return m[2].replace(/^(\S+?)s\b/,"$1"); }
   G.inv.splice(k,1); return x; }
 function useConso(name){ if(busy) return; const k = G.inv.indexOf(name); if(k<0) return; const c = consoOf(name); if(!c) return;
-  if(c.meal && (G.combat || G.repas)) return; if(G.combat && G.combat.act) return;
+  if(c.meal && (G.combat || G.repas)) return; const potB = !c.meal && cls52G(); /* 5.2 : boire une potion est une action bonus */ if(G.combat && (potB ? G.combat.bon : G.combat.act)) return;
   const it = takeOne(k); (G.invLost = G.invLost||[]).push(it); refreshGear();
   const dm = roll(c.d); const g = heal(dm.total);
   const t = c.meal ? `Tu manges une ration : ${dm.detail} = <b>+${g} PV</b>${g<dm.total?" (PV au maximum)":""}. Prochain repas utile après un repos.` : `${esc(String(it).replace(/^\d+\s+/,""))} : ${dm.detail} = <b>+${g} PV</b>.`;
   if(c.meal) G.repas = true;
-  if(G.combat){ G.combat.act = true; clog(t); afterPlayer(); } else { logJ("de", t); saveRender(); } }
+  if(G.combat){ if(potB) G.combat.bon = true; else G.combat.act = true; clog(t); afterPlayer(); } else { logJ("de", t); saveRender(); } }
 function unpack(name){ if(busy) return; const k = G.inv.indexOf(name); const p = packOf(name); if(k<0 || !p) return;
   G.inv.splice(k,1); p.forEach(x=>{ G.inv.push(x); (G.invNew = G.invNew||[]).push(x); }); refreshGear();
   logJ("sys", `Tu vides ${esc(name)} : ${p.map(esc).join(", ")}.`); saveRender(); }
@@ -8382,29 +8383,32 @@ function weaponAttack(i, kind, oaT){
     const extras = []; let ruse = [];
     if(!beast && r.d.r===20 && hasBoon("Faveur d'attaque irrésistible")){ const ab = boonAb("Faveur d'attaque irrésistible") || atkAb(a); extras.push([String(G.hero.carac[ab]||0), "attaque irrésistible"]); }
     if(G.buffs.rage && melee && !beast && str) extras.push([String(rageB()),"rage"]); if(G.buffs.rage && melee && !beast && str && G.buffs.temer && cls52G() && hasC("barbare",3) && !c.frenz){ extras.push([rageB()+"d6","frénésie"]); c.frenz = true; }
-    if(hasC("clerc", cls52G() ? 7 : 8) && !beast && !c.fdiv){ extras.push([hasC("clerc",14)?"2d8":"1d8","frappe divine, radiant"]); c.fdiv = true; }
-    if(hasC("paladin",11) && melee && !beast) extras.push(["1d8", cls52G() ? "frappes radieuses" : "châtiment divin amélioré, radiant"]);
-    if(!beast && a.n==="Lame de pacte" && (G.build.invoc||[]).includes("Buveur de vie") && hasC("occultiste",12)) extras.push([String(Math.max(1,h.mods.cha)),"buveur de vie, nécrotique"]);
-    if(G.buffs.faveur && !beast) extras.push(["1d4","faveur divine"]);
+    if(hasC("clerc", cls52G() ? 7 : 8) && !beast && !c.fdiv){ extras.push([hasC("clerc",14)?"2d8":"1d8","frappe divine, radiant","radiant"]); c.fdiv = true; }
+    if(hasC("paladin",11) && melee && !beast) extras.push(["1d8", cls52G() ? "frappes radieuses" : "châtiment divin amélioré, radiant", "radiant"]);
+    if(!beast && a.n==="Lame de pacte" && (G.build.invoc||[]).includes("Buveur de vie") && hasC("occultiste",12)) extras.push([String(Math.max(1,h.mods.cha)),"buveur de vie, nécrotique","nécrotique"]);
+    if(G.buffs.faveur && !beast) extras.push(["1d4","faveur divine, radiant","radiant"]);
     if(brut) extras.push([hasC("barbare",17) ? "2d10" : "1d10","frappe brutale"]);
-    const markHit = G.buffs.marque===e.id; if(markHit) extras.push([cls52G() && hasC("rodeur",20) ? "1d10" : "1d6", cls52G() ? "marque du chasseur, force" : "marque du chasseur"]);
-    if(G.buffs.malef===e.id && !beast) extras.push(["1d6","maléfice"]);
-    if(G.buffs.embrase && !c.radUsed){ extras.push([String(G.hero.maitrise),"embrasement, feu"]); c.radUsed = true; }
+    const markHit = G.buffs.marque===e.id; if(markHit) extras.push([cls52G() && hasC("rodeur",20) ? "1d10" : "1d6", cls52G() ? "marque du chasseur, force" : "marque du chasseur", cls52G() ? "force" : null]);
+    if(G.buffs.malef===e.id && !beast) extras.push(["1d6","maléfice, nécrotique","nécrotique"]);
+    if(G.buffs.embrase && !c.radUsed){ extras.push([String(G.hero.maitrise),"embrasement, feu","feu"]); c.radUsed = true; }
     if(hasC("rodeur",3) && !c.colos && e.pv<e.pvmax){ extras.push(["1d8","tueur de colosses"]); c.colos = true; }
     if(hasC("roublard") && opt.sneak && !c.snk && /finesse|munitions/i.test(a.p||"") && !(r.mode==="avantage" || (r.mode!=="desavantage" && compFight() && c.compTgt===e.id))){ t += r.mode==="desavantage" ? " (désavantage : pas d'attaque sournoise)" : " (ni avantage ni allié au contact : pas d'attaque sournoise)"; }
     else if(hasC("roublard") && opt.sneak && !c.snk && /finesse|munitions/i.test(a.p||"")){ const nd = Math.ceil(gclv("roublard")/2);
       if(cls52G() && hasC("roublard",5)) ruse = ["rPoison","rTerre","rRetrait"].filter(k=>opt[k]).slice(0, Math.min(hasC("roublard",11) ? 2 : 1, nd-1));
       extras.push([(nd - ruse.length)+"d6","attaque sournoise" + (ruse.length ? ", " + ruse.length + "d6 pour la frappe rusée" : "")]); c.snk = true; opt.sneak = false; ruse.forEach(k=>{ opt[k] = false; }); }
-    if(hasC("paladin",2) && opt.smite && melee && !beast && !oa){ const k = pickSlot(1); if(k){ useSlot(k); const n = Math.min(5, 1+k) + (UNDEAD.test(e.nom) || /diable|demon|démon|diablotin|succube|incube|fielon|fiélon|imp\b/i.test(e.nom) ? 1 : 0); extras.push([n+"d8","châtiment divin, emplacement niv. "+k]); if(cls52G() && hasC("paladin",15)){ c.couvert = c.round; t += ` (châtiment de protection : abri partiel, CA ${curAC()} jusqu'à ton prochain tour)`; } } opt.smite = false; }
+    if(hasC("paladin",2) && opt.smite && melee && !beast && !oa && cls52G() && (c.bon || c.slotT)){ t += c.bon ? " (châtiment divin : action bonus déjà utilisée)" : " (châtiment divin : un seul emplacement de sort par tour)"; opt.smite = false; }
+    if(hasC("paladin",2) && opt.smite && melee && !beast && !oa){ const k = pickSlot(1); if(k){ useSlot(k); if(cls52G()){ c.bon = true; c.spellBon = true; } const n = (cls52G() ? 1+k : Math.min(5, 1+k)) + (UNDEAD.test(e.nom) || /diable|demon|démon|diablotin|succube|incube|fielon|fiélon|imp\b/i.test(e.nom) ? 1 : 0); extras.push([n+"d8","châtiment divin, radiant, emplacement niv. "+k,"radiant"]); if(cls52G() && hasC("paladin",15)){ c.couvert = c.round; t += ` (châtiment de protection : abri partiel, CA ${curAC()} jusqu'à ton prochain tour)`; } } opt.smite = false; }
     { const g = !beast && giantOnHit(), gr = g && G.res[g]; if(g && opt.giant && gr && gr.val>0 && c.giantR!==c.round){ gr.val--; c.giantR = c.round; opt.giant = false;
-      if(g==="Brûlure du feu") extras.push(["1d10","brûlure du feu"]); else if(g==="Morsure du givre"){ extras.push(["1d6","morsure du givre, froid"]); t += " (morsure du givre : sa vitesse baisse de 3 m)"; } else if(g==="Chute des collines"){ e.aterre = true; t += " (chute des collines : la cible est jetée à terre)"; } } }
+      if(g==="Brûlure du feu") extras.push(["1d10","brûlure du feu","feu"]); else if(g==="Morsure du givre"){ extras.push(["1d6","morsure du givre, froid","froid"]); t += " (morsure du givre : sa vitesse baisse de 3 m)"; } else if(g==="Chute des collines"){ e.aterre = true; t += " (chute des collines : la cible est jetée à terre)"; } } }
     const gwf = !beast && melee && /deux mains/i.test(a.n+" "+(a.p||"")) && heroStyles().includes("Arme à deux mains");
     let dm = roll(r.crit ? critExpr(base) : base, gwf ? 2 : 0), savT = "";
     if(!beast && c.savR!==c.round && (h.dons_origine||[]).includes("Attaquant sauvage")){ const d2 = roll(r.crit ? critExpr(base) : base, gwf ? 2 : 0); c.savR = c.round; savT = ` (attaquant sauvage : ${dm.total} et ${d2.total}, tu gardes ${Math.max(dm.total, d2.total)})`; if(d2.total > dm.total) dm = d2; }
     let tot = dm.total, dt = dm.detail + (gwf ? " (1 et 2 comptés 3)" : "") + savT; { const xd=(String(base).match(/d\d+/)||[])[0]; if(xd && r.crit && melee && !beast && G.race==="demi-orc" && !(G.build && G.build.bg52)){ const sv=roll("1"+xd); tot+=sv.total; dt+=" + "+sv.detail.replace(/^\+ /,"")+" (attaques sauvages)"; } }
     if(r.crit && melee && !beast && hasC("barbare",9) && !cls52G()){ const xd = (String(base).match(/d\d+/)||[])[0]; if(xd){ const nb = hasC("barbare",17) ? 3 : hasC("barbare",13) ? 2 : 1; const bc = roll(nb+xd); tot += bc.total; dt += " + "+bc.detail.replace(/^\+ /,"")+" (critique brutal)"; } }
-    extras.forEach(([x,l])=>{ const rr = roll(r.crit && /d/.test(x) ? critExpr(x) : x); tot += rr.total; dt += ` + ${rr.detail.replace(/^\+ /,"")} (${l})`; });
-    t += `, dégâts ${dt} = <b>${tot}</b> ${a.t}.` + dmgToFoe(e, tot, a.t);
+    /* chaque dégât ajouté garde son type : résistances, immunités et vulnérabilités s'appliquent type par type */
+    const typed = {};
+    extras.forEach(([x,l,ty])=>{ const rr = roll(r.crit && /d/.test(x) ? critExpr(x) : x); if(ty && norm(ty)!==norm(a.t||"")) typed[ty] = (typed[ty]||0) + rr.total; else tot += rr.total; dt += ` + ${rr.detail.replace(/^\+ /,"")} (${l})`; });
+    t += `, dégâts ${dt} = <b>${tot}</b> ${a.t}${Object.keys(typed).map(ty=>` + <b>${typed[ty]}</b> ${ty}`).join("")}.` + dmgToFoe(e, tot, a.t) + Object.keys(typed).map(ty=>dmgToFoe(e, typed[ty], ty)).join("");
     if(markHit && cls52G() && hasC("rodeur",11) && c.proieR!==c.round){ const o2 = c.ennemis.find(x=>x!==e && active(x)); if(o2){ c.proieR = c.round; const pr = roll(hasC("rodeur",20) ? "1d10" : "1d6"); t += ` Proie supérieure : ${esc(o2.nom)} subit <b>${pr.total}</b> force.` + dmgToFoe(o2, pr.total, "force"); } }
     if(brut && e.etat!=="mort"){ e.contact = false; e.dist = Math.max(e.dist||1.5, 1.5) + 4.5; t += ` Frappe brutale : <b>${esc(e.nom)} est repoussé de 4,5 m</b>.`; }
     if(ruse.length){ const dc = 8 + h.maitrise + h.mods.dex;
@@ -8413,7 +8417,8 @@ function weaponAttack(i, kind, oaT){
       if(ruse.includes("rRetrait")){ c.ennemis.forEach(x=>{ if(x.contact){ x.contact = false; x.dist = Math.max(x.dist||1.5, 4.5); } }); t += " Frappe rusée : tu te retires de la moitié de ta vitesse, sans attaque d'opportunité."; } }
     if(e.etat!=="mort"){
       if(hasC("moine",5) && opt.stun && melee && !beast && (e.etat==="paralyse"||e.etat==="etourdi")){ t += ` ${esc(e.nom)} est déjà neutralisé : pas de frappe étourdissante.`; opt.stun = false; }
-      if(hasC("moine",5) && opt.stun && melee && !beast){ const k = G.res["Ki"]; if(k && k.val>0){ k.val--; const dc = 8+h.maitrise+h.mods.sag; const sv = saveFoe(e, dc, false, {ab:"con", zone:true}); if(!sv.ok){ e.etat = "etourdi"; t += ` Frappe étourdissante : ${sv.v} contre DD ${dc}, <b>${esc(e.nom)} est étourdi</b>.`; } else t += ` Frappe étourdissante : ${esc(e.nom)} résiste (${sv.v}).`; } opt.stun = false; }
+      if(hasC("moine",5) && opt.stun && melee && !beast && cls52G() && c.stunT){ t += " (frappe étourdissante : une fois par tour)"; opt.stun = false; }
+      if(hasC("moine",5) && opt.stun && melee && !beast){ const k = G.res["Ki"]; if(k && k.val>0){ k.val--; c.stunT = true; const dc = 8+h.maitrise+h.mods.sag; const sv = saveFoe(e, dc, false, {ab:"con", zone:true}); if(!sv.ok){ e.etat = "etourdi"; t += ` Frappe étourdissante : ${sv.v} contre DD ${dc}, <b>${esc(e.nom)} est étourdi</b>.`; } else t += ` Frappe étourdissante : ${esc(e.nom)} résiste (${sv.v}).`; } opt.stun = false; }
       if(kind==="bonus" && c.flurry && hasC("moine",3)){ const dc = 8+h.maitrise+h.mods.sag; const sv = saveFoe(e, dc, false, {ab:"dex", zone:true}); if(!sv.ok && !e.aterre){ e.aterre = true; t += ` Main ouverte : <b>${esc(e.nom)} tombe à terre</b>.`; } }
     }
   } else t += ".";
@@ -8425,8 +8430,8 @@ function heroStyles(){ const b = G.build||{}; return [b.style, b.style2, b.mc &&
 function bonusAttack(kind){
   const c = G.combat; if(!c || (c.bon && !(kind==="offhand" && nickOk()))) return; const h = G.hero, L = G.niveau;
   const ui = h.attaques.findIndex(a=>/mains nues/i.test(a.n));
-  if(kind==="ma"){ if(!c.hit) return; c.bon = true; weaponAttack(ui,"bonus"); return; }
-  if(kind==="deluge"){ const k = G.res["Ki"]; if(!c.hit || !k || k.val<1) return; k.val--; c.bon = true; c.flurry = true; clog("Déluge de coups (1 ki)."); weaponAttack(ui,"bonus"); if(G.combat && G.combat.ennemis.some(active)) weaponAttack(ui,"bonus"); if(G.combat) G.combat.flurry = false; return; }
+  if(kind==="ma"){ if(!c.hit && !cls52G()) return; c.bon = true; weaponAttack(ui,"bonus"); return; }
+  if(kind==="deluge"){ const k = G.res["Ki"]; if((!c.hit && !cls52G()) || !k || k.val<1) return; k.val--; c.bon = true; c.flurry = true; const nf = cls52G() && hasC("moine",10) ? 3 : 2; clog(`Déluge de coups (1 ki) : ${nf} frappes.`); weaponAttack(ui,"bonus"); for(let i=1;i<nf;i++) if(G.combat && G.combat.ennemis.some(active)) weaponAttack(ui,"bonus"); if(G.combat) G.combat.flurry = false; return; }
   if(kind==="offhand"){ if(!c.hit || !c.light || c.offR===c.round) return; const i = h.attaques.findIndex(a=>a.offhand); if(i<0) return; c.offR = c.round;
     if(nickOk()){ c.nickR = c.round; clog("Coup double : ta seconde arme frappe dans le même élan, ton action bonus reste libre."); } else c.bon = true; weaponAttack(i,"bonus"); return; }
   if(kind==="frenesie"){ if(!G.buffs.rage || !hasC("barbare",3) || cls52G()) return; c.bon = true; const i = h.attaques.findIndex(a=>!/munitions|mains nues/i.test(a.n+" "+a.p)); weaponAttack(i<0?0:i,"bonus"); return; }
@@ -8435,7 +8440,7 @@ function bonusAttack(kind){
 function spiritAttack(){
   const e = targets(1)[0]; if(!e) return; const h = G.hero; const m = Math.max(0, h.mods[h.sorts?h.sorts.carac:"sag"]);
   const r = attackRoll(e, spellAtk("Arme spirituelle"), "Arme spirituelle", {melee:true, noMove:true}); let t = r.txt;
-  if(r.hit){ const dm = roll((r.crit?"2d8":"1d8")+"+"+m); const hx = hexDmg(e, r.crit); t += `, ${dm.detail} = <b>${dm.total}</b> force${hx.txt}.` + dmgToFoe(e, dm.total+hx.n, "force"); } else t += ".";
+  if(r.hit){ const dm = roll((r.crit?"2d8":"1d8")+"+"+m); const hx = hexDmg(e, r.crit); t += `, ${dm.detail} = <b>${dm.total}</b> force${hx.txt}.` + dmgToFoe(e, dm.total, "force") + hexTo(e, hx); } else t += ".";
   clog(t);
 }
 function markUsed(name){ G.used = G.used || {}; G.used[name] = (G.used[name]||0) + 1; }
@@ -8454,10 +8459,12 @@ function groupHeal(n, amt){ const L = [];
 function saveFoe(e, dc, pts, o={}){ if(!o.zone){ const sb = sanctBlock(e); if(sb){ clog(sb.txt); if(!sb.ok) return {v:99, ok:true}; } }
   if((o.ab==="for" || o.ab==="dex") && ["paralyse","etourdi","endormi","coma"].includes(e.etat)) return {v:"échec d'office", ok:false, auto:true};
   let r = 1+rand(20); if(pts){ const r2 = 1+rand(20); r = Math.min(r, r2); } return {v:r+e.sauv, ok:r+e.sauv>=dc}; }
-function hexDmg(e, crit){ let n = 0, txt = "";
-  if(G.buffs.malef===e.id){ const r = roll(crit?critExpr("1d6"):"1d6"); n += r.total; txt += ` + ${r.detail.replace(/^\+ /,"")} nécrotique (maléfice)`; }
-  if(G.buffs.embrase && G.combat && !G.combat.radUsed){ G.combat.radUsed = true; n += G.hero.maitrise; txt += ` + ${G.hero.maitrise} feu (embrasement)`; }
-  return {n, txt}; }
+/* dégâts de Maléfice et d'Embrasement, chacun sous son type */
+function hexTo(e, hx){ return Object.keys(hx.by||{}).map(ty=>dmgToFoe(e, hx.by[ty], ty)).join(""); }
+function hexDmg(e, crit){ let n = 0, txt = ""; const by = {};
+  if(G.buffs.malef===e.id){ const r = roll(crit?critExpr("1d6"):"1d6"); n += r.total; by["nécrotique"] = r.total; txt += ` + ${r.detail.replace(/^\+ /,"")} nécrotique (maléfice)`; }
+  if(G.buffs.embrase && G.combat && !G.combat.radUsed){ G.combat.radUsed = true; n += G.hero.maitrise; by.feu = G.hero.maitrise; txt += ` + ${G.hero.maitrise} feu (embrasement)`; }
+  return {n, txt, by}; }
 /* Sorts dont l'incantation dure plus d'une action (minutes) : impossibles en combat, l'horloge avance hors combat */
 const LONG_CAST = {"Prière de guérison":10};
 /* Sorts lancés sans emplacement par une aptitude : Intervention divine (clerc 10, 5.2), Maîtrise des sorts (magicien 18), Sorts de prédilection (magicien 20) */
@@ -8496,6 +8503,8 @@ function castSpell(name, free){
   if(inC){ if(isBonus ? c.bon : c.act){ toast(isBonus ? "Action bonus déjà utilisée." : "Action déjà utilisée."); return; }
     if(isBonus && c.spellAct>0){ toast("Après un sort de niveau 1 ou plus lancé en action, pas de sort en action bonus ce tour-ci."); return; }
     if(!isBonus && c.spellBon && lv>=1){ toast("Après un sort lancé en action bonus, seul un sort mineur peut être lancé en action ce tour-ci."); return; }
+    if(cls52G() && slot && !recall && !fav && !fx && c.slotT){ toast("Un seul emplacement de sort par tour (SRD 5.2)."); return; }
+    if(cls52G() && !isBonus && c.surge){ toast("Fougue : l'action supplémentaire ne peut pas servir à lancer un sort."); return; }
     if(isBonus) c.spellBon = true; else c.spellAct = lv; }
   if(accel){ if(!pts || pts.val<2){ toast("Pas assez de points de sorcellerie."); return; } pts.val -= 2; }
   let intens = false; if(inC && opt.intens && meta.includes("Sort intensifié") && sp && (sp.k==="sv"||sp.k==="etat")){ if(pts && pts.val>=3){ pts.val -= 3; intens = true; } }
@@ -8521,11 +8530,11 @@ function castSpell(name, free){
       const tg = targets().slice(0, beams); for(let i=0;i<beams;i++){ const e = tg.filter(x=>x.etat!=="mort")[i % Math.max(1,tg.filter(x=>x.etat!=="mort").length)] || targets(1)[0]; if(!e) break;
         const r = attackRoll(e, spellAtk(name), name, {melee:/Poigne|Infliger|Toucher|Contact glacial/.test(name), innee:innateOn(name)}); t += (t?"<br>":"") + r.txt;
         if(r.hit){ let d = name==="Décharge occulte" ? "1d10" : dice(sp.d); if(name==="Décharge occulte" && (G.build.invoc||[]).includes("Décharge déchirante")) d += "+"+Math.max(0,h.mods.cha); const dm = roll(r.crit?critExpr(d):d); const hx = hexDmg(e, r.crit);
-          const ty = name==="Éruption ensorcelée" ? burstType(e) : name==="Orbe chromatique" ? burstType(e, ORB_T) : sp.t; if(name==="Éruption ensorcelée") burstMore(dm, Math.max(0, h.mods[spellAb(name)])); if(name==="Éclair traçant") e.trace = true; if(name==="Contact glacial" && G.combat) e.nosoin = G.combat.round + 1; t += `, ${dm.detail} = <b>${dm.total}</b> ${ty}${hx.txt}${name==="Éclair traçant"?" (prochaine attaque contre elle avec avantage)":name==="Volute étoilée"?" (elle luit faiblement et ne peut pas être invisible jusqu'à la fin de ton prochain tour)":""}.` + dmgToFoe(e, dm.total+hx.n, ty); } else if(name==="Flèche acide"){ const dm = roll(dice(sp.d)), n = Math.floor(dm.total/2); t += `, moitié : <b>${n}</b> acide.` + dmgToFoe(e, n, "acide"); } else t += "."; }
+          const ty = name==="Éruption ensorcelée" ? burstType(e) : name==="Orbe chromatique" ? burstType(e, ORB_T) : sp.t; if(name==="Éruption ensorcelée") burstMore(dm, Math.max(0, h.mods[spellAb(name)])); if(name==="Éclair traçant") e.trace = true; if(name==="Contact glacial" && G.combat) e.nosoin = G.combat.round + 1; t += `, ${dm.detail} = <b>${dm.total}</b> ${ty}${hx.txt}${name==="Éclair traçant"?" (prochaine attaque contre elle avec avantage)":name==="Volute étoilée"?" (elle luit faiblement et ne peut pas être invisible jusqu'à la fin de ton prochain tour)":""}.` + dmgToFoe(e, dm.total, ty) + hexTo(e, hx); } else if(name==="Flèche acide"){ const dm = roll(dice(sp.d)), n = Math.floor(dm.total/2); t += `, moitié : <b>${n}</b> acide.` + dmgToFoe(e, n, "acide"); } else t += "."; }
       break; }
     case "multiatt": {
       const n = sp.n + Math.max(0, slot - sp.niv); const tg = targets().slice(0, n);
-      for(let i=0;i<n;i++){ const alive = tg.filter(x=>x.etat!=="mort"); const e = alive[i % Math.max(1,alive.length)] || targets(1)[0]; if(!e) break; const r = attackRoll(e, spellAtk(name), `${name} (${i+1})`, {}); t += (t?"<br>":"") + r.txt; if(r.hit){ const dm = roll(r.crit?critExpr(sp.d):sp.d); const hx = hexDmg(e, r.crit); t += `, ${dm.detail} = <b>${dm.total}</b> ${sp.t}${hx.txt}.` + dmgToFoe(e, dm.total+hx.n, sp.t); } else t += "."; }
+      for(let i=0;i<n;i++){ const alive = tg.filter(x=>x.etat!=="mort"); const e = alive[i % Math.max(1,alive.length)] || targets(1)[0]; if(!e) break; const r = attackRoll(e, spellAtk(name), `${name} (${i+1})`, {}); t += (t?"<br>":"") + r.txt; if(r.hit){ const dm = roll(r.crit?critExpr(sp.d):sp.d); const hx = hexDmg(e, r.crit); t += `, ${dm.detail} = <b>${dm.total}</b> ${sp.t}${hx.txt}.` + dmgToFoe(e, dm.total, sp.t) + hexTo(e, hx); } else t += "."; }
       break; }
     case "sv": {
       const dc = spellDC(name); const tg = sp.multi ? aoeTargets(name).slice(0, sp.max||99) : targets(1); const dm = roll(dice(sp.d)); const half = sp.moitie || (lv===0 && hasC("magicien", cls52G() ? 3 : 6));
@@ -8538,7 +8547,7 @@ function castSpell(name, free){
         const s = saveFoe(e, dc, intens && i===0, {ab:"sag", zone:true}); if(!s.ok){ e.etat = "somnolent"; e.dc = dc; e.concBy = name; } t += `<br>${esc(e.nom)} ${s.v} → ${s.ok ? "résiste" : "<b>neutralisé, gagné par le sommeil</b>"}.`; }); break; }
     case "etat": { const dc = spellDC(name); const tg = sp.multi ? aoeTargets(name) : targets(1); const ab = SVAB[name] || (sp.sav ? Object.keys(ABN).find(k=>ABN[k]===sp.sav) : "sag") || "sag"; t = `${name}, DD ${dc} (${ABN[ab]})${sp.multi?aoeTxt(name, tg):""} :`; if(!tg.length) t += " aucun ennemi dans la zone.";
       tg.forEach((e,i)=>{ if(e.etat==="mort") return; const s = saveFoe(e, dc, intens && i===0, {ab, zone:!!sp.multi}); if(!s.ok && (e.etat==="ok" || e.etat==="endormi" || (e.etat==="fascine" && sp.etat==="paralyse") || (e.etat==="etourdi" && sp.etat==="paralyse"))){ e.etat = sp.etat; e.dc = dc; e.concBy = name; } t += `${sp.multi?"<br>":" "}${esc(e.nom)} ${s.v} → ${s.ok?"résiste":"<b>"+ETATN[sp.etat]+"</b>"}.`; }); break; }
-    case "vamp": { const e = targets(1)[0]; const r = attackRoll(e, spellAtk(name), name, {melee:true}); t = r.txt; if(r.hit){ const d = dice(sp.d); const dm = roll(r.crit?critExpr(d):d); const hx = hexDmg(e, r.crit); const g = heal(Math.floor(dm.total/2)); t += `, ${dm.detail} = <b>${dm.total}</b> ${sp.t}${hx.txt}, tu regagnes <b>${g} PV</b>.` + dmgToFoe(e, dm.total+hx.n, sp.t); } else t += "."; break; }
+    case "vamp": { const e = targets(1)[0]; const r = attackRoll(e, spellAtk(name), name, {melee:true}); t = r.txt; if(r.hit){ const d = dice(sp.d); const dm = roll(r.crit?critExpr(d):d); const hx = hexDmg(e, r.crit); const g = heal(Math.floor(dm.total/2)); t += `, ${dm.detail} = <b>${dm.total}</b> ${sp.t}${hx.txt}, tu regagnes <b>${g} PV</b>.` + dmgToFoe(e, dm.total, sp.t) + hexTo(e, hx); } else t += "."; break; }
     case "soin": { const m = (sp.nomod ? 0 : mAb) + (hasC("clerc", SUBL("clerc")) ? 2 + (slot||lv) : 0); const dm = roll(hasC("clerc",17) ? maxDice(dice(sp.d)) : dice(sp.d));
       if(GRP_SOIN[name]){ t = `${name} : ${dm.detail} ${sg(m)}` + groupHeal(GRP_SOIN[name], Math.max(1, dm.total+m)); break; }
       const g = heal(Math.max(1, dm.total+m)); t = `${name} : ${dm.detail} ${sg(m)} = <b>+${g} PV</b>.`; break; }
@@ -8579,9 +8588,9 @@ function classAct(k){
   switch(k){
     case "rage": { const r = R["Rage"]; if(!c||c.bon||!r||r.val<1||G.buffs.rage) return; r.val--; G.buffs.rage = true; c.bon = true; { const ec = endConc("rage"); if(ec) lg(ec.trim()); } lg(`Tu entres en <b>rage</b> : +${rageB()} aux dégâts au corps à corps, résistance aux coups physiques.`); break; }
     case "souffle2": { const r = R["Second souffle"]; if((c&&c.bon)||!r||r.val<1) return; r.val--; const dm = roll("1d10+"+gclv("guerrier")); const g = heal(dm.total); if(c) c.bon = true; lg(`Second souffle : ${dm.detail} = <b>+${g} PV</b>.`); break; }
-    case "fougue": { const r = R["Fougue"]; if(!c||!r||r.val<1||!c.act) return; r.val--; c.act = false; lg("<b>Fougue</b> : tu gagnes une action supplémentaire !"); break; }
-    case "mains": { const r = R["Imposition des mains (PV)"]; if((c&&c.act)||!r||r.val<1) return; const n = Math.min(r.val, G.pvmax-G.pv); if(n<1){ toast("Tu es déjà en pleine forme."); return; } r.val -= n; heal(n); if(c) c.act = true; lg(`Imposition des mains : <b>+${n} PV</b> (réserve ${r.val}).`); break; }
-    case "plenitude": { const r = R["Plénitude du corps"]; if((c&&c.act)||!r||r.val<1) return; if(G.pv>=G.pvmax){ toast("Tu es déjà en pleine forme."); return; } r.val--; const g = heal(cls52G() ? Math.max(1, roll(gclv("moine")>=17?"1d12":gclv("moine")>=11?"1d10":gclv("moine")>=5?"1d8":"1d6").total + G.hero.mods.sag) : 3*gclv("moine")); if(c) c.act = true; lg(`Plénitude du corps : <b>+${g} PV</b>.`); break; }
+    case "fougue": { const r = R["Fougue"]; if(!c||!r||r.val<1||!c.act) return; r.val--; c.act = false; c.surge = true; lg("<b>Fougue</b> : tu gagnes une action supplémentaire" + (cls52G() ? " (pas pour lancer un sort)" : "") + " !"); break; }
+    case "mains": { const r = R["Imposition des mains (PV)"]; if((c && (cls52G() ? c.bon : c.act))||!r||r.val<1) return; const n = Math.min(r.val, G.pvmax-G.pv); if(n<1){ toast("Tu es déjà en pleine forme."); return; } r.val -= n; heal(n); if(c){ if(cls52G()) c.bon = true; else c.act = true; } lg(`Imposition des mains : <b>+${n} PV</b> (réserve ${r.val}).`); break; }
+    case "plenitude": { const r = R["Plénitude du corps"]; if((c && (cls52G() ? c.bon : c.act))||!r||r.val<1) return; if(G.pv>=G.pvmax){ toast("Tu es déjà en pleine forme."); return; } r.val--; const g = heal(cls52G() ? Math.max(1, roll(gclv("moine")>=17?"1d12":gclv("moine")>=11?"1d10":gclv("moine")>=5?"1d8":"1d6").total + G.hero.mods.sag) : 3*gclv("moine")); if(c) c.act = true; lg(`Plénitude du corps : <b>+${g} PV</b>.`); break; }
     case "evasion": { if(!c||c.act) return; c.act = true; c.atkLeft = 0; lg(etatEvasion()); break; }
     case "esquive": { if(!c||c.act) return; c.act = true; G.buffs.esquive = true; lg("Tu te mets en garde : les attaques contre toi ont le désavantage jusqu'à ton prochain tour."); break; }
     case "preserv": { const r = R["Conduit divin"]; if((c&&c.act)||!r||r.val<1) return; const cap = Math.floor(G.pvmax/2); if(G.pv>=cap){ toast("La Préservation de la vie ne soigne pas au-delà de la moitié de tes PV max."); return; } const n = Math.min(5*gclv("clerc"), cap-G.pv); r.val--; heal(n); if(c) c.act = true; lg(`Conduit divin, Préservation de la vie : <b>+${n} PV</b>.`); break; }
@@ -8599,7 +8608,7 @@ function classAct(k){
     case "vent": { const r = R["Ki"], fleet = c && c.bon && !c.fleet && cls52G() && hasC("moine",11); if(!c||(c.bon && !fleet)||!r||r.val<1) return; r.val--; if(fleet) c.fleet = true; else c.bon = true; c.ennemis.forEach(x=>{ if(x.contact) x.dist = 9; x.contact = false; }); lg("Pas du vent (1 ki) : tu te désengages et bondis hors de portée."); break; }
     case "marqueT": { if(!c||c.bon||!G.buffs.marque) return; const e = targets(1)[0]; if(!e) return; G.buffs.marque = e.id; c.bon = true; lg(`Tu déplaces ta <b>Marque du chasseur</b> sur ${esc(e.nom)}.`); break; }
     case "malef": { if(!c||c.bon||!G.buffs.malef) return; const e = targets(1)[0]; if(!e) return; G.buffs.malef = e.id; c.bon = true; lg(`Tu transfères <b>Maléfice</b> sur ${esc(e.nom)}.`); break; }
-    case "cacher": { if(!c||c.bon) return; c.bon = true; const b = h.competences.find(s=>s.nom==="Discrétion").bonus; const d = d20("normal"); const tot = d.r+b; if(tot>=13){ G.buffs.cache = true; lg(`Ruse, se cacher : Discrétion ${d.txt} ${sg(b)} = <b>${tot}</b> → caché, avantage à ta prochaine attaque.`); } else lg(`Ruse, se cacher : Discrétion ${d.txt} ${sg(b)} = <b>${tot}</b> → repéré.`); break; }
+    case "cacher": { if(!c||c.bon) return; c.bon = true; const b = h.competences.find(s=>s.nom==="Discrétion").bonus; const d = d20("normal"); const tot = d.r+b; if(tot>=(cls52G() ? 15 : 13)){ G.buffs.cache = true; lg(`Ruse, se cacher : Discrétion ${d.txt} ${sg(b)} = <b>${tot}</b> → caché, avantage à ta prochaine attaque.`); } else lg(`Ruse, se cacher : Discrétion ${d.txt} ${sg(b)} = <b>${tot}</b> → repéré.`); break; }
     case "desengager": { if(!c||c.bon) return; c.bon = true; c.ennemis.forEach(x=>{ if(x.contact) x.dist = 9; x.contact=false; }); lg("Ruse : tu te désengages et prends tes distances, sans provoquer d'attaque."); break; }
     case "dimtp": { if(!c || !c.act || c.dimR===c.round || !hasBoon("Faveur de voyage dimensionnel")) return; c.dimR = c.round; c.ennemis.forEach(x=>{ if(x.contact) x.dist = 9; x.contact = false; }); lg("Voyage dimensionnel : tu disparais et réapparais à 9 m, hors de portée des lames."); break; }
     case "nuit": { if(!c || !hasBoon("Faveur de l'esprit de la nuit")) return; c.dark = !c.dark; lg(c.dark ? "Pénombre ou obscurité : l'esprit de la nuit t'enveloppe (résistance aux dégâts, sauf psychiques et radiants)." : "Tu quittes l'ombre : l'esprit de la nuit se retire."); break; }
@@ -8632,8 +8641,12 @@ function endCombatWin(){
   logJ("sys","Victoire !"); gainXP(xp); gsave();
   mj(`Fin du combat : VICTOIRE. Déroulé mécanique du dernier round : ${log}${helpless.length?` Restent neutralisés, à la merci du héros : ${helpless.join(", ")}.`:""}${fled.length?` En fuite : ${fled.join(", ")}.`:""} L'XP du combat (${xp}) est déjà comptée. Décris brièvement la fin de l'affrontement, puis ce que le héros remarque autour de lui.`, null, {quick:true, lean:true});
 }
+/* Effets « une fois par tour » (attaque sournoise, tueur de colosses, frappe divine, frénésie, embrasement, attaquant sauvage,
+   enchaînement, proie supérieure, frappe étourdissante, emplacement de sort) : rendus au début de chaque tour, le sien comme celui des ennemis
+   (une attaque d'opportunité au tour d'un ennemi peut porter une attaque sournoise) */
+function turnFresh(c){ c.snk = false; c.colos = false; c.fdiv = false; c.frenz = false; c.radUsed = false; c.savR = null; c.giantR = null; c.cleaveR = null; c.proieR = null; c.stunT = false; c.slotT = false; }
 /* Tour des ennemis : marqué pour que hurt sache si le héros tombe pendant son propre tour (pas de jet contre la mort avant le suivant) */
-function enemyPhase(list){ if(G.combat) G.combat.foeTurn = true; try{ return enemyPhase0(list); } finally { if(G.combat) G.combat.foeTurn = false; } }
+function enemyPhase(list){ if(G.combat){ G.combat.foeTurn = true; turnFresh(G.combat); } try{ return enemyPhase0(list); } finally { if(G.combat) G.combat.foeTurn = false; } }
 function enemyPhase0(list){
   const c = G.combat;
   if(!list && G.buffs.gardiens){
@@ -8725,7 +8738,7 @@ function foeStrike(e, o={}){ const c = G.combat;
     const crit = r===20 || ((G.statut==="a_terre" || hasE("paralyse")) && e.portee!=="distance" && r!==1 && tot>=ac); let hit = crit || (r!==1 && tot>=ac), fate = "";
     if(hit && !crit && G.statut==="ok"){ const fr = G.res["Faveur du destin"]; if(fr && fr.val>0 && tot - 8 < ac){ fr.val--; const dv = roll("2d4").total; tot -= dv; hit = tot >= ac; fate = ` − ${dv} (faveur du destin)`; } }
     let t = `${o.oa ? "Attaque d'opportunité : " : ""}${esc(e.nom)} attaque : d20 (${b==null?a:a+" / "+b}${mode!=="normal"?", "+(mode==="avantage"?"avantage":"désavantage"):""}${why}) ${sg(e.att)}${cut}${fate} = <b>${tot}</b> contre ta CA ${ac} → <b>${crit?"critique !":hit?"touché":"raté"}</b>`;
-    if(hit){ const dm = roll(crit?critExpr(e.deg):e.deg); let n = dm.total, ud = ""; if(hasC("roublard",5) && c.heroReac!==c.round && G.statut==="ok"){ c.heroReac = c.round; n = Math.floor(n/2); ud = " (esquive instinctive : moitié)"; } t += `, ${dm.detail} = <b>${n}</b> ${esc(e.type)}${ud}.`; t += hurt(n, e.type, crit) + foeEtatHit(e); { const tr = G.res["Tonnerre de la tempête"]; if(tr && tr.val>0 && n>0 && G.statut==="ok" && e.pv>0){ tr.val--; const d = roll("1d8"); t += ` Tonnerre de la tempête : ${d.detail} = <b>${d.total}</b> tonnerre à ${esc(e.nom)}.` + dmgToFoe(e, d.total, "tonnerre"); } } }
+    if(hit){ const dm = roll(crit?critExpr(e.deg):e.deg); let n = dm.total, ud = ""; if(hasC("roublard",5) && c.heroReac!==c.round && G.statut==="ok" && !heroIncap()){ c.heroReac = c.round; n = Math.floor(n/2); ud = " (esquive instinctive : moitié)"; } t += `, ${dm.detail} = <b>${n}</b> ${esc(e.type)}${ud}.`; t += hurt(n, e.type, crit) + foeEtatHit(e); { const tr = G.res["Tonnerre de la tempête"]; if(tr && tr.val>0 && n>0 && G.statut==="ok" && e.pv>0 && c.heroReac!==c.round && !heroIncap()){ c.heroReac = c.round; tr.val--; const d = roll("1d8"); t += ` Tonnerre de la tempête : ${d.detail} = <b>${d.total}</b> tonnerre à ${esc(e.nom)}.` + dmgToFoe(e, d.total, "tonnerre"); } } }
     else t += ".";
     clog(t);
 }
@@ -8958,7 +8971,7 @@ function milJailCheck(){ const c = G.combat; if(!c || !c.mil || (G.statut!=="a_t
 function jailBrief(){ if(!G || !G.jail) return ""; return ` LE HÉROS EST AUX GEÔLES du poste de la milice de Brumefer (depuis ${G.jail.d || "peu"}). Il en sort en payant l'amende de 50 po (mets "milice_apaisee":true) ou après trois jours de geôle (mets "ellipse_jours":3 puis "milice_apaisee":true) ; une évasion le laisse recherché (mets "evasion":true).`; }
 function endTurn(){
   const c = G.combat; if(!c) return;
-  if(c.round===1 && hasC("roublard",17) && !c.refl && G.statut==="ok" && !heroIncap() && c.ennemis.some(active)){ c.refl = true; c.act = false; c.bon = false; c.moved = false; c.hit = false; c.snk = false; c.atkLeft = 0; c.flurry = false; c.spellBon = false; c.spellAct = 0; opt = {...OPT0}; clog("Réflexes de voleur : tu joues un <b>second tour</b> dans ce premier round."); saveRender(); return; }
+  if(c.round===1 && hasC("roublard",17) && !c.refl && G.statut==="ok" && !heroIncap() && c.ennemis.some(active)){ c.refl = true; c.act = false; c.bon = false; c.moved = false; c.hit = false; turnFresh(c); c.offR = null; c.nickR = null; c.brutR = null; c.prowR = null; c.dimR = null; c.surge = false; c.atkLeft = 0; c.flurry = false; c.spellBon = false; c.spellAct = 0; opt = {...OPT0}; clog("Réflexes de voleur : tu joues un <b>second tour</b> dans ce premier round."); saveRender(); return; }
   try{ etatsFinTour(); }catch(er){ console.error(er); }
   compAttack();
   try{ allyAttack(); }catch(er){ console.error(er); }
@@ -8972,7 +8985,7 @@ function endTurn(){
   if(G.statut==="mort"){ endGame(); return; }
   if(!c.ennemis.some(active)){ endCombatWin(); return; }
   if(c.noShield){ c.noShield = false; if(G.statut!=="mort") clog(`Tu reprends ton bouclier : <b>CA ${curAC()}</b>.`); }
-  c.round++; if(c.mil && (c.round-1) % 3 === 0) milRenfort(); c.radUsed = false; c.light = false; if(G.buffs.embrase && c.round - G.buffs.embrase >= 10){ delete G.buffs.embrase; clog("Embrasement : la braise s'éteint."); } if(hasE("aterre") && G.statut==="ok") clog(etatDel("aterre", "tu te relèves, moitié de ton mouvement").trim()); c.act = false; c.bon = false; c.moved = false; c.hit = false; c.snk = false; c.colos = false; c.fdiv = false; c.frenz = false; c.fleet = false; c.atkLeft = 0; c.flurry = false; c.spellBon = false; c.spellAct = 0;
+  c.round++; if(c.mil && (c.round-1) % 3 === 0) milRenfort(); c.radUsed = false; c.light = false; if(G.buffs.embrase && c.round - G.buffs.embrase >= 10){ delete G.buffs.embrase; clog("Embrasement : la braise s'éteint."); } if(hasE("aterre") && G.statut==="ok") clog(etatDel("aterre", "tu te relèves, moitié de ton mouvement").trim()); c.act = false; c.bon = false; c.moved = false; c.hit = false; turnFresh(c); c.fleet = false; c.surge = false; c.atkLeft = 0; c.flurry = false; c.spellBon = false; c.spellAct = 0;
   const log = c.log.join(" "); c.log = [];
   gsave();
   mj(`Round ${c.round-1} terminé. Déroulé mécanique : ${log} Narre brièvement ce round, fidèlement aux résultats. META : "choix" vide, "combat" null ; "fin_combat": true seulement si les adversaires restants fuient ou se rendent.`, null, {quick:true, lean:true});
@@ -9529,7 +9542,7 @@ function combatDock(){
   const k = {c, h, L, R, B, beast, noAtk, AA};
   const foes = cdFoes(k), atk = cdAttaques(k), spells = cdSorts(k);
   const bon = [], act = [], tog = [];
-  cdCapacites(k, bon, act, tog); cdCommunes(k, act);
+  cdCapacites(k, bon, act, tog); cdCommunes(k, act, bon);
   return `<h4>Combat · round ${c.round}</h4><div class="me-row">${heroCard()}</div><div class="foes">${foes}</div>${compCombatCard()}${allyCards()}
    <div class="row"><span class="lede" style="margin:0">Cible en rouge : clique un adversaire pour la changer ; Ctrl+clic pour en ajouter (sorts à plusieurs cibles).</span>${advPanel()}${spells?slotSelect():""}</div>
    ${tog.length?`<div class="row">${tog.join("")}</div>`:""}
@@ -9564,7 +9577,7 @@ function cdSorts(k){
 /* combatDock : capacités de classe, de peuple et de faveur, rangées en action bonus (bon), action (act) et options à armer (tog), dans l'ordre d'affichage */
 function cdCapacites(k, bon, act, tog){
   const {c, h, L, R, B, beast, noAtk, AA} = k;
-  if(hasC("moine")){ bon.push(`<button type="button" class="btn sm" data-g="bon" data-v="ma" ${B||!c.hit?"disabled":""}>Mains nues</button>`); if(R["Ki"]){ bon.push(`<button type="button" class="btn sm" data-g="bon" data-v="deluge" ${B||!c.hit||R["Ki"].val<1?"disabled":""}>Déluge de coups (1 ki)</button>`); bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="patiente" ${B||R["Ki"].val<1?"disabled":""}>Défense patiente (1 ki)</button>`); bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="vent" ${(B && !(cls52G() && hasC("moine",11) && !c.fleet))||R["Ki"].val<1?"disabled":""}>Pas du vent (1 ki)</button>`); } if(hasC("moine",5)&&R["Ki"]) tog.push(optChip("stun","Frappe étourdissante (1 ki)",R["Ki"].val<1)); }
+  if(hasC("moine")){ bon.push(`<button type="button" class="btn sm" data-g="bon" data-v="ma" ${B||(!c.hit && !cls52G())?"disabled":""}>Mains nues</button>`); if(R["Ki"]){ bon.push(`<button type="button" class="btn sm" data-g="bon" data-v="deluge" ${B||(!c.hit && !cls52G())||R["Ki"].val<1?"disabled":""}>Déluge de coups (1 ki)</button>`); bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="patiente" ${B||R["Ki"].val<1?"disabled":""}>Défense patiente (1 ki)</button>`); bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="vent" ${(B && !(cls52G() && hasC("moine",11) && !c.fleet))||R["Ki"].val<1?"disabled":""}>Pas du vent (1 ki)</button>`); } if(hasC("moine",5)&&R["Ki"]) tog.push(optChip("stun","Frappe étourdissante (1 ki)",R["Ki"].val<1)); }
   bon.push(...raceBtns(B));
   if(R["Rage"]) bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="rage" ${B||G.buffs.rage||R["Rage"].val<1?"disabled":""}>Rage (${R["Rage"].val})</button>`);
   if(!beast && h.attaques.some(a=>a.offhand && atkHeld(a))){ const oh = h.attaques.find(a=>a.offhand); bon.push(`<button type="button" class="btn sm" data-g="bon" data-v="offhand" ${(B&&!nickOk())||!c.hit||!c.light||c.offR===c.round?"disabled":""} title="Après une attaque avec une arme légère, frappe avec la seconde${nickOk()?" (coup double : sans action bonus)":""}">${esc(oh.n)}</button>`); }
@@ -9587,10 +9600,10 @@ function cdCapacites(k, bon, act, tog){
   if(hasC("roublard")){ tog.push(optChip("sneak","Attaque sournoise possible",c.snk)); if(hasC("roublard",2)){ bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="cacher" ${B?"disabled":""}>Se cacher</button>`); bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="desengager" ${B?"disabled":""}>Se désengager</button>`); } }
   if(hasC("paladin",2)) tog.push(optChip("smite","Châtiment divin au prochain coup",!pickSlot(1)));
   (G.hero.sorts_raciaux||[]).filter(x=>x.res && R[x.res]).forEach(x=>act.push(`<button type="button" class="btn sm" data-g="drowsp" data-v="${esc(x.nom)}" ${AA||R[x.res].val<1?"disabled":""}>${esc(x.nom)} (${R[x.res].val}/${R[x.res].max||1})</button>`));
-  if(R["Plénitude du corps"]) act.push(`<button type="button" class="btn sm" data-g="ca" data-v="plenitude" ${AA||R["Plénitude du corps"].val<1||G.pv>=G.pvmax?"disabled":""}>Plénitude du corps (+${3*gclv("moine")} PV)</button>`);
+  if(R["Plénitude du corps"]) (cls52G() ? bon : act).push(`<button type="button" class="btn sm" data-g="ca" data-v="plenitude" ${(cls52G() ? B : AA)||R["Plénitude du corps"].val<1||G.pv>=G.pvmax?"disabled":""}>Plénitude du corps (+${3*gclv("moine")} PV)</button>`);
   if(R["Chaleur de l'âtre"]) act.push(`<button type="button" class="btn sm" data-g="ca" data-v="atre" ${AA||R["Chaleur de l'âtre"].val<1||G.pv>=G.pvmax?"disabled":""}>Chaleur de l'âtre (+1d6+${G.niveau} PV)</button>`);
   if(R["Embrasement"]) bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="embrase" ${B||R["Embrasement"].val<1||G.buffs.embrase?"disabled":""}>Embrasement</button>`);
-  if(R["Imposition des mains (PV)"]) act.push(`<button type="button" class="btn sm" data-g="ca" data-v="mains" ${AA||R["Imposition des mains (PV)"].val<1?"disabled":""}>Imposition des mains (${R["Imposition des mains (PV)"].val})</button>`);
+  if(R["Imposition des mains (PV)"]) (cls52G() ? bon : act).push(`<button type="button" class="btn sm" data-g="ca" data-v="mains" ${(cls52G() ? B : AA)||R["Imposition des mains (PV)"].val<1?"disabled":""}>Imposition des mains (${R["Imposition des mains (PV)"].val})</button>`);
   if(R["Conduit divin"] && hasC("clerc",Math.max(2,SUBL("clerc")))){ act.push(`<button type="button" class="btn sm" data-g="ca" data-v="preserv" ${AA||R["Conduit divin"].val<1?"disabled":""}>Préservation de la vie</button>`); act.push(`<button type="button" class="btn sm" data-g="ca" data-v="renvoi" ${AA||R["Conduit divin"].val<1?"disabled":""}>Renvoi des morts-vivants</button>`); }
   if(R["Conduit divin"] && hasC("paladin",3)) act.push(`<button type="button" class="btn sm" data-g="ca" data-v="sacree" ${AA||R["Conduit divin"].val<1||G.buffs.sacree?"disabled":""}>Arme sacrée</button>`);
   if(R["Forme sauvage"]){ if(beast) bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="revert" ${B?"disabled":""}>Reprendre forme</button>`); else FORMES.forEach((f,i)=>{ if(gclv("druide")>=f.min) act.push(`<button type="button" class="btn sm" data-g="wild" data-v="${i}" ${AA||R["Forme sauvage"].val<1?"disabled":""}>Forme : ${f.nom.toLowerCase()}</button>`); }); }
@@ -9603,9 +9616,9 @@ function cdCapacites(k, bon, act, tog){
   if(R["Souffle"]){ const off = AA||R["Souffle"].val<1?"disabled":""; if(G.build.bg52) act.push(`<button type="button" class="btn sm" data-g="breath" data-v="cone" ${off}>Souffle : cône 4,5 m</button>`, `<button type="button" class="btn sm" data-g="breath" data-v="ligne" ${off}>Souffle : ligne 9 m</button>`); else act.push(`<button type="button" class="btn sm" data-g="breath" ${off}>Souffle draconique</button>`); }
 }
 /* combatDock : actions ouvertes à tous (potion, se libérer, lutte, esquiver, s'éloigner, reculer) */
-function cdCommunes(k, act){
+function cdCommunes(k, act, bon){
   const {c, h, L, R, B, beast, noAtk, AA} = k;
-  if(G.inv.some(x=>norm(x).includes("potion de soins"))) act.push(`<button type="button" class="btn sm" data-g="potion" ${AA?"disabled":""}>Boire une potion</button>`);
+  if(G.inv.some(x=>norm(x).includes("potion de soins"))) (cls52G() ? bon : act).push(`<button type="button" class="btn sm" data-g="potion" ${(cls52G() ? B : AA)?"disabled":""}>Boire une potion</button>`);
   if(hasE("agrippe") || (hasE("entrave") && G.etats.entrave.dd)) act.push(`<button type="button" class="btn sm" data-g="ca" data-v="evasion" ${AA?"disabled":""} title="Action : test de Force (Athlétisme) ou de Dextérité (Acrobaties) contre le DD">Se libérer (DD ${(G.etats.agrippe||G.etats.entrave).dd||10})</button>`);
   { const ud = unarmedDC(), dis = noAtk ? "disabled" : ""; act.push(`<button type="button" class="btn sm" data-g="una" data-v="lutte" ${dis} title="Remplace une attaque. La cible fait une sauvegarde de Force ou de Dextérité contre DD ${ud} ; ratée, elle est agrippée : vitesse 0, elle ne peut ni fuir ni se relever.">Lutte</button>`, `<button type="button" class="btn sm" data-g="una" data-v="bousT" ${dis} title="Remplace une attaque. Sauvegarde de Force ou de Dextérité contre DD ${ud} ; ratée, la cible tombe à terre.">Bousculer : à terre</button>`, `<button type="button" class="btn sm" data-g="una" data-v="bousR" ${dis} title="Remplace une attaque. Sauvegarde de Force ou de Dextérité contre DD ${ud} ; ratée, la cible est repoussée de 1,5 m.">Bousculer : repousser</button>`); }
   act.push(`<button type="button" class="btn sm" data-g="ca" data-v="esquive" ${AA?"disabled":""}>Esquiver</button>`);

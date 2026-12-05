@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.11 — 2026-12-05
+- Corrections et améliorations : demandes au maître du jeu nettement plus courtes, nouveau réglage « Contexte du maître du jeu » (économe ou complet) dans les paramètres.
+
 ## 0.158.10 — 2026-12-05
 - Corrections et améliorations : compteur de consommation du maître du jeu dans les paramètres, demandes au MJ plus courtes et sans relances coûteuses, règle du temps alignée sur le calendrier.
 

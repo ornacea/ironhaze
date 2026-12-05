@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.19 — 2026-12-05
+- Corrections et améliorations : montée de niveau plus juste (points de vie, seconde classe, annulation), effets temporaires qui prennent fin avec le combat, jets contre la mort conformes aux règles
+
 ## 0.158.18 — 2026-12-05
 - Corrections et améliorations : création de personnage et chargement de partie plus fiables, boutons mieux lus par les lecteurs d'écran, textes du bourg plus lisibles, code réorganisé
 

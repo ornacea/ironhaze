@@ -574,7 +574,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.18</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.19</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -990,6 +990,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.19","d":"2026-12-05","items":["Corrections et améliorations : montée de niveau plus juste (points de vie, seconde classe, annulation), effets temporaires qui prennent fin avec le combat, jets contre la mort conformes aux règles"]},
 {"v":"0.158.18","d":"2026-12-05","items":["Corrections et améliorations : création de personnage et chargement de partie plus fiables, boutons mieux lus par les lecteurs d'écran, textes du bourg plus lisibles, code réorganisé"]},
 {"v":"0.158.17","d":"2026-12-05","items":["Corrections et améliorations : synchronisation plus sûre pendant une action, bouton Arrêter étendu, messages de la page regroupés et repliables, affichage compact du personnage sur téléphone"]},
 {"v":"0.158.16","d":"2026-12-05","items":["Corrections et améliorations : chargement des parties plus rapide ; aucune brume ne pèse sur le héros dans un lieu sûr ; code allégé et simplifié."]},
@@ -2193,7 +2194,7 @@ function acInfo(){
   const twa = twfActive(k); if(pk && pk.shield && twa) pk.shield = false;
   if(pk && pk.shield && !c.monk){ ac+=2; how+=" + bouclier"; }
   if(twa && hasFeat("Ambidextre") && !(S.epAb||{})["Ambidextre"]){ ac+=1; how+=" + Ambidextre"; }   /* +1 CA : version 5.1 du don, gardée pour qui l'a déjà */
-  if((S.style==="Défense"||S.style2==="Défense"||(S.mc&&S.mc.style==="Défense")) && pk && pk.armor){ ac+=1; how+=" + Défense"; }
+  if((S.style==="Défense"||S.style2==="Défense"||(S.mc&&(S.mc.style==="Défense"||S.mc.style2==="Défense"))) && pk && pk.armor){ ac+=1; how+=" + Défense"; }
   if(k && k.mode==="jeu"){ const ab = (pk.armor && k.armorB ? (k.armorB[pk.armor]||0) : 0) + (pk.shield && !c.monk ? k.shieldB||0 : 0) + (k.acB||0);
     if(ab){ ac+=ab; how+=" + magie ("+sg(ab)+")"; } k.used = {armor:pk.armor, shield:!!(pk.shield && !c.monk), shieldB:pk.shield && !c.monk ? k.shieldB||0 : 0, acB:k.acB||0}; }
   return {ac,how};
@@ -2221,7 +2222,7 @@ const EPIC = {
 function hasBoon(n){ return !!(typeof G!=="undefined" && G && G.build && (G.build.feats||[]).includes(n)); }
 function boonAb(n){ return ((G && G.build && G.build.epAb) || {})[n] || null; }
 function recallOk(lv){ const r = G.res && G.res["Rappel de sort"]; return lv>=1 && lv<=4 && !!(r && r.val>0); }
-function twfStyle(){ return [S.style, S.style2, S.mc&&S.mc.style].includes("Combat à deux armes"); }
+function twfStyle(){ return [S.style, S.style2, S.mc&&S.mc.style, S.mc&&S.mc.style2].includes("Combat à deux armes"); }
 function twfOn(){ return twfStyle() || hasFeat("Ambidextre"); }
 function twfOk(w){ return !!w && !w.rng && !w.two && (/légère/.test(w.p||"") || hasFeat("Ambidextre")); }
 function twfDie(d){ const m = /(\d+)d(\d+)/.exec(d||""); return m ? m[1]*(+m[2]+1)/2 : 0; }
@@ -2250,7 +2251,7 @@ function twfView(){ if(!twfOn()) return ""; const k = kit(); if(!k) return "";
   return h + `</div>`; }
 function attacks(){
   const c=C(), k=kit(); if(!c||!k) return [];
-  const sts=[S.style, S.style2, S.mc&&S.mc.style].filter(Boolean), ai=acInfo(), nu = ai && /^(Sans armure|Défense sans armure|Résilience draconique)$/.test(ai.how), mk=clv("moine")>0 && nu;
+  const sts=[S.style, S.style2, S.mc&&S.mc.style, S.mc&&S.mc.style2].filter(Boolean), ai=acInfo(), nu = ai && /^(Sans armure|Défense sans armure|Résilience draconique)$/.test(ai.how), mk=clv("moine")>0 && nu;
   const monkW = w => !w.two && !w.rng && !!w.id && (w.id==="epee-courte" || (WPRIX[w.id] && WPRIX[w.id][1]==="s" && !/lourde/i.test(w.p||"")));
   const pk=k; const seen=new Set(); const out=[]; const wmL = wmList(), wmOf = id => id && wmL.includes(id) ? WMAST[id] : null;
   const md = mk ? (S.cls52 ? (clv("moine")>=17?"1d12":clv("moine")>=11?"1d10":clv("moine")>=5?"1d8":"1d6") : (clv("moine")>=17?"1d10":clv("moine")>=11?"1d8":clv("moine")>=5?"1d6":"1d4")) : null;
@@ -3175,7 +3176,7 @@ function character(){
     c2.feats.forEach(t=>feats.push({nom:t[0],texte:t[1],source:c2.nom}));
     lvlF(c2.id, S.cls52).filter(f=>f[0]<=S.mc.lvl).forEach(f=>feats.push({nom:f[1],texte:f[2],source:c2.nom+" niv. "+f[0]})); }
   if(dr) feats.push({nom:"Souffle "+dr[0].toLowerCase(),texte:`${S.bg52 ? "cône de 4,5 m ou ligne de 1,5 × 9 m, au choix" : dr[2]}, ${S.bg52 ? (L>=17?4:L>=11?3:L>=5?2:1)+"d10" : "2d6"} ${dr[1]}, sauvegarde ${S.bg52 ? "DEX" : dr[3]} DD ${8+mod(sc.con)+PROF}${S.bg52 ? `, ${PROF} fois par repos long` : ""}. Résistance au ${dr[1]}.`,source:r.nom});
-  [...new Set([S.style, S.style2, S.mc && S.mc.style].filter(Boolean))].forEach(st=>{ const y = STYLES.find(s=>s[0]===st); if(y) feats.push({nom:"Style : "+st,texte:y[1],source:c.nom}); });
+  [...new Set([S.style, S.style2, S.mc && S.mc.style, S.mc && S.mc.style2].filter(Boolean))].forEach(st=>{ const y = STYLES.find(s=>s[0]===st); if(y) feats.push({nom:"Style : "+st,texte:y[1],source:c.nom}); });
   if(S.enemy && !S.cls52) feats.push({nom:"Ennemi juré",texte:S.enemy,source:c.nom});
   if(S.terrain) feats.push({nom:"Terrain de prédilection",texte:S.terrain,source:c.nom});
   if(S.mc && S.mc.enemy) feats.push({nom:"Ennemi juré",texte:S.mc.enemy,source:"Rôdeur"});
@@ -4031,7 +4032,7 @@ function hurt(n,type,crit){
     if(!(ei && ei.val>0) && G.buffs.rage && hasC("barbare",11)){ const dc = 10 + 5*(G.rimpl||0); G.rimpl = (G.rimpl||0) + 1; const d = d20("normal").r, v = d + G.hero.sauvegardes.con; ri = {ok:v>=dc, t:` Rage implacable : Constitution ${v} contre DD ${dc}${v>=dc?", tu restes debout à 1 PV !":", en vain."}`}; }
     if(ei && ei.val>0){ ei.val--; G.pv = 1; note += " Endurance implacable : tu restes debout à 1 PV !"; }
     else if(ri && ri.ok){ G.pv = 1; note += ri.t; }
-    else { if(ri) note += ri.t; G.statut = "a_terre"; G.mort = {s:0,f:0}; G.buffs.rage = false; note += " Tu t'effondres, inconscient."; }
+    else { if(ri) note += ri.t; G.statut = "a_terre"; G.mort = {s:0,f:0}; G.buffs.rage = false; note += " Tu t'effondres, inconscient."; if(G.combat && !G.combat.foeTurn) G.combat.downR = G.combat.round; }
   }
   note += concCheck(n0);
   return note;
@@ -8186,7 +8187,7 @@ function aoeTargets(name, zone){ const z = zone || AOE[name]; const al = G.comba
   const c = targets(1)[0]; if(!c) return []; const d0 = foeD(c);
   return [c, ...al.filter(e=>e!==c && Math.abs(foeD(e)-d0) <= z[1])]; }
 function aoeTxt(name, tg, zone){ const z = zone || AOE[name]; if(!z) return ""; return ` [zone : ${z[2]}${z[0]==="pt"?" autour de "+(tg[0]?esc(tg[0].nom):"la cible"):""} ; ${tg.length} ennemi${tg.length>1?"s":""} pris${tg.length>1?"":""} dedans]`; }
-function clearCombatBuffs(){ try{ const et = etatsFinCombat(); if(et) logJ("sys", et.trim()); }catch(e){ console.error(e); } try{ if((G.buffs && G.buffs.rage) || (G.emp && G.emp.rage)) empRageFin(); }catch(e){ console.error(e); } if(G.compagnon && G.compagnon.pv<=0) G.compagnon.pv = 1; try{ allyAfter(); }catch(e){} ["temer","rage","beni","foi","esquive","faveur","marque","malef","sacree","armeSpi","gardiens","hate","cache","radieuse","ecorce","armeMag"].forEach(k=>delete G.buffs[k]); if(G.conc && (G.conc.buff[0]==="@" || !G.buffs[G.conc.buff])) G.conc = null; opt = {...OPT0}; sel = []; }
+function clearCombatBuffs(){ try{ const et = etatsFinCombat(); if(et) logJ("sys", et.trim()); }catch(e){ console.error(e); } try{ if((G.buffs && G.buffs.rage) || (G.emp && G.emp.rage)) empRageFin(); }catch(e){ console.error(e); } if(G.compagnon && G.compagnon.pv<=0) G.compagnon.pv = 1; try{ allyAfter(); }catch(e){} ["temer","rage","beni","foi","esquive","faveur","marque","malef","sacree","armeSpi","gardiens","hate","cache","radieuse","ecorce","armeMag","embrase","innee"].forEach(k=>delete G.buffs[k]); if(G.conc && (G.conc.buff[0]==="@" || !G.buffs[G.conc.buff])) G.conc = null; opt = {...OPT0}; sel = []; }
 const BEST_MAP = (()=>{ const o = {}; BESTIAIRE.split("\n")[1].split(/\s*;\s*/).forEach(x=>{ const m = x.trim().replace(/\.$/,"").match(/^(.*?) CA (\d+) PV (\d+) att ([+-]\d+) (\S+) (\S+) init ([+-]\d+) sauv ([+-]\d+) XP (\d+)(?: (.*))?$/);
   if(m) o[nk(m[1].split(",")[0])] = Object.assign({ca:+m[2], pv:+m[3], att:+m[4], deg:m[5], type:m[6], init:+m[7], sauv:+m[8], xp:+m[9]}, dmgTags(m[10])); }); [["jaguar","panthere"],["panthere des neiges","panthere"],["boa","serpent constricteur"],["mamba vert","serpent venimeux geant"],["crotale diamantin","serpent venimeux geant"],["vipere","serpent venimeux geant"],["corvin","corvin haste"],["sevrane","sevrane l ourdisseuse"],["mere brume","mere brume affaiblie"],["snik","snik"],["grondin","ogre"]].forEach(([a,b])=>{ if(o[b]) o[a] = o[b]; });
   NOTABLES.forEach(r=>{ const c = r[10], x = {ca:r[5], pv:r[6], att:c[0], deg:c[1], type:c[2], init:c[3], sauv:c[4], xp:c[5], portee:c[6], not:1}, k = notK(r); o[k] = x; r[11].filter(a=>k.split(" ").includes(nk(a))).forEach(a=>{ if(!o[nk(a)]) o[nk(a)] = x; }); }); return o; })();
@@ -8409,7 +8410,7 @@ function weaponAttack(i, kind, oaT){
   if(kind!=="bonus" && !oa){ c.hit = true; c.light = !G.forme && (a.tw || /légère/i.test(a.p||"")) && !a.offhand; }
   clog(t); if(!oa) afterPlayer();
 }
-function heroStyles(){ const b = G.build||{}; return [b.style, b.style2, b.mc && b.mc.style].filter(Boolean); }
+function heroStyles(){ const b = G.build||{}; return [b.style, b.style2, b.mc && b.mc.style, b.mc && b.mc.style2].filter(Boolean); }
 function bonusAttack(kind){
   const c = G.combat; if(!c || (c.bon && !(kind==="offhand" && nickOk()))) return; const h = G.hero, L = G.niveau;
   const ui = h.attaques.findIndex(a=>/mains nues/i.test(a.n));
@@ -8620,7 +8621,9 @@ function endCombatWin(){
   logJ("sys","Victoire !"); gainXP(xp); gsave();
   mj(`Fin du combat : VICTOIRE. Déroulé mécanique du dernier round : ${log}${helpless.length?` Restent neutralisés, à la merci du héros : ${helpless.join(", ")}.`:""}${fled.length?` En fuite : ${fled.join(", ")}.`:""} L'XP du combat (${xp}) est déjà comptée. Décris brièvement la fin de l'affrontement, puis ce que le héros remarque autour de lui.`, null, {quick:true, lean:true});
 }
-function enemyPhase(list){
+/* Tour des ennemis : marqué pour que hurt sache si le héros tombe pendant son propre tour (pas de jet contre la mort avant le suivant) */
+function enemyPhase(list){ if(G.combat) G.combat.foeTurn = true; try{ return enemyPhase0(list); } finally { if(G.combat) G.combat.foeTurn = false; } }
+function enemyPhase0(list){
   const c = G.combat;
   if(!list && G.buffs.gardiens){
     const dc = spellDC("Esprits gardiens"), gd = Math.max(3, +G.buffs.gardiens||3); let t = `Esprits gardiens (DD ${dc}) :`;
@@ -8978,8 +8981,12 @@ function luOpen(mode, cl){
 }
 /* La classe qui reçoit ce niveau : principale, secondaire, ou une nouvelle (multiclassage) */
 function luSetCls(d, id){ const b = G.build, mc = b.mc && b.mc.cls===id ? b.mc : null, o = id===G.cls ? b : (mc || {});
-  d.cls = id; d.hp = d.mode ? d.hp : null; d.style2 = id===G.cls ? (b.style2||null) : (mc ? mc.style||null : null);
+  d.cls = id; d.hp = d.mode ? d.hp : luHpKept(d); d.style2 = id===G.cls ? (b.style2||null) : (mc ? (luMcStyleX(d) ? mc.style2 : mc.style)||null : null);
   d.cantrips = [...(o.cantrips||[])]; d.spells = [...(o.spells||[])]; d.prep = [...(o.prep||[])]; d.mcSk = [...((mc&&mc.sk)||[])]; d.mcEx = [...((mc&&mc.ex)||[])]; d.enemy = (mc&&mc.enemy)||null; d.terrain = (mc&&mc.terrain)||null; }
+/* Le dé de vie tiré pour un niveau reste acquis : annuler puis rouvrir l'écran, ou changer de classe et revenir, ne le relance pas */
+function luHpKept(d){ const k = G.hpRoll; return k && k.to===d.to && k.by && k.by[d.cls]!=null ? k.by[d.cls] : null; }
+/* Style de combat supplémentaire du guerrier pris en seconde classe (Champion, niv. 7 en 5.2, 10 en 5.1) : rangé à part du style de son niveau 1 */
+function luMcStyleX(d){ return !d.mode && d.cls==="guerrier" && d.cls!==G.cls && !luMcNew(d) && luClsLvl(d)===(G.build.cls52 ? 7 : 10); }
 function luClsLvl(d){ return Math.min(CLSMAX, gclv(d.cls) + (d.mode ? 0 : 1)); }
 function luMcNew(d){ return !d.mode && d.cls!==G.cls && !(G.build.mc && G.build.mc.cls===d.cls); }
 /* Multiclassage proposé seulement une fois le niveau 5 atteint (passage au niveau 6 ou plus) */
@@ -9007,10 +9014,10 @@ function luScores(d){ return withS(luBuild(d), ()=>scores()); }
 function luNeeds(d){
   const id = d.cls || G.cls, L = luClsLvl(d), lvl = !d.mode, nw = luMcNew(d), mp = MC_PROF[id]||{};
   const b = G.build, exN = (b.ex3||[]).length + 2;
-  return {style: lvl && (((id==="paladin"||id==="rodeur") && L===2) || (nw && id==="guerrier") || (id==="guerrier" && id===G.cls && L===(b.cls52 ? 7 : 10))), invoc: lvl && id==="occultiste" ? (b.cls52 ? Math.max(0, invocN52(L) - (d.pacte ? 1 : 0)) : invocN(L)) : 0, pacte: lvl && id==="occultiste" && (b.cls52 ? !b.pacte : L===3),
+  return {style: lvl && (((id==="paladin"||id==="rodeur") && L===2) || (nw && id==="guerrier") || (id==="guerrier" && !nw && L===(b.cls52 ? 7 : 10))), invoc: lvl && id==="occultiste" ? (b.cls52 ? Math.max(0, invocN52(L) - (d.pacte ? 1 : 0)) : invocN(L)) : 0, pacte: lvl && id==="occultiste" && (b.cls52 ? !b.pacte : L===3),
     arc: lvl && id==="occultiste" ? (ARCANUM[L]||0) : 0,
     meta: lvl && id==="ensorceleur" ? (b.cls52 ? (L===2 ? 2 : (L===10||L===17) ? Math.min(Object.keys(METAM).length, (b.meta||[]).length+2) : 0) : (L===3 ? 2 : (L===10||L===17) ? Math.min(Object.keys(METAM).length, (b.meta||[]).length+1) : 0)) : 0, sk3: lvl && ((id==="barde" && L===3) || (b.cls52 && id==="barbare" && L===3)) ? (id==="barde" ? 3 : 1) : 0,
-    ex3: lvl ? (b.cls52 ? ((id==="barde" && (L===2||L===9)) || (id==="roublard" && id===G.cls && L===6) || (id==="rodeur" && L===9) ? exN : (id==="rodeur" && L===2) || (id==="magicien" && L===2) ? exN - 1 : 0) : ((id==="barde" && (L===3||L===10)) || (id==="roublard" && id===G.cls && L===6)) ? exN : 0) : 0,
+    ex3: lvl ? (b.cls52 ? ((id==="barde" && (L===2||L===9)) || (id==="roublard" && L===6) || (id==="rodeur" && L===9) ? exN : (id==="rodeur" && L===2) || (id==="magicien" && L===2) ? exN - 1 : 0) : ((id==="barde" && (L===3||L===10)) || (id==="roublard" && L===6)) ? exN : 0) : 0,
     skOnly: lvl && b.cls52 && id==="barbare" && L===3 ? CLASSES.find(c=>c.id==="barbare").list : null,
     exOnly: lvl && b.cls52 && id==="magicien" && L===2 ? ["Arcanes","Histoire","Investigation","Médecine","Nature","Religion"] : null, asi: lvl && asiAt(id, L), epic: !!(lvl && L===19 && asiAt(id, L)),
     mcSk: nw && mp.sk ? 1 : 0, mcEx: nw && id==="roublard" ? 2 : 0, rgr: !!(lvl && nw && id==="rodeur" && G.cls!=="rodeur"), sp: SPROG(id, L, luScores(d), G.build.cls52 && G.build)};
@@ -9064,7 +9071,7 @@ function luClick(a, el){
     case "lu-enemy": d.enemy = v; break;
     case "lu-terrain": d.terrain = v; break;
     case "lu-mex": toggle(d.mcEx, v, N.mcEx); break;
-    case "lu-hp": { const hd = CLASSES.find(c=>c.id===d.cls).hd; d.hp = v==="avg" ? Math.floor(hd/2)+1 : roll("1d"+hd).total; break; }
+    case "lu-hp": { if(luHpKept(d)!=null) break; const hd = CLASSES.find(c=>c.id===d.cls).hd; d.hp = v==="avg" ? Math.floor(hd/2)+1 : roll("1d"+hd).total; if(v!=="avg"){ if(!G.hpRoll || G.hpRoll.to!==d.to) G.hpRoll = {to:d.to, by:{}}; G.hpRoll.by[d.cls] = d.hp; } break; }
     case "lu-style": d.style2 = v; break;
     case "lu-feat": d.feat = v==="asi" ? null : ((FEATS[v] || (N.epic && EPIC[v])) && !(G.build.feats||[]).includes(v) ? v : null); d.epAb = null; if(d.feat) d.asi = {}; break;
     case "lu-epab": { if(!featAb(d.feat) || !featAb(d.feat).includes(v)) return; if(luScores(Object.assign({}, d, {epAb:null}))[v] >= (EPIC[d.feat] ? 30 : 20)) return; d.epAb = v; break; }
@@ -9087,10 +9094,10 @@ function luClick(a, el){
 }
 function luApply(){
   const d = G.lu, b = G.build;
-  if(!d.mode){
+  if(!d.mode){ try{ const sc = snapCopy(); if(sc){ sc.lu = null; snapPush(sc); } }catch(e){ console.error(e); } G.hpRoll = null;
     const nb = luBuild(d); const wasMc = !!(b.mc && b.mc.cls); b.lvl = d.to; b.hpRolls = b.hpRolls || {}; b.hpRolls[d.to] = d.hp; b.invoc = d.invoc; b.pacte = d.pacte; b.meta = d.meta; b.sk3 = d.sk3; b.ex3 = d.ex3; b.arc = d.arc||[];
     if(d.cls===G.cls) b.style2 = d.style2;
-    else { b.mc = nb.mc; b.lvlCls = nb.lvlCls; if(d.style2) b.mc.style = d.style2; if(d.mcSk.length) b.mc.sk = d.mcSk; if(d.mcEx.length) b.mc.ex = d.mcEx; if(d.enemy) b.mc.enemy = d.enemy; if(d.terrain) b.mc.terrain = d.terrain;
+    else { b.mc = nb.mc; b.lvlCls = nb.lvlCls; if(d.style2){ if(b.mc.cls==="guerrier" && b.mc.lvl===(b.cls52 ? 7 : 10) && b.mc.style && b.mc.style!==d.style2) b.mc.style2 = d.style2; else b.mc.style = d.style2; } if(d.mcSk.length) b.mc.sk = d.mcSk; if(d.mcEx.length) b.mc.ex = d.mcEx; if(d.enemy) b.mc.enemy = d.enemy; if(d.terrain) b.mc.terrain = d.terrain;
       if(!wasMc) logJ("sys", `<b>Multiclassage</b> : ${esc(G.hero.nom)} devient aussi ${esc(CLASSES.find(c=>c.id===d.cls).nom.toLowerCase())}.`); }
     const asi = {...(b.asi||{})}; for(const k in d.asi) asi[k] = (asi[k]||0) + d.asi[k]; b.asi = asi;
     if(d.feat && featAb(d.feat) && d.epAb){ b.asi[d.epAb] = (b.asi[d.epAb]||0) + 1; b.epAb = Object.assign({}, b.epAb||{}, {[d.feat]:d.epAb}); }
@@ -9129,7 +9136,7 @@ function luView(){
     const pUp = profOf(d.to) > profOf(d.to-1), cUp = [5,11,17].includes(d.to) && (h.sorts && h.sorts.mineurs.length || (h.sorts_raciaux||[]).length);
     if(fs.length || pUp || cUp || Object.keys(em).length) x += `<div class="sub"><span class="lbl">Nouvelles capacités</span><ul class="traits">${fs.map(f=>`<li><b>${f[1]}.</b> ${f[2]}</li>`).join("")}${pUp?`<li><b>Bonus de maîtrise.</b> Il passe à +${profOf(d.to)}.</li>`:""}${cUp?`<li><b>Sorts mineurs.</b> Leurs dés de dégâts augmentent (niveau ${d.to} du personnage).</li>`:""}${Object.keys(em).length?`<li><b>Emplacements de sort${mcCls()||luMcNew(d)?" (toutes classes)":""}.</b> ${Object.entries(em).map(([k,v])=>v+" de niveau "+k).join(", ")}.</li>`:""}</ul></div>`;
     if(N.rgr) x += `<div class="sub"><span class="lbl">Ennemi juré</span><div class="chips">${ENEMIES.map(v=>`<button type="button" class="chip ${d.enemy===v?"sel":""}" data-g="lu-enemy" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div></div><div class="sub"><span class="lbl">Terrain de prédilection</span><div class="chips">${TERRAINS.map(v=>`<button type="button" class="chip ${d.terrain===v?"sel":""}" data-g="lu-terrain" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div></div>`;
-  if(N.style) x += `<div class="sub"><span class="lbl">Style de combat</span><div class="chips">${(PSTYLES[id]||STYLES.filter(SOLO_STYLES).map(y=>y[0])).filter(s=>s===d.style2 || ![G.build.style, G.cls===id ? null : G.build.style2, G.cls===id ? (G.build.mc&&G.build.mc.style) : null].includes(s)).map(s=>`<button type="button" class="chip ${d.style2===s?"sel":""}" data-g="lu-style" data-v="${s}" title="${esc(STYLES.find(y=>y[0]===s)[1])}">${s}</button>`).join("")}</div>${d.style2?`<small class="lede">${STYLES.find(y=>y[0]===d.style2)[1]}</small>`:""}</div>`;
+  if(N.style) x += `<div class="sub"><span class="lbl">Style de combat</span><div class="chips">${(PSTYLES[id]||STYLES.filter(SOLO_STYLES).map(y=>y[0])).filter(s=>s===d.style2 || ![G.build.style, G.build.style2, G.build.mc&&G.build.mc.style, G.build.mc&&G.build.mc.style2].filter(Boolean).includes(s)).map(s=>`<button type="button" class="chip ${d.style2===s?"sel":""}" data-g="lu-style" data-v="${s}" title="${esc(STYLES.find(y=>y[0]===s)[1])}">${s}</button>`).join("")}</div>${d.style2?`<small class="lede">${STYLES.find(y=>y[0]===d.style2)[1]}</small>`:""}</div>`;
     if(N.asi){ const sc = luScores(d); const tot = Object.values(d.asi).reduce((a,b)=>a+b,0), had = G.build.feats||[];
       x += `<div class="sub"><span class="lbl">Amélioration ou don</span><p class="lede" style="margin:0">Au niveau ${L} de ${esc(c.nom.toLowerCase())}, tu choisis une amélioration de caractéristique ou un don.${N.epic ? " La règle 5.2 y ajoute les <b>faveurs épiques</b> : un pouvoir et +1 dans une caractéristique, jusqu'à 30." : ""}</p><div class="chips"><button type="button" class="chip ${!d.feat?"sel":""}" data-g="lu-feat" data-v="asi">Amélioration de caractéristique</button>${Object.keys(FEATS).filter(n=>!had.includes(n)).map(n=>`<button type="button" class="chip ${d.feat===n?"sel":""}" data-g="lu-feat" data-v="${esc(n)}" title="${esc(FEATS[n])}">Don : ${esc(n)}</button>`).join("")}${N.epic ? Object.keys(EPIC).filter(n=>!had.includes(n)).map(n=>`<button type="button" class="chip ${d.feat===n?"sel":""}" data-g="lu-feat" data-v="${esc(n)}" title="${esc(EPIC[n].t)}">${esc(n)}</button>`).join("") : ""}</div>${d.feat?`<small class="lede">${esc(FEATS[d.feat] || (EPIC[d.feat]||{}).t || "")}${d.feat==="Ambidextre"?" La page prend tes meilleures armes de corps à corps à une main, ou celles choisies à la création si tu les portes encore.":""}</small>`:""}</div>`;
       if(featAb(d.feat)){ const s0 = luScores(Object.assign({}, d, {epAb:null})), cap = EPIC[d.feat] ? 30 : 20; x += `<div class="sub"><span class="lbl">${EPIC[d.feat] ? "Faveur épique" : "Don"} : +1 <span class="counter ${d.epAb?"ok":""}">${d.epAb?1:0}/1</span></span><p class="lede" style="margin:0">Jusqu'à ${cap}.</p><div class="chips">${featAb(d.feat).map(a=>`<button type="button" class="chip ${d.epAb===a?"sel":""}" data-g="lu-epab" data-v="${a}" ${s0[a]>=cap?"disabled":""}>${ABN[a]} ${s0[a]} → ${s0[a]+1}</button>`).join("")}</div></div>`; }
@@ -9306,7 +9313,7 @@ function dock(){
   const c = G.combat;
   if(G.statut==="mort") return `<div class="endcard"><h3>Fin de l'aventure</h3><p>${esc(G.hero.nom)} repose désormais dans la brume.</p><div class="row">${G.lrSave ? `<button type="button" class="btn primary" data-g="lrload" title="La partie revient à la fin de ce repos long ; ce qui a suivi n'a pas eu lieu">Reprendre au dernier repos long${G.lrSave._lbl ? ` <small>(${esc(G.lrSave._lbl)})</small>` : ""}</button>` : `<button type="button" class="btn primary" data-g="retry" title="Aucun repos long encore : le héros reprend au début de l'aventure">Reprendre au début de l'aventure</button>`}<button type="button" class="btn" data-g="view" data-v="forge">Créer un nouveau personnage</button></div></div>`;
   if(busy) return `<div class="row" style="justify-content:space-between"><span><span class="spin"></span>Le maître du jeu écrit…</span><button type="button" class="btn sm" data-g="stop">Arrêter</button></div>`;
-  if(G.statut==="a_terre") return `<div class="testbox"><p><b>Tu es à terre, inconscient.</b> Succès ${G.mort.s}/3 · Échecs ${G.mort.f}/3</p><button type="button" class="btn primary" data-g="death">Jet contre la mort</button></div>`;
+  if(G.statut==="a_terre") return `<div class="testbox"><p><b>Tu es à terre, inconscient.</b> Succès ${G.mort.s}/3 · Échecs ${G.mort.f}/3</p>${G.combat && G.combat.downR===G.combat.round ? `<button type="button" class="btn primary" data-g="downend" title="Tu viens de tomber : ton premier jet contre la mort se fera au début de ton prochain tour">Finir le tour</button>` : `<button type="button" class="btn primary" data-g="death">Jet contre la mort</button>`}</div>`;
   if(G.test){ const t = G.test, {b,label} = checkBonus(t.type,t.nom);
     return `<div class="testbox"><p><b>Jet de ${esc(label)} (${sg(b)})</b> contre DD ${t.dd}${t.mode==="avantage"?", avec avantage":t.mode==="desavantage"?", avec désavantage":""}${t.cause?` (${esc(t.cause)})`:""}<br><span class="lede">${esc(t.raison)}${t.inf ? ` · Influencer ${esc(t.inf.cible)} : DD ${t.dd} (${t.inf.int>15 ? "Intelligence "+t.inf.int : "15 de base"}), attitude ${({amicale:"amicale", indifferente:"indifférente", hostile:"hostile"})[t.inf.att]}` : ""} · chances de réussite : ${Math.round(100*testChance(b, t.dd, t.mode))} %</span></p><button type="button" class="btn primary" data-g="test">Lancer le d20</button></div>`; }
   if(c) return combatDock();
@@ -9695,6 +9702,7 @@ document.addEventListener("click", e=>{
       mj(`Le héros prend un repos ${v} (${v==="court"?"une heure":"huit heures"}) ici ; la page l'a déjà appliqué (${G.pv}/${G.pvmax} PV). Narre brièvement le temps qui passe et ce qui l'entoure à la fin de la pause. META : "repos": null.`, v==="court"?"Je prends un repos court.":"Je prends un repos long.", {snap}); return; }
     case "test": doTest(); return;
     case "death": deathSave(); return;
+    case "downend": { if(!G.combat || G.statut!=="a_terre") return; G.combat.downR = null; endTurn(); return; }
     case "foe": { const al = G.combat ? G.combat.ennemis.filter(x=>x.etat!=="mort"&&x.etat!=="fui").map(x=>x.id) : []; sel = sel.filter(id=>al.includes(id));
       if(e.ctrlKey || e.metaKey || e.shiftKey){ if(!sel.length && targets(1)[0]) sel = [targets(1)[0].id]; const i = sel.indexOf(v); if(i>=0){ if(sel.length>1) sel.splice(i,1); } else sel.push(v); }
       else sel = [v]; grender(); return; }

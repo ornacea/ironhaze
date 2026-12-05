@@ -561,7 +561,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.3</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.4</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -977,6 +977,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.4","d":"2026-12-05","items":["Corrections et améliorations : la faim du compagnon suit aussi les repas donnés par d'autres personnages"]},
 {"v":"0.158.3","d":"2026-12-05","items":["Corrections et améliorations : la faim du compagnon suit les repas racontés"]},
 {"v":"0.158.2","d":"2026-12-05","items":["Corrections et améliorations : forge plus claire et plus courte sur téléphone (choix, blocages, accessibilité)"]},
 {"v":"0.158.1","d":"2026-12-05","items":["Corrections et améliorations : écran de partie plus léger et plus lisible (narration, carnet sur téléphone, accessibilité)"]},
@@ -6209,7 +6210,7 @@ function heroBrief(short, invQ){
     domBrief(),
     (()=>{ try{ return compPastBrief(); }catch(e){ return ""; } })(),
     (()=>{ try{ return campBrief(); }catch(e){ return ""; } })(),
-    G.compagnon ? `Compagnon animal : ${G.compagnon.nom} (${G.compagnon.esp.toLowerCase()}), ${G.compagnon.pv}/${G.compagnon.pvmax} PV, ${compTricks()}. Il suit le héros partout. Quand il mange dans la scène (le héros le nourrit, il chasse, il broute), ajoute "compagnon_mange":true au JSON.${G.compagnon.nom===G.compagnon.esp ? ` Il n'a PAS de nom : seul le joueur le nomme ; appelle-le « ${rencName({nom:G.compagnon.esp, n:1}, "def")} » et ne lui invente jamais de nom, même si tu lui en as donné un plus tôt.` : ` Son nom est « ${G.compagnon.nom} », choisi par le joueur : n'en utilise jamais d'autre.`}` : "",
+    G.compagnon ? `Compagnon animal : ${G.compagnon.nom} (${G.compagnon.esp.toLowerCase()}), ${G.compagnon.pv}/${G.compagnon.pvmax} PV, ${compTricks()}. Il suit le héros partout. Quand il mange dans la scène (le héros ou un autre personnage le nourrit, il chasse, il broute), ajoute "compagnon_mange":true au JSON.${G.compagnon.nom===G.compagnon.esp ? ` Il n'a PAS de nom : seul le joueur le nomme ; appelle-le « ${rencName({nom:G.compagnon.esp, n:1}, "def")} » et ne lui invente jamais de nom, même si tu lui en as donné un plus tôt.` : ` Son nom est « ${G.compagnon.nom} », choisi par le joueur : n'en utilise jamais d'autre.`}` : "",
     `Langues : ${h.langues}.`,
     `Personnalité : ${[h.perso.trait,h.perso.ideal,h.perso.lien,h.perso.defaut].filter(Boolean).join(" / ")||"à découvrir"}.`
   ].filter(Boolean).filter(x=>!SKIP || !SKIP.test(x)).map(x=>short ? x.replace(/^Compétences maîtrisées : (.*)$/, (m,l)=>"Compétences maîtrisées : "+l.replace(/ [+−-]\d+/g,"")) : x).join("\n");
@@ -7695,9 +7696,14 @@ function compMeal(m, said, foodOut){ const p = G.compagnon; if(!p || p.pv<=0 || 
   const raw = String(said||""), s = nk(raw), nm = nk(p.nom), es = nk(p.esp||"");
   const named = (nm && (" "+s+" ").includes(" "+nm+" ")) || (es && (" "+s+" ").includes(" "+es+" ")) || /\b(compagnon|animal|bete|monture)\b/.test(s);
   const feeds = named && !/\?\s*$/.test(raw.trim()) && /\b(nourri\w*|nourris|manger|mange|ration|viande|picotin|fourrage|avoine|foin|repas|gamelle|os)\b/.test(s);
-  if(m.compagnon_mange!==true && !feeds) return;
+  /* le récit du MJ le montre manger (nourri par un PNJ, par exemple) : une phrase qui le nomme et le fait manger suffit, sans rien prendre dans le sac */
+  const EAT = /\b(nourri\w*|mange\w*|devore\w*|engloutit|englouti\w*|avale\w*|repu\w*|rassasie\w*|lape\w*|croque\w*|machonn\w*|grignot\w*|plonge (le|la|son|sa) (groin|museau|gueule|tete|nez|truffe)|vide (l |son |sa )?(ecuelle|gamelle|bol|auge))\b/;
+  const told = m.compagnon_mange!==true && String(m._narr||"").split(/[.!?…\n]+/).some(f=>{ const t = " "+nk(f)+" "; return ((nm && t.includes(" "+nm+" ")) || (es && t.includes(" "+es+" "))) && EAT.test(t) && !/\b(pas|plus|jamais|refuse\w*|rien)\b/.test(t); });
+  if(m.compagnon_mange!==true && !feeds && !told) return;
   if(p.mange!=null && G.clock - p.mange < 60) return;
-  if(m.compagnon_mange===true || foodOut){ p.mange = G.clock; logJ("sys", `${esc(p.nom)} a mangé : il est rassasié.`); return; }
+  if(m.compagnon_mange===true || told || foodOut){ p.mange = G.clock; logJ("sys", `${esc(p.nom)} a mangé : il est rassasié.`); return; }
+  /* le joueur demande à quelqu'un de le nourrir : rien n'est pris dans son sac tant que le récit ne le montre pas manger */
+  if(/\b(demande\w*|prie|propose\w*|peut|pourrait|pourriez|pouvez|si elle|si il|s il)\b/.test(s)) return;
   const wild = !!G.terrain && G.terrain!=="ville"; if(!compFeed(wild) && !wild) logJ("sys", `⚠️ Rien dans ton sac pour nourrir ${esc(p.nom)} : il lui faut ${compDiet(p)==="h"?"du picotin ou une ration":compDiet(p)==="c"?"de la viande séchée ou une ration":"de la viande séchée, du picotin ou une ration"} (écurie, marché).`); }
 function compDiet(p){ return beastOf(p.esp).r || "c"; }
 function foodFor(p){ const r = compDiet(p), pref = r==="h" ? [/picotin|fourrage|avoine|foin/] : r==="c" ? [/viande/] : [/viande/, /picotin|fourrage|avoine|foin/];

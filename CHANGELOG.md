@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.4 — 2026-12-05
+- Corrections et améliorations : la faim du compagnon suit aussi les repas donnés par d'autres personnages
+
 ## 0.158.3 — 2026-12-05
 - Corrections et améliorations : la faim du compagnon suit les repas racontés
 

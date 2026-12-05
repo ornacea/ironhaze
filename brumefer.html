@@ -370,7 +370,8 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 .j-joueur{align-self:flex-end;max-width:85%;background:var(--sunk);border-radius:var(--r) var(--r) 2px var(--r);padding:6px 12px;font-style:italic}
 .j-de{font-size:var(--fs-sm);color:var(--muted);font-variant-numeric:tabular-nums;padding-left:10px;border-left:2px solid var(--brass)}
 .j-de b{color:var(--ink)}
-.j-sys{font-size:var(--fs-sm);text-align:center;color:var(--brass);font-weight:700}
+.j-sys{font-size:var(--fs-sm);text-align:center;color:var(--brass);font-weight:400;text-wrap:balance}
+.j-more{text-align:center}
 .j-live{color:var(--muted);font-style:italic}
 .j-q{align-self:flex-end;max-width:85%;border:1px dashed var(--brass);border-radius:var(--r) var(--r) 2px var(--r);padding:6px 12px;font-size:var(--fs-ui)}
 .j-q::before,.j-r::before{display:block;font-size:.82rem;font-weight:700;font-family:var(--f-label);letter-spacing:.03em;color:var(--brass);margin-bottom:2px}
@@ -555,7 +556,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.0</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.1</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -971,6 +972,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.1","d":"2026-12-05","items":["Corrections et améliorations : écran de partie plus léger et plus lisible (narration, carnet sur téléphone, accessibilité)"]},
 {"v":"0.158.0","d":"2026-12-04","items":["Corrections et améliorations : réglage de la taille du texte, texte plus lisible, meilleur contraste en thème clair et fenêtres utilisables au clavier."]},
 {"v":"0.157.0","d":"2026-12-04","items":["Corrections et améliorations : extensions de domaine mieux rattachées, niveau des domaines selon leurs biens productifs, sociétés d'associés et partage des rentes."]},
 {"v":"0.156.37","d":"2026-12-04","items":["Corrections et améliorations : le titre de dénouement choisi en fin de campagne n'est plus remplacé par celui de fin de partie."]},
@@ -5979,7 +5981,7 @@ function notesView(){ const N = notesG(), isNew = isNewNote;
   let h = `<h4 class="nhead"><span>Carnet</span><button type="button" class="nref ${notesBusy?"spinning":""}" data-g="notesref" ${notesBusy||busy?"disabled":""} title="Actualiser le carnet à partir de la partie" aria-label="Actualiser le carnet">${gi("actualiser")}</button></h4>`;
   const SEC = {};
   const DV = N.divers||[];
-  SEC.div = `<details class="nsec" open><summary>Divers <small>${DV.length}</small></summary>${DV.map(d=>`<div class="nent"><button type="button" class="ndel" data-g="ndel" data-v="d:${esc(d.id)}" title="Retirer cette note" aria-label="Retirer cette note">×</button>• ${esc(d.t)}${isNew("d:"+d.id)?` <span class="badge-new">nouveau</span>`:""}</div>`).join("")}<div class="ninfo ndiv"><input type="text" id="n-div" maxlength="400" placeholder="Une note libre…" value="${esc(diversDraft)}"><button type="button" class="btn sm" data-g="ndiv" title="Ajouter directement (sans le MJ)">Ajouter</button></div></details>`;
+  SEC.div = `<details class="nsec" open><summary>Divers <small>${DV.length}</small></summary>${DV.map(d=>`<div class="nent"><button type="button" class="ndel" data-g="ndel" data-v="d:${esc(d.id)}" title="Retirer cette note" aria-label="Retirer cette note">×</button>• ${esc(d.t)}${isNew("d:"+d.id)?` <span class="badge-new">nouveau</span>`:""}</div>`).join("")}<div class="ninfo ndiv"><input type="text" id="n-div" maxlength="400" aria-label="Note libre" placeholder="Une note libre…" value="${esc(diversDraft)}"><button type="button" class="btn sm" data-g="ndiv" title="Ajouter directement (sans le MJ)">Ajouter</button></div></details>`;
   const OA = objShown(), nAct = OA.filter(o=>o.e==="actif").length, oTop = OA.filter(o=>!o.p || !OA.some(z=>nk(z.t)===nk(o.p)));
   const oRow = (o, sub, dp)=>{ const ab = o.e==="abandonne";
     const btn = ab ? `<button type="button" class="ndel orev" data-g="orev" data-v="${esc(o.t)}" title="Réactiver cet objectif" aria-label="Réactiver ${esc(o.t)}">↺</button>`
@@ -5988,7 +5990,7 @@ function notesView(){ const N = notesG(), isNew = isNewNote;
   SEC.intr = `<details class="nsec" open><summary>Intrigue <small>${nAct}${OA.length>nAct?` · ${OA.length-nAct} abandonné(s)`:""}</small></summary>${oTop.length?oTop.map(o=>{ const kids = (q, dp, seen)=>OA.filter(c=>c.p && nk(c.p)===nk(q.t) && !seen.has(c)).map(c=>{ seen.add(c); return oRow(c, true, dp) + (dp < 4 ? kids(c, dp+1, seen) : ""); }).join(""); return oRow(o,false,0) + kids(o, 1, new Set([o])); }).join(""):`<p class="lede">Les objectifs en cours de la campagne s'afficheront ici.</p>`}</details>`;
   const pRow = ([k,p])=>k===empOubliKey() ? `<div class="nent nent-oubli" title="L'Oubli : ce nom t'échappe tant que la Brume te tient"><b>???</b> <small><i>Un visage familier… son nom t'échappe.</i></small></div>` : `<div class="nent"><button type="button" class="ndel" data-g="ndel" data-v="p:${esc(k)}" title="Retirer ${esc(p.nom)} du carnet" aria-label="Retirer ${esc(p.nom)}">×</button>${pnjMort(p) ? `<span class="pnj-mort" title="Mort">${gi("crane","Mort")}</span> ` : ""}<b>${esc(p.nom)}</b>${prisIcon(p.nom)}${p.rel?` <span class="rel ${relCat(p.rel)}">${esc(p.rel)}</span>`:""}${isNew("p:"+k)?` <span class="badge-new">nouveau</span>`:""}${(()=>{ let rb = ""; try{ rb = prisRepB(prisFind(p.nom)); }catch(e){} return rb ? `<small class="pris-repb">🌫️ Repris par la Brume sous le nom de « ${esc(rb)} »</small>` : ""; })()}${p.info||p.statut?`<small>${esc(p.info||"")}${p.statut?`${p.info?" · ":""}<i>${esc(p.statut)}</i>`:""}</small>`:""}</div>`;
   const PG = [["ko","Hostiles"],["warn","Méfiants et rivaux"],["","Neutres ou inconnus"],["ok","Alliés et amis"]];
-  SEC.pnj = `<details class="nsec" open><summary>Personnages <small>${P.length}</small></summary>${P.length?PG.map(([c,t])=>{ const L = P.filter(e=>relCat(e[1].rel)===c); const id = c||"n", shut = (N.pg||{})[id]; return L.length ? `<details class="ngrpd" ${shut?"":"open"}><summary class="sp-grp ngrp ngrp-${id}" data-g="pgrp" data-v="${id}">${t} <small>${L.length}</small></summary>${L.map(pRow).join("")}</details>` : ""; }).join(""):`<p class="lede">Personne pour l'instant.</p>`}</details>`;
+  SEC.pnj = `<details class="nsec" data-sk="${nkey("pnj")}"${sdOpen(nkey("pnj"), !phoneOn())}><summary>Personnages <small>${P.length}</small></summary>${P.length?PG.map(([c,t])=>{ const L = P.filter(e=>relCat(e[1].rel)===c); const id = c||"n", shut = (N.pg||{})[id]; return L.length ? `<details class="ngrpd" ${shut?"":"open"}><summary class="sp-grp ngrp ngrp-${id}" data-g="pgrp" data-v="${id}">${t} <small>${L.length}</small></summary>${L.map(pRow).join("")}</details>` : ""; }).join(""):`<p class="lede">Personne pour l'instant.</p>`}</details>`;
   { const h0 = h; h = "";
   h += `<details class="nsec" open><summary>Cartes <small>${M.length}</small></summary>`;
   if(!M.length) h += `<p class="lede">Les cartes se dévoilent au fil de l'exploration et des indications des PNJ.</p>`;
@@ -5997,8 +5999,8 @@ function notesView(){ const N = notesG(), isNew = isNewNote;
     h += `<div class="mapbox"><button type="button" class="btn sm mapbig" data-g="mapbig">Agrandir</button>${mapBody(mp)}`; }
   h += `</details>`;
   SEC.map = h; h = h0; }
-  SEC.lieux = `<details class="nsec" open><summary>Lieux <small>${Lx.length}</small></summary>${Lx.length?Lx.map(([k,l])=>`<div class="nent"><button type="button" class="ndel" data-g="ndel" data-v="l:${esc(k)}" title="Retirer ${esc(l.nom)} du carnet et des cartes" aria-label="Retirer ${esc(l.nom)}">×</button><b>${esc(l.nom)}</b>${l.etat?` <small class="ltag">${ATL_LBL[l.etat]}</small>`:""}${isNew("l:"+k)||(l.nw&&isNew(l.nw))?` <span class="badge-new">nouveau</span>`:""}${l.info||l.carte?`<small>${esc(l.info||"")}${l.carte?`${l.info?" · ":""}carte : ${esc(l.carte)}`:""}</small>`:""}</div>`).join(""):`<p class="lede">Aucun lieu noté.</p>`}</details>`;
-  SEC.corr = `<details class="nsec ncorr" open><summary>Corriger le carnet</summary><p class="lede">Une consigne de correction : le carnet est réécrit en la suivant.</p><div class="ninfo ncorr-f"><select id="n-corr-cat" aria-label="Catégorie à corriger">${NCORR.map(c=>`<option ${c===corrCat?"selected":""}>${c}</option>`).join("")}</select><textarea id="notes-info" rows="2" maxlength="1500" placeholder="Ex. : Hob est un nain, pas un halfelin ; la tour est au nord du village…">${esc(notesDraft)}</textarea><button type="button" class="btn sm" data-g="notesinfo" ${notesBusy||busy?"disabled":""}>Corriger</button></div></details>`;
+  SEC.lieux = `<details class="nsec" data-sk="${nkey("lieux")}"${sdOpen(nkey("lieux"), !phoneOn())}><summary>Lieux <small>${Lx.length}</small></summary>${Lx.length?Lx.map(([k,l])=>`<div class="nent"><button type="button" class="ndel" data-g="ndel" data-v="l:${esc(k)}" title="Retirer ${esc(l.nom)} du carnet et des cartes" aria-label="Retirer ${esc(l.nom)}">×</button><b>${esc(l.nom)}</b>${l.etat?` <small class="ltag">${ATL_LBL[l.etat]}</small>`:""}${isNew("l:"+k)||(l.nw&&isNew(l.nw))?` <span class="badge-new">nouveau</span>`:""}${l.info||l.carte?`<small>${esc(l.info||"")}${l.carte?`${l.info?" · ":""}carte : ${esc(l.carte)}`:""}</small>`:""}</div>`).join(""):`<p class="lede">Aucun lieu noté.</p>`}</details>`;
+  SEC.corr = `<details class="nsec ncorr" open><summary>Corriger le carnet</summary><p class="lede">Une consigne de correction : le carnet est réécrit en la suivant.</p><div class="ninfo ncorr-f"><select id="n-corr-cat" aria-label="Catégorie à corriger">${NCORR.map(c=>`<option ${c===corrCat?"selected":""}>${c}</option>`).join("")}</select><textarea id="notes-info" rows="2" aria-label="Consigne de correction du carnet" maxlength="1500" placeholder="Ex. : Hob est un nain, pas un halfelin ; la tour est au nord du village…">${esc(notesDraft)}</textarea><button type="button" class="btn sm" data-g="notesinfo" ${notesBusy||busy?"disabled":""}>Corriger</button></div></details>`;
   /* Pris de la Brume : un seul volet ; quand Haut-Givre a aussi ses pris, deux sous-groupes repliables (Brumefer, Haut-Givre) au niveau des groupes de Personnages */
   { let bf = "", hg = ""; try{ if(G.pris){ bf = prisView().replace(/^<h4>Pris de la Brume<\/h4>/, ""); hg = prisHGView(); } }catch(e){}
     const zb = prisClos() ? 0 : prisCount().zz, zh = hg ? prisHGCount() : 0;
@@ -7740,7 +7742,7 @@ function compView(){ const p = G.compagnon; if(!p) return "";
     if(isHorse(p)) t += `<div class="kv"><span><small>${p.monte ? "🐎 <b>En selle</b> : trajets un tiers plus rapides." : (p.dress||0)<1 ? "Pas encore débourré : dresse-le une fois pour le monter." : "Monture : en selle, tes trajets sont un tiers plus rapides."}${hasSelle() ? "" : " Sans selle, il se fatigue 50 % plus vite."}</small></span><button type="button" class="btn sm" data-g="compmount" ${!ok || (!p.monte && !mountOk()) ? "disabled" : ""}>${p.monte ? "Mettre pied à terre" : "Monter en selle"}</button></div>`; }
   t += `<div class="comp-tr"><div>✔ Apprivoisé : il te suit et son flair t'aide à repérer les bêtes (+2 en Perception).</div>${TRICKS.map((x,i)=>`<div class="${i<L?"":"off"}">${i<L?"✔":"○"} « ${x.n} » : ${x.d}</div>`).join("")}${(tl=>tl ? `<div class="${L>=1?"":"off"}">${L>=1?"✔":"○"} Talent d’espèce, « ${esc(tl.n)} » : ${esc(tl.d)}${L>=1?"":" (dès le premier ordre appris)"}</div>` : "")(beastOf(p.esp).tal)}</div>`;
   t += `<div style="display:flex;flex-wrap:wrap;gap:6px">${L<3 ? `<button type="button" class="btn sm" data-g="comptrain" ${!ok||!p.train||p.pv<=0||compState(p).faim>=1||compState(p).fat>=2?"disabled":""} title="${p.train ? `Test de Dressage contre DD ${dd}, une séance par repos long` : "Prochaine séance après un repos long"}">Dresser (Dressage DD ${dd})${p.train ? "" : " · après un repos long"}</button>` : ""}<button type="button" class="btn sm ghost" data-g="comprel" ${!ok?"disabled":""}>${compRelArmed ? "Confirmer : le relâcher" : "Le relâcher"}</button></div>`;
-  t += `<div class="ninfo ndiv"><input type="text" id="comp-nom" maxlength="30" placeholder="${p.nom===p.esp ? "Lui donner un nom…" : "Le renommer…"}"><button type="button" class="btn sm" data-g="compnom">Nommer</button></div>`;
+  t += `<div class="ninfo ndiv"><input type="text" id="comp-nom" maxlength="30" aria-label="Nom du compagnon" placeholder="${p.nom===p.esp ? "Lui donner un nom…" : "Le renommer…"}"><button type="button" class="btn sm" data-g="compnom">Nommer</button></div>`;
   return t; }
 /* ---------- Combat ---------- */
 const CSP = {
@@ -8872,18 +8874,24 @@ function gswap(root, html, oldJ, keep){
     L = P; N = Q; }
   root.querySelectorAll("[data-keep]").forEach(p=>p.replaceWith(res(p))); }
 const jrow = x=>`<div class="j-${x.k}">${x.t}</div>`;
-function jfill(old, pos){ const el = document.getElementById("journal"); if(!el) return; const J = G.journal;
+/* la narration n'affiche que les derniers messages ; « Voir les messages précédents » montre tout, pour cette partie */
+const JMAX = 150, jmore = `<div class="j-more"><button type="button" class="btn sm" data-g="jmore">Voir les messages précédents</button></div>`;
+let jAllG = null, jGrow = 0;
+function jfill(old, pos){ const el = document.getElementById("journal"); if(!el) return; const JA = G.journal, J = jAllG===G ? JA : JA.slice(-JMAX), cut = J.length < JA.length;
   if(old){ const lv = old.querySelector("#live"); if(lv) lv.remove(); }
   const R = old && old._g===G ? old._items : null, last = R && R.length ? J.lastIndexOf(R[R.length-1]) : -1;
   let box = el, added = J.length;
   if(R && (!R.length || last>=0) && last < R.length){
-    for(let d = R.length-(last+1); d>0; d--){ if(old.firstElementChild) old.firstElementChild.remove(); R.shift(); }
+    for(let d = R.length-(last+1); d>0; d--){ const f = old.querySelector(":scope>:not(.j-more)"); if(f) f.remove(); R.shift(); }
     const add = J.slice(last+1); if(add.length) old.insertAdjacentHTML("beforeend", add.map(jrow).join("")); R.push(...add);
+    if(cut && !old.querySelector(":scope>.j-more")) old.insertAdjacentHTML("afterbegin", jmore);
     if(el !== old) el.replaceWith(old); box = old; added = add.length;
-  } else { el.innerHTML = J.map(jrow).join(""); el._g = G; el._items = J.slice(); }
+  } else { el.innerHTML = (cut ? jmore : "") + J.map(jrow).join(""); el._g = G; el._items = J.slice(); }
+  /* pendant que le MJ écrit, le texte en cours change à chaque image : le lecteur d'écran attend la fin pour l'annoncer */
+  if(busy) box.setAttribute("aria-busy", "true"); else box.removeAttribute("aria-busy");
   if(busy){ const v = visibleNarr(liveText); box.insertAdjacentHTML("beforeend", `<div id="live" class="${v?"j-mj":"j-live"}">${v?fmtNarr(v):`<span class="spin"></span>Le maître du jeu réfléchit…`}</div>`); }
-  jWire(box); if(added && pos) jStick = true;
-  const top = pos ? pos[0] : 0, put = ()=>{ if(box.isConnected){ box.scrollTop = jStick ? box.scrollHeight : top; box._box = jBox(box); } };
+  jWire(box); if(added && pos && !jGrow) jStick = true;
+  const top = pos ? pos[0] : 0, put = ()=>{ if(box.isConnected){ box.scrollTop = jStick ? box.scrollHeight : jGrow ? box.scrollHeight - jGrow : top; box._box = jBox(box); } };
   /* journal gardé tel quel : sa position ne change pas, inutile de forcer la mise en page tout de suite (l'image suivante la recale) */
   if(added || box!==old || busy) put(); setTimeout(put, 0); requestAnimationFrame(put); }
 function dock(){
@@ -8904,7 +8912,7 @@ function dock(){
   const mc = shopMerchant();
   const shopBtn = mc ? `<button type="button" class="btn sm shop-open" data-g="shopopen">Commercer avec ${esc(mc.nom)}</button>` : "";
   return (shopBtn?`<div class="row" style="margin-bottom:8px">${shopBtn}</div>`:"") + townRow() + `${ch ? (phoneOn() ? `<details class="sugg"${sugOpen?" open":""}><summary>Suggestions <small>${choixList().length}</small></summary><div class="chips">${ch}</div></details>` : `<div class="chips">${ch}</div>`) : ""}${askMode ? `<div class="field"><label for="g-act">Question au MJ (hors jeu : l'histoire n'avance pas)</label><div class="compose"><textarea id="g-act" class="autogrow" rows="1" placeholder="Une règle, un rappel, une incohérence à signaler…"></textarea><button type="button" class="btn primary" data-g="ask">Demander</button></div></div><div class="row"><button type="button" class="btn sm ghost" data-g="askoff">← Revenir à l'action</button></div>`
-  : `<div class="field"><label for="g-act" class="sr-only">Que fais-tu ?</label><div class="compose"><textarea id="g-act" class="autogrow" rows="1" placeholder="${phoneOn() ? "Que fais-tu ?" : "Que fais-tu ? Ex. : « Je demande au tavernier s'il a vu les mineurs. »"}"></textarea><button type="button" class="btn primary" data-g="send">Agir</button></div></div><div class="row"><span class="row">${rest}${G.journal.some(x=>x.k==="joueur")?`<button type="button" class="btn sm ghost" data-g="undo" title="Revenir avant ta dernière action ; le MJ reprend ensuite l'histoire de façon cohérente">${undoArmed?"Confirmer l'annulation":"↶ Annuler<span class=\"xl\"> ma dernière action</span>"}</button>`:""}<button type="button" class="btn sm ghost" data-g="askon" title="Poser une question hors jeu : règle, rappel, ou incohérence à faire corriger">? Question<span class="xl"> au MJ</span></button></span></div>`}`;
+  : `<div class="field"><label for="g-act" class="sr-only">Que fais-tu ?</label><div class="compose"><textarea id="g-act" class="autogrow" rows="1" placeholder="${phoneOn() ? "Que fais-tu ?" : "Que fais-tu ? Ex. : « Je parle au tavernier. »"}"></textarea><button type="button" class="btn primary" data-g="send">Agir</button></div></div><div class="row"><span class="row">${rest}${G.journal.some(x=>x.k==="joueur")?`<button type="button" class="btn sm ghost" data-g="undo" title="Revenir avant ta dernière action ; le MJ reprend ensuite l'histoire de façon cohérente">${undoArmed?"Confirmer l'annulation":"↶ Annuler<span class=\"xl\"> ma dernière action</span>"}</button>`:""}<button type="button" class="btn sm ghost" data-g="askon" title="Poser une question hors jeu : règle, rappel, ou incohérence à faire corriger">? Question<span class="xl"> au MJ</span></button></span></div>`}`;
 }
 /* ===================== Commerce ===================== */
 const SHOP_RE = /armurier|forgeron|forge|marchand|boutique|echoppe|apothicaire|alchimiste|colporteur|herboriste|bazar|comptoir|marche/;
@@ -9154,6 +9162,8 @@ function combatDock(){
 }
 /* ouverture des volets repliables de la colonne de droite, gardée d'un rendu à l'autre et d'une visite à l'autre */
 const SIDE_OPEN = (()=>{ try{ return JSON.parse(localStorage.getItem("bf-side-open")||"{}") || {}; }catch(e){ return {}; } })();
+/* volets du carnet : un réglage pour le téléphone, un pour le grand écran */
+const nkey = k => "n:" + k + (phoneOn() ? ":tel" : "");
 const sdOpen = (k, def) => ((k in SIDE_OPEN) ? SIDE_OPEN[k] : def) ? " open" : "";
 document.addEventListener("toggle", e=>{ const d = e.target; if(!d || !d.dataset || !d.dataset.sk) return; SIDE_OPEN[d.dataset.sk] = d.open; try{ localStorage.setItem("bf-side-open", JSON.stringify(SIDE_OPEN)); }catch(err){} }, true);
 function side(){
@@ -9228,6 +9238,7 @@ document.addEventListener("click", e=>{
   if(a.startsWith("lu-")){ if(G.lu) luClick(a, el); return; }
   if(a.startsWith("emp")){ empClick(a, v); return; }
   if(a.startsWith("shop")){ if(el.dataset.self && e.target!==el) return; shopClick(a, el); return; }
+  if(a==="jmore"){ const j = $("journal"); jGrow = j ? j.scrollHeight - j.scrollTop : 0; jStick = false; jAllG = G; grender(); const k = $("journal"); if(k) k.focus({preventScroll:true}); requestAnimationFrame(()=>requestAnimationFrame(()=>{ jGrow = 0; })); return; }
   if(a==="pgrp"){ e.preventDefault(); const N = notesG(); N.pg = N.pg||{}; N.pg[v] = !N.pg[v]; saveRender(); return; }
   switch(a){
     case "stop": ctl && ctl.abort(); return;

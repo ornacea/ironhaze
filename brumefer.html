@@ -237,6 +237,14 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 .hud{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding-block:8px;border-bottom:1px solid var(--line);margin-bottom:12px}
 .hud .who{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline}.hud .who>*{grid-column:1/-1}.hud .who h2{grid-column:1;font-size:var(--fs-lg);line-height:1.2}.hud .who .align{grid-row:1;grid-column:2;white-space:nowrap}
 .hud .who p{margin:0;color:var(--muted);font-size:var(--fs-ui)}
+.hud-more{display:none}
+@media (max-width:600px){
+  #game .hud{position:relative}
+  #game .hud-more{display:block;position:absolute;top:6px;right:0;z-index:1;background:none;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font:inherit;font-size:var(--fs-sm);color:var(--brass);cursor:pointer;min-height:28px}
+  #game .hud:not(.open)>:is(.stat,.tbox,.quest),#game .hud:not(.open) .who>:not(h2){display:none}
+  #game .hud:not(.open) .who h2{padding-right:84px}
+  #game .hud:not(.open)>.hpbar{flex:1 1 100%}
+}
 .hpbar{min-width:180px;flex:1 1 180px;max-width:320px}
 .hpbar .lbl{display:flex;justify-content:space-between;font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
 .hpbar .bar{height:8px;border-radius:999px;background:var(--sunk);overflow:hidden;border:1px solid var(--line)}
@@ -376,7 +384,10 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 .j-joueur{align-self:flex-end;max-width:85%;background:var(--sunk);border-radius:var(--r) var(--r) 2px var(--r);padding:6px 12px;font-style:italic}
 .j-de{font-size:var(--fs-sm);color:var(--muted);font-variant-numeric:tabular-nums;padding-left:10px;border-left:2px solid var(--brass)}
 .j-de b{color:var(--ink)}
-.j-sys{font-size:var(--fs-sm);text-align:center;color:var(--brass);font-weight:400;text-wrap:balance}
+.j-sys{font-size:var(--fs-sm);text-align:left;color:var(--muted);font-weight:400;line-height:1.45;max-width:68ch;padding-left:10px;border-left:2px solid var(--line)}
+.j-sys.j-folded:not(.j-head){display:none}.j-head.j-folded>.j-t{display:none}
+.j-fold{display:block;background:none;border:0;padding:2px 0;margin:0;font:inherit;color:var(--brass);cursor:pointer;text-align:left;text-decoration:underline dotted;text-underline-offset:3px}
+.j-head:not(.j-folded)>.j-fold{margin-bottom:4px}
 .j-more{text-align:center}
 .j-live{color:var(--muted);font-style:italic}
 .j-q{align-self:flex-end;max-width:85%;border:1px dashed var(--brass);border-radius:var(--r) var(--r) 2px var(--r);padding:6px 12px;font-size:var(--fs-ui)}
@@ -563,7 +574,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.16</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.17</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -979,6 +990,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.17","d":"2026-12-05","items":["Corrections et améliorations : synchronisation plus sûre pendant une action, bouton Arrêter étendu, messages de la page regroupés et repliables, affichage compact du personnage sur téléphone"]},
 {"v":"0.158.16","d":"2026-12-05","items":["Corrections et améliorations : chargement des parties plus rapide ; aucune brume ne pèse sur le héros dans un lieu sûr ; code allégé et simplifié."]},
 {"v":"0.158.15","d":"2026-12-05","items":["Corrections et améliorations : le maître du jeu reçoit des consignes plus courtes, pour des réponses un peu plus rapides et moins coûteuses."]},
 {"v":"0.158.14","d":"2026-12-05","items":["Corrections et améliorations : en narration Soignée, un réglage permet de raccourcir la réflexion du maître du jeu pour qu'il réponde plus vite ; le tableau de consommation indique le temps d'attente."]},
@@ -3504,7 +3516,7 @@ if(window.claude && window.claude.hot && window.claude.hot.data && window.claude
 window.claude?.hot?.snapshot?.(()=>({S, G, SLOT}));
 let VIEW = G ? "jeu" : "forge";
 let SAMPLE = null, sampleState = "attente";
-let busy = false, ctl = null, liveText = "", sel = [], advMode = "normal", newArmed = false, castLvl = 0;
+let hudOpen = false, busy = false, ctl = null, liveText = "", sel = [], advMode = "normal", newArmed = false, castLvl = 0;
 const OPT0 = {interv:false, mds:false, pred:false, surch:false, sneak:false, smite:false, stun:false, accel:false, intens:false, reckless:false, cing:false, recall:false};
 let opt = {...OPT0};
 /* Niveaux épiques : deux classes au plus, 20 niveaux chacune, niveau global 40. XP_LVL[n-1] = XP du niveau n :
@@ -3625,6 +3637,7 @@ async function clApply(n, m){
   let b = ""; for(let i=0;i<m.n;i++){ const d = await clDoc("s"+n+"c"+i).get(), x = d.exists ? d.data() : null;
     if(!x || x.v!==m.v) return; b += x.d; }   /* envoi en cours ailleurs : on réessaiera */
   const o = JSON.parse(await clDec(b, m.z));
+  if(n===SLOT && (busy || notesBusy || persoBusy)) return;   /* une action a commencé pendant le téléchargement : nouvel essai plus tard */
   [[KEY,o.c],[GKEY,o.p],["brumefer.sum",o.s]].forEach(([k,v])=>{ if(v) LS.set(skeyN(k,n), v); else LS.del(skeyN(k,n)); });
   clRecSet(n, {v:m.v, h:clHash(clPay(n))});
   if(n===SLOT){ S = blankNew(); try{ if(o.c) S = Object.assign(blank(), JSON.parse(o.c)); }catch(e){}
@@ -6765,7 +6778,7 @@ async function undoLast(){ if(busy || G.combat) return;
   await repairContinuity();
   mj("REPRISE APRÈS ANNULATION. Le dernier échange a été annulé car il contredisait le scénario. Reprends l'histoire exactement là où s'arrête le dernier échange ci-dessus, sans rien répéter ni résumer longuement : une courte narration qui relance la scène en respectant strictement les FAITS ÉTABLIS, la QUÊTE et le CARNET, puis propose des choix.", null); }
 async function repairContinuity(){ const sample = getSample(); if(!sample) return;
-  busy = true; liveText = ""; grender();
+  busy = true; liveText = ""; ctl = new AbortController(); const signal = ctl.signal; grender();
   const hist = histTxt(8);
   const p = `Tu rétablis la continuité d'une partie de jeu de rôle (dark fantasy, en français) après l'annulation d'un échange incohérent. L'état ci-dessous peut contenir des éléments issus de l'échange annulé : ne garde que ce qui découle des ÉCHANGES CONSERVÉS.
 QUÊTE : ${G.quete}
@@ -6779,7 +6792,8 @@ CARNET : ${notesBrief()}
 ${hist||"(aucun)"}
 Réponds UNIQUEMENT avec un objet JSON décrivant l'état à la fin du dernier échange conservé :
 {"lieu":"…","quete":"…","faits_retirer":["faits de la liste FAITS qui ne viennent QUE de l'échange annulé (recopiés mot pour mot) ; tous les autres sont conservés tels quels"],"faits_ajouter":["fait durable des échanges conservés absent de FAITS"],"objectifs":[{"titre":"objectif ou sous-objectif encore actif","parent":null}],"pnj":[{"nom":"nom exact du carnet","statut":"où il est, dans quel état ; s'il est mort, commence par Mort"}]}`;
-  try{ const o = await sample.json(p, {cache:false, tag:"continuite", modelTier:"quick"});
+  try{ const o = await sample.json(p, {cache:false, tag:"continuite", modelTier:"quick", signal});
+    if(signal.aborted) throw {code:"cancelled"};
     if(o){ if(o.lieu) G.lieu = String(o.lieu); if(o.quete) G.quete = String(o.quete); if(o.memoire) G.memoire = String(o.memoire).slice(0,2200);
       /* les faits ne sont jamais réécrits en bloc (un modèle rapide en perdrait) : on retire ceux de l'échange annulé, on ajoute les manquants */
       { const ret = asArr(o.faits_retirer).map(x=>nk(x)).filter(Boolean), add = asArr(o.faits_ajouter).map(x=>String(x).slice(0,220)).filter(Boolean);
@@ -6788,8 +6802,8 @@ Réponds UNIQUEMENT avec un objet JSON décrivant l'état à la fin du dernier �
       if(Array.isArray(o.objectifs)) objSetActive(o.objectifs);
       const N = notesG(); (asArr(o.pnj)).forEach(p=>{ const k = nk(p&&p.nom); if(N.pnj[k] && p.statut) N.pnj[k].statut = String(p.statut).slice(0,80); });
       logJ("sys","Continuité rétablie : quête, mémoire, faits et statuts recalés sur les échanges conservés."); } }
-  catch(e){ logJ("sys","Le recalage de la continuité a échoué ; la reprise s'appuie sur les échanges conservés."); }
-  busy = false; saveRender(); }
+  catch(e){ logJ("sys", signal.aborted || (e && e.code==="cancelled") ? "Recalage de la continuité arrêté ; la reprise s'appuie sur les échanges conservés." : "Le recalage de la continuité a échoué ; la reprise s'appuie sur les échanges conservés."); }
+  busy = false; ctl = null; saveRender(); }
 async function gmSample(sample, prompt, opts){
   const call = o => effCall(o2 => sample(prompt, o2), o);
   if(G.noTools || gmSample.off) return call(opts);
@@ -6959,14 +6973,15 @@ function askFix(c){ if(!c || typeof c!=="object") return []; const out = [], N =
   return out; }
 async function mj(action, shown, o={}){
   const sample = getSample();
+  /* hors claude.ai : l'action n'est ni journalisée, ni comptée, ni portée à l'alignement */
+  if(!sample){ logJ("sys", NO_MJ); saveRender(); return; }
   /* Tour atomique : si le maître du jeu ne répond pas, la partie revient exactement à l'état d'avant l'action */
   const g0 = G, o0 = o, pre = JSON.stringify(Object.assign({}, G, {journal:undefined, lake:undefined, snaps:undefined, retry:undefined})), j0 = (G.journal||[]).slice(), sn0 = JSON.stringify(G.snaps||[]), lk0 = G.lake ? (G.lake.ev||[]).length : -1;
-  let done = false; G.retry = null;
+  let done = false; G.retry = null; G.lakeTurn = null;
   if(shown){ snapPush(o.snap); logJ("joueur", esc(shown)); G.nAct = (G.nAct||0) + 1; }
   const trackFree = !!(o.track && !o.al && !G.combat);
   if(o.track && o.al) alRecord(alCanon(o.al));
   if(trackFree) o = Object.assign({}, o, {extra:[o.extra, ALQ].filter(Boolean).join("\n")});
-  if(!sample){ logJ("sys", NO_MJ); saveRender(); return; }
   if(shown){ let hx = ""; try{ hx = halleTour(action); }catch(e){ console.error(e); } if(hx) o = Object.assign({}, o, {extra:[o.extra, hx].filter(Boolean).join("\n")}); }
   /* Tests en chaîne : après deux actions d'affilée tranchées par un test, le MJ conclut la péripétie au lieu d'en redemander un */
   if(shown && !G.combat && testRunN() >= 3) o = Object.assign({}, o, {extra:[o.extra, testRunTxt()].filter(Boolean).join("\n")});
@@ -9095,6 +9110,22 @@ function luView(){
 let jStick = true;
 function jBox(j){ return j.clientWidth + "x" + j.clientHeight; }
 function scrollJ(force){ const j = document.getElementById("journal"); if(!j) return; if(force) jStick = true; if(jStick)j.scrollTop = j.scrollHeight; j._box = jBox(j); }
+/* Plus de deux messages de la page à la suite (entre deux répliques ou jets) : repliés sous « Ce qui a changé (n) » ;
+   un message qui porte un bouton (Réessayer…) reste toujours visible. Les nœuds restent un par entrée du journal. */
+const jOpen = new WeakSet();
+function jFold(box){ const it = box && box._items; if(!it) return;
+  const K = [...box.children].filter(n=>!n.classList.contains("j-more") && n.id!=="live"); if(K.length!==it.length) return;
+  const plain = n => { const b = n.querySelector(":scope>.j-fold"); if(b){ b.remove(); const t = n.querySelector(":scope>.j-t"); if(t) t.replaceWith(...t.childNodes); } n.classList.remove("j-folded", "j-head"); };
+  let run = [];
+  const flush = () => { if(run.length > 2){ const h = K[run[0]], open = jOpen.has(it[run[0]]);
+      let b = h.querySelector(":scope>.j-fold");
+      if(!b){ const t = document.createElement("span"); t.className = "j-t"; t.append(...h.childNodes); b = document.createElement("button"); b.type = "button"; b.className = "j-fold"; b.dataset.g = "jfold"; h.append(b, t); }
+      b.textContent = (open ? "Masquer ce qui a changé" : "Ce qui a changé") + ` (${run.length})`; b.setAttribute("aria-expanded", open ? "true" : "false");
+      h.classList.add("j-head"); run.forEach((i, k)=>{ if(k) plain(K[i]); K[i].classList.toggle("j-folded", !open); }); }
+    else run.forEach(i=>plain(K[i]));
+    run = []; };
+  K.forEach((n, i)=>{ const x = it[i]; if(x && x.k==="sys" && !/<(button|a|input|select)\b/i.test(String(x.t||""))) run.push(i); else { flush(); plain(n); } });
+  flush(); }
 function jWire(j){ if(j._wired) return; j._wired = true;
   /* un défilement causé par la mise en page (rotation, fenêtre redimensionnée, texte qui se réagence) ne décroche pas la narration du dernier message : seul le joueur la décroche */
   j._box = jBox(j);
@@ -9149,7 +9180,7 @@ function grender(){
   const h = G.hero, pct = Math.round(100*G.pv/G.pvmax);
   const next = G.niveau<MAXLVL ? XP_LVL[G.niveau] : null;
   const canLvl = G.lvlPending && !G.combat && !busy && G.statut==="ok" && !G.lu;
-  let hud = `<div class="hud"><div class="who"><h2>${esc(h.nom)}${gsym(h.genre)}</h2><p>${psym(G.build && G.build.race, h.peuple)} ${csym(G.cls, h.classe, 1)} ${hudLv()}</p>${(h.alignement||G.build.align)?`<p class="align">${esc(h.alignement||G.build.align)}</p>`:""}</div>
+  let hud = `<div class="hud${hudOpen ? " open" : ""}"><button type="button" class="hud-more" data-g="hudmore" aria-expanded="${hudOpen}" aria-label="${hudOpen ? "Masquer les détails du héros" : "Afficher CA, XP, bourse, date et lieu"}">${hudOpen ? "Moins" : "Détails"}</button><div class="who"><h2>${esc(h.nom)}${gsym(h.genre)}</h2><p>${psym(G.build && G.build.race, h.peuple)} ${csym(G.cls, h.classe, 1)} ${hudLv()}</p>${(h.alignement||G.build.align)?`<p class="align">${esc(h.alignement||G.build.align)}</p>`:""}</div>
     <div class="hpbar"><div class="lbl"><span>Points de vie${G.forme?` · ${esc(G.forme.nom)} ${G.forme.pv}/${G.forme.pvmax}`:""}</span><b>${G.pv}/${G.pvmax}${G.pvtemp?` +${G.pvtemp}`:""}</b></div><div class="bar"><i class="${pct<=25?"crit":pct<=50?"low":""}" style="width:${pct}%"></i></div>${empHud()}</div>
     <div class="stat"><small>CA</small><b>${curAC()}</b></div>
     <div class="stat xp"><small>XP</small><b>${G.xp}<span>${next?" / "+next:""}</span></b>${next?`<i class="xpbar"><i style="width:${Math.min(100,Math.round(100*G.xp/next))}%"></i></i>`:`<span class="lede" style="font-size:var(--fs-xs)">niveau ${MAXLVL} atteint</span>`}</div>
@@ -9215,7 +9246,7 @@ function jfill(old, pos){ const el = document.getElementById("journal"); if(!el)
   /* pendant que le MJ écrit, le texte en cours change à chaque image : le lecteur d'écran attend la fin pour l'annoncer */
   if(busy) box.setAttribute("aria-busy", "true"); else box.removeAttribute("aria-busy");
   if(busy){ const v = visibleNarr(liveText); box.insertAdjacentHTML("beforeend", `<div id="live" class="${v?"j-mj":"j-live"}">${v?fmtNarr(v):`<span class="spin"></span>Le maître du jeu réfléchit…`}</div>`); }
-  jWire(box); if(added && pos && !jGrow) jStick = true;
+  jFold(box); jWire(box); if(added && pos && !jGrow) jStick = true;
   const top = pos ? pos[0] : 0, put = ()=>{ if(box.isConnected){ box.scrollTop = jStick ? box.scrollHeight : jGrow ? box.scrollHeight - jGrow : top; box._box = jBox(box); } };
   /* journal gardé tel quel : sa position ne change pas, inutile de forcer la mise en page tout de suite (l'image suivante la recale) */
   if(added || box!==old || busy) put(); setTimeout(put, 0); requestAnimationFrame(put); }
@@ -9563,6 +9594,9 @@ document.addEventListener("click", e=>{
   if(a.startsWith("lu-")){ if(G.lu) luClick(a, el); return; }
   if(a.startsWith("emp")){ empClick(a, v); return; }
   if(a.startsWith("shop")){ if(el.dataset.self && e.target!==el) return; shopClick(a, el); return; }
+  if(a==="hudmore"){ hudOpen = !hudOpen; grender(); const b = document.querySelector("#game .hud-more"); if(b) b.focus({preventScroll:true}); return; }
+  if(a==="jfold"){ const box = $("journal"), K = box ? [...box.children].filter(n=>!n.classList.contains("j-more") && n.id!=="live") : [], i = K.indexOf(el.closest(".j-sys")), x = box && box._items && box._items[i];
+    if(x){ if(jOpen.has(x)) jOpen.delete(x); else jOpen.add(x); jFold(box); const b = K[i].querySelector(":scope>.j-fold"); if(b) b.focus({preventScroll:true}); } return; }
   if(a==="jmore"){ const j = $("journal"); jGrow = j ? j.scrollHeight - j.scrollTop : 0; jStick = false; jAllG = G; grender(); const k = $("journal"); if(k) k.focus({preventScroll:true}); requestAnimationFrame(()=>requestAnimationFrame(()=>{ jGrow = 0; })); return; }
   if(a==="pgrp"){ e.preventDefault(); const N = notesG(); N.pg = N.pg||{}; N.pg[v] = !N.pg[v]; saveRender(); return; }
   switch(a){

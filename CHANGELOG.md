@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.17 — 2026-12-05
+- Corrections et améliorations : synchronisation plus sûre pendant une action, bouton Arrêter étendu, messages de la page regroupés et repliables, affichage compact du personnage sur téléphone
+
 ## 0.158.16 — 2026-12-05
 - Corrections et améliorations : chargement des parties plus rapide ; aucune brume ne pèse sur le héros dans un lieu sûr ; code allégé et simplifié.
 

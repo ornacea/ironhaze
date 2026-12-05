@@ -561,7 +561,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.2</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.3</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -977,6 +977,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.3","d":"2026-12-05","items":["Corrections et améliorations : la faim du compagnon suit les repas racontés"]},
 {"v":"0.158.2","d":"2026-12-05","items":["Corrections et améliorations : forge plus claire et plus courte sur téléphone (choix, blocages, accessibilité)"]},
 {"v":"0.158.1","d":"2026-12-05","items":["Corrections et améliorations : écran de partie plus léger et plus lisible (narration, carnet sur téléphone, accessibilité)"]},
 {"v":"0.158.0","d":"2026-12-04","items":["Corrections et améliorations : réglage de la taille du texte, texte plus lisible, meilleur contraste en thème clair et fenêtres utilisables au clavier."]},
@@ -6208,7 +6209,7 @@ function heroBrief(short, invQ){
     domBrief(),
     (()=>{ try{ return compPastBrief(); }catch(e){ return ""; } })(),
     (()=>{ try{ return campBrief(); }catch(e){ return ""; } })(),
-    G.compagnon ? `Compagnon animal : ${G.compagnon.nom} (${G.compagnon.esp.toLowerCase()}), ${G.compagnon.pv}/${G.compagnon.pvmax} PV, ${compTricks()}. Il suit le héros partout.${G.compagnon.nom===G.compagnon.esp ? ` Il n'a PAS de nom : seul le joueur le nomme ; appelle-le « ${rencName({nom:G.compagnon.esp, n:1}, "def")} » et ne lui invente jamais de nom, même si tu lui en as donné un plus tôt.` : ` Son nom est « ${G.compagnon.nom} », choisi par le joueur : n'en utilise jamais d'autre.`}` : "",
+    G.compagnon ? `Compagnon animal : ${G.compagnon.nom} (${G.compagnon.esp.toLowerCase()}), ${G.compagnon.pv}/${G.compagnon.pvmax} PV, ${compTricks()}. Il suit le héros partout. Quand il mange dans la scène (le héros le nourrit, il chasse, il broute), ajoute "compagnon_mange":true au JSON.${G.compagnon.nom===G.compagnon.esp ? ` Il n'a PAS de nom : seul le joueur le nomme ; appelle-le « ${rencName({nom:G.compagnon.esp, n:1}, "def")} » et ne lui invente jamais de nom, même si tu lui en as donné un plus tôt.` : ` Son nom est « ${G.compagnon.nom} », choisi par le joueur : n'en utilise jamais d'autre.`}` : "",
     `Langues : ${h.langues}.`,
     `Personnalité : ${[h.perso.trait,h.perso.ideal,h.perso.lien,h.perso.defaut].filter(Boolean).join(" / ")||"à découvrir"}.`
   ].filter(Boolean).filter(x=>!SKIP || !SKIP.test(x)).map(x=>short ? x.replace(/^Compétences maîtrisées : (.*)$/, (m,l)=>"Compétences maîtrisées : "+l.replace(/ [+−-]\d+/g,"")) : x).join("\n");
@@ -7412,7 +7413,8 @@ function applyMeta(m, said){
     if(d){ if(d<0 && -d>G.cu){ logJ("sys", `Pas assez d'argent : il manque ${money(-d-G.cu)}. Rien n'est payé.`); d = 0; } if(d){ G.cu += d; logJ("sys", `${d>0?"+":"−"} ${money(Math.abs(d))} (bourse : ${money(G.cu)})`); } } }
   if((ef.retirer||[]).length || (ef.ajouter||[]).length){ G.invNew = []; G.invLost = []; }
   const gq = giveQty(said), gq0 = gq.map(g=>invCountBy(g.w)), wq0 = G.inv.filter(isWeaponItem);
-  (ef.retirer||[]).forEach(x=>{ const r = removeItem(x); if(r) logJ("sys","Retiré : "+esc(r)); });
+  let foodOut = false;
+  (ef.retirer||[]).forEach(x=>{ const r = removeItem(x); if(r){ logJ("sys","Retiré : "+esc(r)); if(/ration|viande|picotin|fourrage|avoine|foin|nourriture|provision/.test(norm(r))) foodOut = true; } });
   /* Le héros a donné N objets, le MJ n'en a retiré qu'une partie : la page retire le reste */
   gq.forEach((g,i)=>{ const done = gq0[i] - invCountBy(g.w); if(done < 1) return; const want = Math.min(g.q, gq0[i]); if(done >= want) return;
     const nm = (G.inv.find(x=>itemBase(x).split(" ")[0]===g.w) || g.w), n = invTakeBy(g.w, want - done);
@@ -7435,6 +7437,7 @@ function applyMeta(m, said){
     if(justTested && nk(justTested)===nk(m.test.nom)) logJ("sys", `Pas de nouvelle tentative de ${esc(m.test.nom)} dans la foulée : le résultat du jet est acquis.`);
     else { const md = ["avantage","desavantage"].includes(m.test.mode) ? m.test.mode : "normal", cause = String(m.test.cause||"").trim().slice(0,120);
       G.test = {type:m.test.type||"competence", nom:String(m.test.nom), dd:ddSnap(m.test.dd), mode:cause ? md : "normal", cause:md!=="normal" && cause ? cause : "", raison:m.test.raison||""}; try{ encTest(G.test); }catch(e){} try{ injCheck(G.test); }catch(e){ console.error(e); } try{ if(norm(G.test.nom)==="persuasion" && notPersMal()){ G.test.mode = G.test.mode==="avantage" ? "normal" : "desavantage"; G.test.cause = "ta réputation à Brumefer"; } }catch(e){} try{ if(!infApply(G.test, m.test)) G.test = null; }catch(e){ console.error(e); } if(G.test){ G.choix = []; G.choixAl = ""; } } }
+  try{ compMeal(m, said, foodOut); }catch(e){ console.error(e); }
   try{ prisNuits(); }catch(e){ console.error(e); }
   if(m.combat && Array.isArray(m.combat.ennemis) && m.combat.ennemis.length && !G.combat) startCombat(m.combat.ennemis, {amical:m.combat.amical===true, par:norm(String(m.combat.initiateur||""))});
   if(G.statut==="mort") setTimeout(endGame, 0);
@@ -7687,6 +7690,15 @@ function isHorse(p){ return !!p && (beastOf(p.esp).tal||{}).k==="mount"; }
 function mountOk(){ const p = G && G.compagnon; return isHorse(p) && (p.dress||0)>=1 && compAble(); }
 function mounted(){ const p = G && G.compagnon; return !!(p && p.monte && mountOk()); }
 function hasSelle(){ return G.inv.some(x=>/\bselle\b/.test(norm(x))); }
+/* repas du compagnon raconté : le MJ le signale ("compagnon_mange"), ou le joueur dit le nourrir (comme le bouton Nourrir) */
+function compMeal(m, said, foodOut){ const p = G.compagnon; if(!p || p.pv<=0 || G.clock==null) return;
+  const raw = String(said||""), s = nk(raw), nm = nk(p.nom), es = nk(p.esp||"");
+  const named = (nm && (" "+s+" ").includes(" "+nm+" ")) || (es && (" "+s+" ").includes(" "+es+" ")) || /\b(compagnon|animal|bete|monture)\b/.test(s);
+  const feeds = named && !/\?\s*$/.test(raw.trim()) && /\b(nourri\w*|nourris|manger|mange|ration|viande|picotin|fourrage|avoine|foin|repas|gamelle|os)\b/.test(s);
+  if(m.compagnon_mange!==true && !feeds) return;
+  if(p.mange!=null && G.clock - p.mange < 60) return;
+  if(m.compagnon_mange===true || foodOut){ p.mange = G.clock; logJ("sys", `${esc(p.nom)} a mangé : il est rassasié.`); return; }
+  const wild = !!G.terrain && G.terrain!=="ville"; if(!compFeed(wild) && !wild) logJ("sys", `⚠️ Rien dans ton sac pour nourrir ${esc(p.nom)} : il lui faut ${compDiet(p)==="h"?"du picotin ou une ration":compDiet(p)==="c"?"de la viande séchée ou une ration":"de la viande séchée, du picotin ou une ration"} (écurie, marché).`); }
 function compDiet(p){ return beastOf(p.esp).r || "c"; }
 function foodFor(p){ const r = compDiet(p), pref = r==="h" ? [/picotin|fourrage|avoine|foin/] : r==="c" ? [/viande/] : [/viande/, /picotin|fourrage|avoine|foin/];
   for(const re of pref.concat([/\brations?\b/])){ const k = G.inv.findIndex(x=>re.test(norm(x))); if(k>=0) return k; } return -1; }

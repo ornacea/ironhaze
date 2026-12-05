@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.3 — 2026-12-05
+- Corrections et améliorations : la faim du compagnon suit les repas racontés
+
 ## 0.158.2 — 2026-12-05
 - Corrections et améliorations : forge plus claire et plus courte sur téléphone (choix, blocages, accessibilité)
 

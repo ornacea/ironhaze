@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.14 — 2026-12-05
+- Corrections et améliorations : en narration Soignée, un réglage permet de raccourcir la réflexion du maître du jeu pour qu'il réponde plus vite ; le tableau de consommation indique le temps d'attente.
+
 ## 0.158.13 — 2026-12-05
 - Corrections et améliorations : sur un ordinateur portable, le récit et la zone de saisie tiennent ensemble à l'écran ; accents corrects quand la page est ouverte hors de claude.ai.
 

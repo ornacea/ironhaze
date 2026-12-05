@@ -563,7 +563,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.13</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.14</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -979,6 +979,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.14","d":"2026-12-05","items":["Corrections et améliorations : en narration Soignée, un réglage permet de raccourcir la réflexion du maître du jeu pour qu'il réponde plus vite ; le tableau de consommation indique le temps d'attente."]},
 {"v":"0.158.13","d":"2026-12-05","items":["Corrections et améliorations : sur un ordinateur portable, le récit et la zone de saisie tiennent ensemble à l'écran ; accents corrects quand la page est ouverte hors de claude.ai."]},
 {"v":"0.158.12","d":"2026-12-05","items":["Corrections et améliorations : l'actualisation du carnet ne marque plus comme accompli un objectif en cours ; « Annuler » après un repos ou un achat rend l'état d'avant ; « Arrêter » pendant la vérification du récit n'applique plus la réponse ; objets donnés ou retirés par le maître du jeu mieux pris en compte."]},
 {"v":"0.158.11","d":"2026-12-05","items":["Corrections et améliorations : demandes au maître du jeu nettement plus courtes, nouveau réglage « Contexte du maître du jeu » (économe ou complet) dans les paramètres."]},
@@ -3658,23 +3659,28 @@ function getSample(){ const s = window.__mockSample || SAMPLE; return s ? meterO
 const CONSO_KINDS = {narration:"Narration", allege:"Narration allégée (combat)", reecriture:"Réécriture complète", correction:"Correction ciblée", coherence:"Vérification de cohérence", choix:"Choix proposés", objectifs:"Suivi des objectifs", notes:"Carnet", continuite:"Réparation de continuité", question:"Questions au MJ", memoires:"Mémoires", personnage:"Création du personnage", autre:"Autres"};
 const CHARS_PER_TOKEN = 3.7;
 function consoG(){ if(!G) return null; if(!G.conso || G.conso.v!==1) G.conso = {v:1, depuis:Date.now(), t:{}, outil:0}; return G.conso; }
-function consoAdd(kind, inn, out){ const C = consoG(); if(!C) return; const k = CONSO_KINDS[kind] ? kind : "autre", x = C.t[k] = C.t[k] || {n:0, in:0, out:0}; x.n++; x.in += inn|0; x.out += out|0; }
+function consoAdd(kind, inn, out, ms, first){ const C = consoG(); if(!C) return; const k = CONSO_KINDS[kind] ? kind : "autre", x = C.t[k] = C.t[k] || {n:0, in:0, out:0}; x.n++; x.in += inn|0; x.out += out|0;
+  if(ms>0){ x.ms = (x.ms||0) + Math.round(ms); x.nms = (x.nms||0) + 1; } if(first>0){ x.f = (x.f||0) + Math.round(first); x.nf = (x.nf||0) + 1; } }
 const promptLen = p => typeof p==="string" ? p.length : Array.isArray(p) ? p.reduce((t,m)=>t+String(m && m.content || "").length, 0) : String(p||"").length;
 const METERS = new WeakMap();
 function meterOf(s){ if(METERS.has(s)) return METERS.get(s);
   const prep = o => { const tag = o && o.tag; let o2 = o; if(o && "tag" in o){ o2 = Object.assign({}, o); delete o2.tag; }
     if(o2 && Array.isArray(o2.tools)) o2 = Object.assign({}, o2, {tools:o2.tools.map(t=>Object.assign({}, t, {execute: async i=>{ const C = consoG(); if(C) C.outil++; return t.execute(i); }}))});
     return [tag || "autre", o2]; };
-  const f = async (p, o) => { const [k, o2] = prep(o); const n = promptLen(p) + (o2 && o2.tools ? JSON.stringify(o2.tools.map(t=>({n:t.name, d:t.description, s:t.inputSchema}))).length : 0);
-    const r = await s(p, o2); consoAdd(k, n, String(r && r.text || "").length); return r; };
-  if(typeof s.json==="function") f.json = async (p, o) => { const [k, o2] = prep(o); const r = await s.json(p, o2); let out = 0; try{ out = JSON.stringify(r).length; }catch(e){} consoAdd(k, promptLen(p), out); return r; };
+  const f = async (p, o) => { let [k, o2] = prep(o); const n = promptLen(p) + (o2 && o2.tools ? JSON.stringify(o2.tools.map(t=>({n:t.name, d:t.description, s:t.inputSchema}))).length : 0);
+    /* temps d'attente : jusqu'au premier texte reçu, puis jusqu'à la réponse entière */
+    const t0 = performance.now(); let first = 0;
+    if(o2 && typeof o2.onText==="function"){ const cb = o2.onText; o2 = Object.assign({}, o2, {onText: a => { if(!first && a && a.text) first = performance.now() - t0; return cb(a); }}); }
+    const r = await s(p, o2); consoAdd(k, n, String(r && r.text || "").length, performance.now() - t0, first); return r; };
+  if(typeof s.json==="function") f.json = async (p, o) => { const [k, o2] = prep(o); const t0 = performance.now(); const r = await s.json(p, o2); let out = 0; try{ out = JSON.stringify(r).length; }catch(e){} consoAdd(k, promptLen(p), out, performance.now() - t0); return r; };
   for(const k of Object.keys(s)) if(!(k in f)) f[k] = s[k];
   METERS.set(s, f); return f; }
 function consoView(){ const C = G && G.conso; if(!C || !Object.keys(C.t).length) return `<small class="lede">Aucun appel au maître du jeu compté pour l'instant.</small>`;
   const tok = n => Math.round(n / CHARS_PER_TOKEN).toLocaleString("fr-FR"), rows = Object.entries(C.t).sort((a,b)=>(b[1].in+b[1].out)-(a[1].in+a[1].out)), tot = rows.reduce((t,[,x])=>({n:t.n+x.n, in:t.in+x.in, out:t.out+x.out}), {n:0, in:0, out:0});
-  const nar = C.t.narration; const per = nar && nar.n ? ` ; narration : ${tok(nar.in/nar.n)} tokens envoyés par tour` : "";
-  return `<table class="conso"><tr><th>Appel</th><th>Nombre</th><th>Envoyés</th><th>Reçus</th></tr>${rows.map(([k,x])=>`<tr><td>${esc(CONSO_KINDS[k]||k)}</td><td>${x.n}</td><td>${tok(x.in)}</td><td>${tok(x.out)}</td></tr>`).join("")}<tr><th>Total</th><th>${tot.n}</th><th>${tok(tot.in)}</th><th>${tok(tot.out)}</th></tr></table>
-  <small class="lede">Tokens estimés (${CHARS_PER_TOKEN} caractères par token) depuis le ${new Date(C.depuis).toLocaleDateString("fr-FR")}${per} ; recherches dans la mémoire : ${C.outil}.</small> <button type="button" class="btn sm" data-g="consoreset">Remettre à zéro</button>`; }
+  const nar = C.t.narration, sec = ms => (ms/1000).toLocaleString("fr-FR", {maximumFractionDigits:1}) + " s";
+  const per = nar && nar.n ? ` ; narration : ${tok(nar.in/nar.n)} tokens envoyés par tour${nar.nf ? `, premier mot après ${sec(nar.f/nar.nf)} en moyenne` : ""}` : "";
+  return `<table class="conso"><tr><th>Appel</th><th>Nombre</th><th>Envoyés</th><th>Reçus</th><th>Attente</th></tr>${rows.map(([k,x])=>`<tr><td>${esc(CONSO_KINDS[k]||k)}</td><td>${x.n}</td><td>${tok(x.in)}</td><td>${tok(x.out)}</td><td>${x.nms ? sec(x.ms/x.nms) : "—"}</td></tr>`).join("")}<tr><th>Total</th><th>${tot.n}</th><th>${tok(tot.in)}</th><th>${tok(tot.out)}</th><th></th></tr></table>
+  <small class="lede">Tokens estimés (${CHARS_PER_TOKEN} caractères par token) depuis le ${new Date(C.depuis).toLocaleDateString("fr-FR")}${per} ; recherches dans la mémoire : ${C.outil}. Attente : durée moyenne d'un appel, jusqu'à la réponse entière.</small> <button type="button" class="btn sm" data-g="consoreset">Remettre à zéro</button>`; }
 
 (async()=>{
   try{
@@ -6687,7 +6693,7 @@ function setFill(){ const d = document.getElementById("set-dlg"); if(!d || !G) r
   let t = `<div class="cl-head"><h3 id="set-t">Paramètres</h3><button type="button" class="btn sm" data-g="setclose">Fermer</button></div><div class="cl-body">`;
   t += `<section><h4>Public</h4><div class="chips">${Object.entries(AUD).map(([k,a])=>ch("public", k, a.l, audKey()===k, a.d)).join("")}</div><small class="lede">${esc(AUD[audKey()].d)}. Vaut pour la suite du récit.</small></section>`;
   t += `<section><h4>Poids et encombrement</h4><div class="chips">${ch("enc","off","Désactivé",encMode()==="off")}${ch("enc","std","Standard",encMode()==="std","Recommandé")}${ch("enc","strict","Strict (variante SRD)",encMode()==="strict")}</div><small class="lede">${encMode()==="off" ? "Le poids n'est pas compté." : encMode()==="strict" ? "Variante SRD : encombré au-delà de Force × 2,5 kg (vitesse −3 m), lourdement encombré au-delà de Force × 5 kg (vitesse −6 m, désavantage en Force, Dextérité et Constitution)." : "Encombré au-delà de Force × 5 kg (vitesse −3 m, désavantage en Discrétion), surchargé au-delà de Force × 7,5 kg (vitesse 1,5 m, désavantage en Force, Dextérité et Constitution)."} Impossible de porter plus de Force × 15 kg.</small></section>`;
-  t += `<section><h4>Narration</h4><div class="chips">${ch("tier","quick","Rapide",G.tier==="quick")}${ch("tier","default","Soignée (plus lente)",G.tier==="default")}</div><small class="lede">Rapide : réponses courtes et vives. Soignée : récit plus riche, mais plus lent.</small></section>`;
+  t += `<section><h4>Narration</h4><div class="chips">${ch("tier","quick","Rapide",G.tier==="quick")}${ch("tier","default","Soignée (plus lente)",G.tier==="default")}</div><small class="lede">Rapide : réponses courtes et vives. Soignée : récit plus riche, mais plus lent.</small>${G.tier==="default" ? `<div class="chips" style="margin-top:8px">${ch("effort","high","Réflexion profonde",!EFFORTS.includes(G.effort))}${ch("effort","medium","Moyenne",G.effort==="medium")}${ch("effort","low","Courte",G.effort==="low")}</div><small class="lede">Moins de réflexion : le récit commence plus tôt, au prix de moins de soin. Compare les attentes dans le tableau de consommation.</small>` : ""}</section>`;
   t += `<section><h4>Contexte du maître du jeu</h4><div class="chips">${ch("ctx","econome","Économe",G.ctx!=="complet","Recommandé")}${ch("ctx","complet","Complet",G.ctx==="complet")}</div><small class="lede">Économe : pour une conversation ou une enquête sur place, le MJ reçoit les règles résumées (règles complètes en combat, en voyage, au commerce, au repos, dans les scènes de la Brume et un tour sur quatre). Complet : toutes les règles à chaque tour, plus coûteux.</small></section>`;
   t += `<section><h4>Consommation du maître du jeu</h4>${consoView()}</section>`;
   t += `<section><h4>Taille du texte</h4><div class="chips">${TXT.map(p=>ch("txt", p, p===100 ? "Normale" : p + " %", txtPct()===p)).join("")}</div><small class="lede">Agrandit tout le texte du jeu. Réglage propre à cet appareil, valable pour toutes les parties.</small></section>`;
@@ -6779,9 +6785,17 @@ Réponds UNIQUEMENT avec un objet JSON décrivant l'état à la fin du dernier �
   catch(e){ logJ("sys","Le recalage de la continuité a échoué ; la reprise s'appuie sur les échanges conservés."); }
   busy = false; saveRender(); }
 async function gmSample(sample, prompt, opts){
-  if(G.noTools || gmSample.off) return sample(prompt, opts);
-  try{ return await sample(prompt, Object.assign({}, opts, {tools:[lakeTool()]})); }
-  catch(e){ if(!(e && TOOLS_OFF.includes(e.code))) throw e; gmSample.off = true; return sample(prompt, opts); } }
+  const call = o => effCall(o2 => sample(prompt, o2), o);
+  if(G.noTools || gmSample.off) return call(opts);
+  try{ return await call(Object.assign({}, opts, {tools:[lakeTool()]})); }
+  catch(e){ if(!(e && TOOLS_OFF.includes(e.code))) throw e; gmSample.off = true; return call(opts); } }
+/* Réflexion du modèle soigné (réglage « Réflexion », Paramètres) : « effort » n'est envoyé qu'au modèle soigné ; si le runtime le refuse, il n'est plus envoyé de la session */
+const EFFORTS = ["low","medium"];
+function effOpt(tier, e){ e = e===undefined ? G.effort : e; return tier==="default" && EFFORTS.includes(e) && !effCall.off ? {effort:e} : {}; }
+async function effCall(f, o){ if(effCall.off && o.effort){ o = Object.assign({}, o); delete o.effort; }
+  try{ return await f(o); }
+  catch(e){ if(!o.effort || !(e && e.code==="invalid_request")) throw e;
+    const o2 = Object.assign({}, o); delete o2.effort; const r = await f(o2); effCall.off = true; return r; } }
 /* Seules ces erreurs disent que l'outil de mémoire est inutilisable ici ; une coupure passagère ne le coupe plus pour la session */
 const TOOLS_OFF = ["tools_unavailable","invalid_request","transform_error"];
 function hasCanon(){ return (G.faits||[]).length || (G.notes && Object.keys(G.notes.pnj||{}).length) || (G.memoire && G.memoire.length>40); }
@@ -6806,7 +6820,7 @@ ACTION DU JOUEUR : ${action}
 NARRATION FAUTIVE :
 """${narr.slice(0,4000)}"""
 Réécris cette narration en changeant le moins possible : retire ou remplace seulement ce qui contredit les faits, garde le style, la longueur et la fin ouverte. Réponds UNIQUEMENT avec un objet JSON : {"narration":"…","choix":[{"action":"…","alignement":"…"}]} ("choix" : de nouvelles suggestions seulement si les précédentes reposaient sur la contradiction, sinon []).`;
-  try{ return await sample.json(p, {cache:false, tag:"correction", modelTier:tier||"quick", signal}); }catch(e){ return null; } }
+  try{ return await effCall(o=>sample.json(p, o), Object.assign({cache:false, tag:"correction", modelTier:tier||"quick", signal}, effOpt(tier, G.effort==="low" ? "low" : "medium"))); }catch(e){ return null; } }
 /* sort des pris de la Brume, tenu par la page : il fait foi sur le registre (« que tous croient mort ») et sur les faits anciens */
 function prisCohTxt(){ try{ if(!G.pris) return ""; const P = Object.values(prisG()), L = f => P.filter(f).map(x=>x.nom + (x.b ? ` (${x.b})` : "")).join(", ");
   const a = L(x=>x.e==="perdu"), b = L(x=>x.e==="libere"), c = L(x=>x.e==="pris" || x.e==="lie");
@@ -6964,7 +6978,7 @@ async function mj(action, shown, o={}){
     const lean = o.lean || !!G.combat;
     let text;
     try{ ({text} = lean ? await sample(buildLean(action, o.extra), {cache:false, modelTier:"quick", signal:ctl.signal, onText, tag:"allege"})
-                        : await gmSample(sample, buildPrompt(action, o.extra), {cache:false, modelTier:tier, signal:ctl.signal, onText, tag:"narration"})); }
+                        : await gmSample(sample, buildPrompt(action, o.extra), Object.assign({cache:false, modelTier:tier, signal:ctl.signal, onText, tag:"narration"}, effOpt(tier)))); }
     catch(e){ if(lean || !(e && e.code==="prompt_too_large")) throw e;
       /* demande trop longue : le maître du jeu répond cette fois avec le contexte allégé des combats */
       logJ("sys", "La partie est devenue trop volumineuse pour une demande complète : le maître du jeu répond cette fois avec un contexte allégé."); liveText = "";
@@ -9617,8 +9631,9 @@ document.addEventListener("click", e=>{
     case "wm": { if(G.combat || G.wmChg===false || busy || !WMAST[v]) return; const b = G.build, n = withS(b, ()=>wmCount()), cur = (G.hero.maitrises_armes||[]).map(x=>x.id);
       if(!Array.isArray(b.wm)) b.wm = cur; if(b.wm.includes(v)) b.wm = b.wm.filter(x=>x!==v); else if(b.wm.length<n && withS(b, ()=>wmOpts()).includes(v)) b.wm.push(v); refreshGear(); saveRender(); return; }
     case "hexlearn": G.hexDone = true; luOpen("prep", "occultiste"); return;
-    case "tier": G.tier = v; saveRender(); return;
+    case "tier": G.tier = v; saveRender(); setFill(); return;
     case "ctx": G.ctx = v==="complet" ? "complet" : "econome"; saveRender(); setFill(); return;
+    case "effort": if(EFFORTS.includes(v)) G.effort = v; else delete G.effort; saveRender(); setFill(); return;
     case "consoreset": if(G) G.conso = null; consoG(); saveRender(); setFill(); return;
     case "txt": { LS.set("brumefer.txt", String(+v)); txtApply(); grender(); const b = document.querySelector(`#set-dlg [data-g="txt"][data-v="${+v}"]`); if(b) b.focus(); return; }
     case "enc": G.enc = v==="off" || v==="strict" ? v : "std"; logJ("sys", `Poids et encombrement : ${v==="off" ? "désactivés" : v==="strict" ? "variante stricte du SRD" : "règle standard"}.`); saveRender(); return;

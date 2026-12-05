@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.13 — 2026-12-05
+- Corrections et améliorations : sur un ordinateur portable, le récit et la zone de saisie tiennent ensemble à l'écran ; accents corrects quand la page est ouverte hors de claude.ai.
+
 ## 0.158.12 — 2026-12-05
 - Corrections et améliorations : l'actualisation du carnet ne marque plus comme accompli un objectif en cours ; « Annuler » après un repos ou un achat rend l'état d'avant ; « Arrêter » pendant la vérification du récit n'applique plus la réponse ; objets donnés ou retirés par le maître du jeu mieux pris en compte.
 

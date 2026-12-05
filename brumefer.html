@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Ironhaze's Curse</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -364,11 +365,11 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 .play{min-width:0;display:grid;gap:12px}
 /* écran large : la colonne de jeu occupe au moins la hauteur de l'écran ; la narration garde sa hauteur habituelle et s'allonge dans la place que le dock laisse */
 @media (min-width:901px){.play{display:flex;flex-direction:column;min-height:calc(100vh - 24px);min-height:calc(100dvh - 24px)}.play>.journal{flex:1 0 min(58vh,620px);height:auto}}
-@media (min-width:901px) and (min-height:760px){.play{position:sticky;top:calc(var(--hudH,0px) + 12px);min-height:0;height:calc(100vh - var(--hudH,0px) - 24px);height:calc(100dvh - var(--hudH,0px) - 24px)}.play>.journal{flex:1 1 0;min-height:220px}.play>:not(.journal){flex-shrink:0}}
-/* écran large et assez haut (760 px) : le HUD reste en haut, les colonnes se calent dessous et remplissent l'écran ; la molette ne passe plus d'une colonne à la page (--hudH : hauteur du HUD, posée par grender) */
-@media (min-width:901px) and (min-height:760px){#game .hud{position:sticky;top:0;z-index:5;background:var(--bg)}#game .gside{top:calc(var(--hudH,0px) + 12px);max-height:calc(100vh - var(--hudH,0px) - 24px);max-height:calc(100dvh - var(--hudH,0px) - 24px);overscroll-behavior:contain}#game .journal{overscroll-behavior:contain}}
+@media (min-width:901px) and (min-height:600px){.play{position:sticky;top:calc(var(--hudH,0px) + 12px);min-height:0;height:calc(100vh - var(--hudH,0px) - 24px);height:calc(100dvh - var(--hudH,0px) - 24px)}.play>.journal{flex:1 1 0;min-height:min(220px,25vh)}.play>:not(.journal){flex-shrink:0}}
+/* écran large et assez haut (600 px, soit la fenêtre d'un portable 1366×768) : le HUD reste en haut, les colonnes se calent dessous et remplissent l'écran ; la molette ne passe plus d'une colonne à la page (--hudH : hauteur du HUD, posée par grender) */
+@media (min-width:901px) and (min-height:600px){#game .hud{position:sticky;top:0;z-index:5;background:var(--bg)}#game .gside{top:calc(var(--hudH,0px) + 12px);max-height:calc(100vh - var(--hudH,0px) - 24px);max-height:calc(100dvh - var(--hudH,0px) - 24px);overscroll-behavior:contain}#game .journal{overscroll-behavior:contain}}
 @media (min-width:901px){#game .gside,#game .journal{overscroll-behavior:contain}}@media (min-width:1200px){#game .gnotes{overscroll-behavior:contain}}
-@media (min-width:1200px) and (min-height:760px){#game .gnotes{top:calc(var(--hudH,0px) + 12px);max-height:calc(100vh - var(--hudH,0px) - 24px);max-height:calc(100dvh - var(--hudH,0px) - 24px);overscroll-behavior:contain}}
+@media (min-width:1200px) and (min-height:600px){#game .gnotes{top:calc(var(--hudH,0px) + 12px);max-height:calc(100vh - var(--hudH,0px) - 24px);max-height:calc(100dvh - var(--hudH,0px) - 24px);overscroll-behavior:contain}}
 .journal{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;height:min(58vh,620px);min-height:280px;overflow-y:auto;overflow-anchor:none;display:flex;flex-direction:column;gap:10px}
 .j-mj{font-size:var(--fs-md);line-height:1.62;max-width:58ch}
 .j-mj p{margin:0 0 8px}
@@ -562,7 +563,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.12</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.13</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -978,6 +979,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.13","d":"2026-12-05","items":["Corrections et améliorations : sur un ordinateur portable, le récit et la zone de saisie tiennent ensemble à l'écran ; accents corrects quand la page est ouverte hors de claude.ai."]},
 {"v":"0.158.12","d":"2026-12-05","items":["Corrections et améliorations : l'actualisation du carnet ne marque plus comme accompli un objectif en cours ; « Annuler » après un repos ou un achat rend l'état d'avant ; « Arrêter » pendant la vérification du récit n'applique plus la réponse ; objets donnés ou retirés par le maître du jeu mieux pris en compte."]},
 {"v":"0.158.11","d":"2026-12-05","items":["Corrections et améliorations : demandes au maître du jeu nettement plus courtes, nouveau réglage « Contexte du maître du jeu » (économe ou complet) dans les paramètres."]},
 {"v":"0.158.10","d":"2026-12-05","items":["Corrections et améliorations : compteur de consommation du maître du jeu dans les paramètres, demandes au MJ plus courtes et sans relances coûteuses, règle du temps alignée sur le calendrier."]},
@@ -9088,7 +9090,7 @@ function setView(v){
   window.scrollTo({top: hd ? Math.max(0, hd.getBoundingClientRect().top + scrollY) : 0});
 }
 /* hauteur du HUD, pour caler les colonnes de la partie dessous */
-function shellOn(){ return innerWidth > 900 && innerHeight >= 760; }
+function shellOn(){ return innerWidth > 900 && innerHeight >= 600; }
 function hudH(){ const hd = document.querySelector("#game .hud"); document.documentElement.style.setProperty("--hudH", (hd && shellOn() ? hd.offsetHeight : 0) + "px"); document.documentElement.style.setProperty("--hudM", (hd && phoneOn() ? hd.offsetHeight : 0) + "px"); }
 /* téléphone : HUD, narration et saisie tiennent sur un écran ; les suggestions se replient ; une barre en bas mène à la partie, à la fiche ou au carnet */
 function phoneOn(){ return innerWidth <= 900; }

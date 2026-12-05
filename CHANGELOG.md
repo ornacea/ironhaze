@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.20 — 2026-12-05
+- Corrections et améliorations : une bête apprivoisée au fil du récit devient bien ton compagnon et apparaît sur la fiche.
+
 ## 0.158.19 — 2026-12-05
 - Corrections et améliorations : montée de niveau plus juste (points de vie, seconde classe, annulation), effets temporaires qui prennent fin avec le combat, jets contre la mort conformes aux règles
 

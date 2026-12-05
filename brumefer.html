@@ -80,8 +80,13 @@ section.panel{min-width:0}
 .al-c{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:var(--r);padding:8px 10px;cursor:pointer;font:inherit}
 .al-c small{font-size:.78rem;line-height:1.3;opacity:.8}.al-c.sel{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
 .al-c{border-left:8px solid var(--al,var(--line))}.al-c.sel{border-left-color:var(--al);background:color-mix(in srgb, var(--al) 16%, var(--bg))}
-.al-sw{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--al);box-shadow:0 0 0 1px var(--line);margin-right:6px;vertical-align:-1px}
-@media (max-width:560px){.al-c{padding:6px}.al-c small{font-size:var(--fs-xs)}}
+.al-sw{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--al);box-shadow:0 0 0 1px var(--muted);margin-right:6px;vertical-align:-1px}
+@media (max-width:560px){.al-c{padding:6px}.al-c small{font-size:var(--fs-xs)}.align-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* choix à quota : une fois le compte atteint, les autres options restent lisibles et cliquables (échange ou indication) ; sur téléphone, repliées */
+#panel .full{opacity:.7}.opt-hint{display:block;color:var(--warn);font-size:.85rem;margin:2px 0 4px}.opt-hint:empty{display:none}
+.opt-more{margin-top:6px}.opt-more>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-ui);padding:6px 0;min-height:24px}
+.why-top{display:none;margin:0 0 10px}@media (max-width:900px){.why-top:not(:empty){display:block}}
+@media (max-width:560px){.brand .tagline{display:none}header.top{padding-block:12px 10px;gap:8px}.brand{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}.brand h1{font-size:1.5rem}.top [role=tablist]:not(:has(>button:not([hidden]):not(#nav-forge))){display:none}.top-actions{gap:6px}#forge-actions .btn{padding-block:6px}}
 .wroll{display:inline-flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.wr{display:inline-flex;gap:2px;align-items:center;opacity:.45}.wr.best{opacity:1;font-weight:600}
 .sugg{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.sugg small{width:100%;opacity:.7;font-size:.75rem}.sugg .chip{font-size:.8rem;text-align:left;border-radius:10px;padding:3px 9px}
 .bg-arch{border:1px dashed var(--line);border-radius:var(--r);padding:10px 14px;margin:4px 0 12px}
@@ -556,7 +561,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.1</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.2</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -972,6 +977,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.2","d":"2026-12-05","items":["Corrections et améliorations : forge plus claire et plus courte sur téléphone (choix, blocages, accessibilité)"]},
 {"v":"0.158.1","d":"2026-12-05","items":["Corrections et améliorations : écran de partie plus léger et plus lisible (narration, carnet sur téléphone, accessibilité)"]},
 {"v":"0.158.0","d":"2026-12-04","items":["Corrections et améliorations : réglage de la taille du texte, texte plus lisible, meilleur contraste en thème clair et fenêtres utilisables au clavier."]},
 {"v":"0.157.0","d":"2026-12-04","items":["Corrections et améliorations : extensions de domaine mieux rattachées, niveau des domaines selon leurs biens productifs, sociétés d'associés et partage des rentes."]},
@@ -2427,6 +2433,9 @@ function render(){
   $("panel").innerHTML = (libre ? `<div class="detail io loadbox"><h3>Charger une partie</h3><p class="lede" style="margin:0">L'emplacement ${SLOT} est libre. Charge un fichier de sauvegarde (.txt, téléchargé depuis Sauvegarde dans la partie) ou un fichier de héros pour le reprendre dans cet emplacement. Sinon, forge un nouveau héros ci-dessous.</p><div class="top-actions">${fileBtn("slot", "Charger un fichier .txt dans l'emplacement "+SLOT)}</div></div>` : "")
     + [vRace,vClass,vAbil,vBg,vSkills,vEquip,vSpells,vId,vSheet][S.step]() + (S.step<8?navRow():"");
   autogrow($("panel"));
+  optGroups();
+  /* sur téléphone, ce qui bloque l'étape est rappelé sous le titre (le bouton Continuer est tout en bas) */
+  { const h2 = $("panel").querySelector("h2"); if(h2 && S.step<8) h2.insertAdjacentHTML("afterend", `<p class="why why-top" aria-hidden="true">${esc(why(S.step))}</p>`); }
   $("panel").parentNode.classList.toggle("sheet", S.step===8); /* la fiche montre déjà tout : pas de résumé à côté */
   ledger();
   /* état choisi annoncé aux lecteurs d'écran : boutons à bascule et étape en cours */
@@ -2436,9 +2445,34 @@ function render(){
   { const cu = stp.querySelector(".cur"); if(cu && stp.scrollWidth > stp.clientWidth) stp.scrollLeft += cu.getBoundingClientRect().left - stp.getBoundingClientRect().left - (stp.clientWidth - cu.offsetWidth)/2; }
   focusBack(fk);
 }
+/* choix à quota (2/2, 1/1…) : les options non prises ne sont plus grisées et désactivées. Un clic échange le choix (quota de 1)
+   ou dit comment changer (quota plus grand). Sur téléphone, elles sont repliées sous « Changer de choix ». */
+function optGroups(){ const P = $("panel"); let g = 0;
+  P.querySelectorAll("span.counter.ok").forEach(c=>{ const L = c.parentElement, mem = [];
+    for(let n = L.nextElementSibling; n; n = n.nextElementSibling){ if(n.matches(".chips,.spells") || (n.matches("small.lede") && !n.querySelector(".counter"))) mem.push(n); else break; }
+    const bs = mem.flatMap(m=>m.matches(".chips,.spells") ? [...m.querySelectorAll("button[data-act]")] : []);
+    const keep = b=>b.classList.contains("sel") || b.classList.contains("fix"), rest = bs.filter(b=>!keep(b)), off = rest.filter(b=>b.disabled);
+    const q = +(c.textContent.split("/")[1]); if(!rest.length || !q) return; g++;
+    bs.forEach(b=>b.dataset.qg = g);
+    off.forEach(b=>{ b.disabled = false; b.setAttribute("aria-disabled", "true"); b.classList.add("full"); b.dataset.quota = q; if(q===1) b.title = "Prendre celui-ci à la place"; });
+    if(off.length) L.insertAdjacentHTML("afterend", `<small class="opt-hint" role="status" data-qg="${g}"></small>`);
+    if(typeof phoneOn==="function" && phoneOn()){
+      const kc = document.createElement("div"); kc.className = (mem.some(m=>m.matches(".spells")) ? "spells" : "chips") + " opt-kept"; bs.filter(keep).forEach(b=>kc.appendChild(b));
+      const d = document.createElement("details"); d.className = "opt-more"; d.innerHTML = `<summary>Changer de choix <small>(${rest.length} autre${rest.length>1?"s":""})</small></summary>`;
+      mem[0].before(kc); kc.after(d); mem.forEach(m=>d.appendChild(m)); }
+  }); }
+function quotaClick(el){ const act = el.dataset.act, v = el.dataset.v, q = +el.dataset.quota, g = el.dataset.qg;
+  const find = x=>document.querySelector(`#panel [data-act="${CSS.escape(act)}"][data-v="${CSS.escape(x)}"]`);
+  const sel = [...document.querySelectorAll(`#panel [data-qg="${g}"].sel`)].filter(b=>b.dataset.act===act);
+  if(q===1 && sel.length===1){ const ov = sel[0].dataset.v; sel[0].click();
+    const nb = find(v); if(nb && !nb.disabled && nb.getAttribute("aria-disabled")!=="true") nb.click();
+    if(!(find(v)||{classList:{contains:()=>false}}).classList.contains("sel")){ const ob = find(ov); if(ob && !ob.classList.contains("sel")) ob.click(); }
+    const f = find(v) || find(ov); if(f) try{ f.focus({preventScroll:true}); }catch(e){} return; }
+  const h = document.querySelector(`#panel .opt-hint[data-qg="${g}"]`), nm = ((el.querySelector("b")||el).firstChild||{}).textContent || el.textContent;
+  if(h) h.textContent = `${q} choix déjà faits : retire-en un pour prendre « ${nm.trim()} ».`; }
 function autogrow(root){ (root||document).querySelectorAll("textarea.autogrow").forEach(t=>{ t.style.height="auto"; t.style.height=(t.scrollHeight+2)+"px"; }); }
 window.addEventListener("resize", ()=>{ autogrow(); if(!$("forge").hidden) ledger(); });
-function navRow(){ const w=why(S.step); return `<div class="navrow"><button type="button" class="btn ghost" data-act="prev" ${S.step===0?'disabled style="visibility:hidden"':""}>Retour</button><span class="why">${esc(w)}</span><button type="button" class="btn primary" data-act="next" ${w?"disabled":""}>${S.step===7?"Voir la fiche":"Continuer"}</button></div>`; }
+function navRow(){ const w=why(S.step); return `<div class="navrow"><button type="button" class="btn ghost" data-act="prev" ${S.step===0?'disabled style="visibility:hidden"':""}>Retour</button><span class="why" id="why">${esc(w)}</span><button type="button" class="btn primary" data-act="next" aria-describedby="why" ${w?"disabled":""}>${S.step===7?"Voir la fiche":"Continuer"}</button></div>`; }
 function bonusText(b){ if(Object.keys(b).length===6) return "+1 partout"; return Object.entries(b).map(([k,v])=>ABS[k]+" +"+v).join(", "); }
 
 function vRace(){
@@ -3255,7 +3289,8 @@ function toast(t, act){ const el=$("toast"); el.textContent=t;
   el.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>el.hidden=true, act ? 8000 : 2200); }
 
 document.addEventListener("click",e=>{
-  const el=e.target.closest("[data-act]"); if(!el||el.disabled||el.tagName==="SELECT") return;
+  const el=e.target.closest("[data-act]"); if(el && el.dataset.quota && el.getAttribute("aria-disabled")==="true"){ quotaClick(el); return; }
+  if(!el||el.disabled||el.tagName==="SELECT") return;
   const a=el.dataset.act, v=el.dataset.v; let jump=false;
   switch(a){
     case "goto": S.step=+v; break;
@@ -3353,7 +3388,7 @@ document.addEventListener("input",e=>{
   S[f]=e.target.value; persist(); ledger();
   if(e.target.classList.contains("autogrow")) autogrow(e.target.parentNode);
   if(f==="age"){ const h = $("age-hint"); if(h) h.textContent = ageHintForge(S.race, S.age, S.genre); }
-  if(f==="name"){ const nr=document.querySelector(".navrow"); if(nr){ const w=why(S.step); nr.querySelector(".why").textContent=w; nr.querySelector("[data-act=next]").disabled=!!w; } const st=$("steps"); /* met à jour l'accès à la fiche */ const lim=reach(); st.querySelectorAll(".step").forEach((b,i)=>b.disabled=i>lim); }
+  if(f==="name"){ const nr=document.querySelector(".navrow"); if(nr){ const w=why(S.step); document.querySelectorAll("#panel .why").forEach(x=>x.textContent=w); nr.querySelector("[data-act=next]").disabled=!!w; } const st=$("steps"); /* met à jour l'accès à la fiche */ const lim=reach(); st.querySelectorAll(".step").forEach((b,i)=>b.disabled=i>lim); }
 });
 /* premier rendu de la forge : à la fin du script de la partie, une fois norm, profOf… déclarés */
 </script>

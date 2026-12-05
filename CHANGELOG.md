@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.2 — 2026-12-05
+- Corrections et améliorations : forge plus claire et plus courte sur téléphone (choix, blocages, accessibilité)
+
 ## 0.158.1 — 2026-12-05
 - Corrections et améliorations : écran de partie plus léger et plus lisible (narration, carnet sur téléphone, accessibilité)
 

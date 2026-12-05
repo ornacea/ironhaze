@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.16 — 2026-12-05
+- Corrections et améliorations : chargement des parties plus rapide ; aucune brume ne pèse sur le héros dans un lieu sûr ; code allégé et simplifié.
+
 ## 0.158.15 — 2026-12-05
 - Corrections et améliorations : le maître du jeu reçoit des consignes plus courtes, pour des réponses un peu plus rapides et moins coûteuses.
 

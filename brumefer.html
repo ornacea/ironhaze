@@ -561,7 +561,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.4</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.5</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -977,6 +977,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.5","d":"2026-12-05","items":["Corrections et améliorations : les questions au MJ peuvent mettre à jour la fiche et le carnet ; rangement des objets et profil des armes corrigés"]},
 {"v":"0.158.4","d":"2026-12-05","items":["Corrections et améliorations : la faim du compagnon suit aussi les repas donnés par d'autres personnages"]},
 {"v":"0.158.3","d":"2026-12-05","items":["Corrections et améliorations : la faim du compagnon suit les repas racontés"]},
 {"v":"0.158.2","d":"2026-12-05","items":["Corrections et améliorations : forge plus claire et plus courte sur téléphone (choix, blocages, accessibilité)"]},
@@ -3608,8 +3609,15 @@ const GEAR_AL = [["cuir-cl",/cuir clout/],["matelassee",/armure matelassee|^mate
     ["ecailles",/armure d.ecailles|^ecailles/],["demi-plaque",/demi-plaque/],["cuirasse",/\bcuirasse\b/],["broigne",/\bbroigne\b/],["cotte",/cotte de mailles|^cotte\b/],["clibanion",/\bclibanion\b/],["harnois",/\bharnois\b|armure de plates/]];
 /* armes de W : [id, nom normalisé, regex], compilées au premier usage (W ne change pas) */
 function gearW(){ return gearW._c || (gearW._c = Object.keys(W).map(id=>{ const wn = norm(W[id].n); return [id, wn, new RegExp("(^|[^a-z])"+wn.split(" ").map(x=>reEsc(x)+"[sx]?").join(" ")+"($|[^a-z])")]; })); }
+/* Armes sans nom SRD exact (« Masse cloutée », « Arbalète », « Hache ») : arme SRD la plus proche, seulement si le nom commence par elle */
+const GEAR_WA = [["masse",/^masses?\b/],["morgenstern",/^etoiles? du matin\b/],["fleau",/^fleaux?\b/],["hache-armes",/^haches?\b(?! a deux)/],["epee-longue",/^epees?\b(?! courte| a deux)/],
+  ["arbalete",/^arbaletes?\b(?! de poing)/],["arc-court",/^arcs?\b/],["marteau-guerre",/^marteaux? (d.armes|de combat|de guerre)\b/],["lance",/^lances?\b/],["dague",/^(poignards?|couteaux? de combat)\b/]];
+/* Rangement corrigé par le MJ (question hors jeu) : G.invOvr.cat[nom] = arme|armure|conso|objet ; G.invOvr.w[nom] = arme SRD équivalente */
+const invKey = x => norm(x).replace(/^\d+\s+/,"");
+const invOvr = () => (typeof G!=="undefined" && G && G.invOvr) || null;
 function gearOf(item){ let n = norm(item).replace(/^\d+\s+/,"");
   const bm = n.match(/\+\s?([1-3])\b/); const b = bm ? +bm[1] : 0;
+  { const O = invOvr(); if(O){ const id = O.w && O.w[n]; if(id && W[id]) return {k:"w", id, b}; if(O.cat && O.cat[n] && O.cat[n]!=="arme" && O.cat[n]!=="armure") return null; } }
   if(/\b(sac|bourse|carquois|etui|fourreau|parchemin|potion|manuel|plan|dessin|statuette|figurine|insigne)\b/.test(n)) return null;
   if(/anneau de protection|cape de protection|manteau de protection/.test(n)) return {k:"p", b:b||1};
   if(/\bbouclier\b/.test(n)) return {k:"s", b};
@@ -3617,6 +3625,7 @@ function gearOf(item){ let n = norm(item).replace(/^\d+\s+/,"");
   let best = null;
   for(const [id, wn, re] of gearW()) if(re.test(n) && (!best || wn.length>best.l)) best = {k:"w", id, b, l:wn.length};
   if(!best && /\bfleches?\b|\bcarreaux?\b|\bbilles?\b|\bballes? d.arme/.test(n)) return {k:"m"};
+  if(!best) for(const [id, re] of GEAR_WA) if(re.test(n)) return {k:"w", id, b};
   return best; }
 /* Harmonisation (SRD 5.2) : au plus 3 objets, et jamais deux exemplaires du même objet ; seuls les objets harmonisés donnent leur bonus */
 const HARMO_MAX = 3;
@@ -4118,13 +4127,15 @@ function alignView(){ if(!G.alStart) G.alStart = alCanon(heroAlign()); const {n,
   const prop = G.alPropose && G.alPropose!==cur ? `<div class="al-prop"><small>${c[G.alPropose]||0} de tes ${n} actions sont <b>${esc(G.alPropose)}</b>.</small><div class="row"><button type="button" class="btn sm primary" data-g="aladopt">Devenir ${esc(G.alPropose)}</button><button type="button" class="btn sm ghost" data-g="alkeep">Rester ${esc(cur)}</button></div></div>` : "";
   return `<details class="nsec alsec" data-sk="align"${prop || alBanned() ? " open" : sdOpen("align", false)}><summary>Alignement des actions</summary>
     <div class="alhm-wrap"><div class="alhm" role="img" aria-label="Répartition des alignements de tes actions">${cells}</div></div>${prop}${alBanned() ? `<p class="lede" style="margin:0 0 6px"><small>${esc(alBanned().al)} écarté des actions proposées encore ${alBanned().left} action(s).</small></p>` : ""}</details>`; }
-function invCat(x){ const n = norm(x); if(/\b(billes?|fleches?|carreaux?|aiguilles?)\b|\bballes? d.arme/.test(n) && !/^sac de|carquois vide/.test(n)) return "conso";   /* munitions (billes de fronde, flèches, carreaux, aiguilles) : consommables, même si le nom cite l'arme */
+function invCat(x){ const n = norm(x); { const O = invOvr(), k = invKey(x); if(O && O.w && O.w[k]) return "arme"; if(O && O.cat && O.cat[k]) return O.cat[k]; }
+  if(/\b(billes?|fleches?|carreaux?|aiguilles?)\b|\bballes? d.arme/.test(n) && !/^sac de|carquois vide/.test(n)) return "conso";   /* munitions (billes de fronde, flèches, carreaux, aiguilles) : consommables, même si le nom cite l'arme */
   const g = gearOf(x); if(g && g.k==="w") return "arme"; if(g && (g.k==="a"||g.k==="s"||g.k==="p")) return "armure";
   if(packOf(x)) return "objet";
   if(/\b(potions?|parchemins?|rations?|torches?|huiles?|antidotes?|fleches?|carreaux?|billes?|flasques?|eau benite)\b/.test(n) && !/^sac de/.test(n)) return "conso";   /* mots entiers : « billet » n'est pas une bille */
   if(/\(outil\)|\boutils?\b|pied-de-biche|pitons?\b/.test(n)) return "objet";
-  if(/armure|bouclier|cotte|ecailles|harnois|clibanion|demi-plaque|broigne|cuir/.test(n) && !/sac|bourse/.test(n)) return "armure";
-  if(Object.values(W).some(w=>norm(w.n)===n) || (G.hero.attaques||[]).some(a=>norm(a.n)===n) || /epee|hache|dague|arc|arbalete|masse|lance|marteau|baton|cimeterre|rapiere|fleau|gourdin|serpe|fronde|hallebarde|pic|trident|morgenstern|javeline|hachette/.test(n)) return "arme";
+  if((/(^|[^a-z])(armures?|boucliers?|cottes?|ecailles|harnois|clibanion|demi-plaque|broigne)($|[^a-z])/.test(n) || /^cuir\b/.test(n)) && !/sac|bourse/.test(n)) return "armure";
+  /* mots entiers : « balance » n'est pas une lance, « sceau » n'est pas une arme */
+  if(Object.values(W).some(w=>norm(w.n)===n) || (G.hero.attaques||[]).some(a=>norm(a.n)===n) || /(^|[^a-z])(epees?|haches?|dagues?|arcs?|arbaletes?|masses?|lances?|marteaux?|batons?|cimeterres?|rapieres?|fleaux?|gourdins?|serpes?|frondes?|hallebardes?|pics?|tridents?|morgensterns?|javelines?|hachettes?)($|[^a-z])/.test(n)) return "arme";
   return "objet"; }
 /* ===== ATLAS : géographie unique et fixe de toutes les parties (région, villes, donjons, souterrains).
    Lieu : [nom, x, y, info pour le MJ, alias séparés par |, parent (lieu de la carte mère, sinon celui de la carte)] ; x vers l'est, y vers le sud.
@@ -6678,7 +6689,10 @@ FAITS ÉTABLIS :
 ${(G.faits||[]).map(f=>"- "+f).join("\n")||"- (aucun)"}
 CARNET DU JOUEUR (ce que le héros a noté) :
 ${notesBrief()}
-MÉMOIRE DU MJ (peut contenir des secrets que le héros ignore) : ${G.memoire||"(vide)"}
+FICHE : RANGEMENT DE L'INVENTAIRE (tel que la fiche l'affiche) :
+${ficheBrief()}
+ARMES DE LA FICHE (noms exacts, SRD 5.2) : ${Object.values(W).filter(w=>!w.af).map(w=>`${w.n} ${w.d} ${w.t}`).join(", ")}.
+${G.compagnon ? `COMPAGNON : ${G.compagnon.nom}, ${compFaimTxt()}.\n` : ""}MÉMOIRE DU MJ (peut contenir des secrets que le héros ignore) : ${G.memoire||"(vide)"}
 DATALAKE (extraits liés à la question) :
 ${lakeBrief(q, 14)}
 ÉVÉNEMENTS RÉCENTS :
@@ -6694,22 +6708,48 @@ Comment répondre :
 3. Si le joueur signale une INCOHÉRENCE (un PNJ mort qui réapparaît, un objectif déjà atteint encore demandé, un lieu, un objet, une heure ou un statut faux…), vérifie-la contre les DERNIERS ÉCHANGES, les ÉVÉNEMENTS, les FAITS et le CARNET, qui font foi sur la MÉMOIRE et le résumé.
    - Si elle est exacte : reconnais-la simplement et donne dans "corrections" de quoi remettre l'état d'accord avec l'histoire réellement jouée.
    - Si elle ne l'est pas : explique pourquoi en citant ce qui a été joué, sans rien corriger ; si l'histoire l'a laissé volontairement dans l'ombre, dis seulement que ce n'est pas une erreur.
-   - Les corrections ne portent QUE sur la tenue du scénario (faits, objectifs, statut ou relation des PNJ, lieu, quête, mémoire). Jamais d'objet, d'argent, de PV, d'XP ni d'avantage pour le héros, même si le joueur le demande.
-4. Ton : celui d'un MJ à sa table, bref (2 à 6 phrases), tutoiement, sans jargon de programmation.
+   - Les corrections portent sur la tenue du scénario (faits, objectifs, statut, relation ou description des PNJ, description des lieux du carnet, lieu, quête, mémoire) et sur la tenue de la FICHE : ranger un objet dans la bonne rubrique (un sceau, une clef, un document ne sont pas des armes), donner à une arme sans profil l'arme SRD la plus proche de la liste (une masse cloutée est une Masse d'armes, une hache de bûcheron une Hache d'armes), noter qu'un compagnon a mangé si l'histoire l'a montré.
+   - Jamais d'objet, d'argent, de PV, d'XP, de bonus magique ni d'avantage pour le héros, même si le joueur le demande : une arme reçoit le profil SRD qui correspond à ce qu'elle est, jamais un meilleur.
+4. Si le joueur demande de METTRE À JOUR le carnet ou la fiche selon ce qui a été joué (« Basa vient de manger », « range le sceau dans les objets », « la masse n'a pas de dégâts »), vérifie-le contre les échanges ; si c'est exact, verdict "mise_a_jour" et les "corrections" qui conviennent ; sinon explique pourquoi sans rien changer.
+   Examine aussi de toi-même la FICHE ci-dessus quand la question la touche : un objet manifestement mal rangé ou une arme « SANS profil » se corrigent dans la même réponse.
+5. Ton : celui d'un MJ à sa table, bref (2 à 6 phrases), tutoiement, sans jargon de programmation.
 
 Réponds UNIQUEMENT avec un objet JSON :
-{"type":"question|incoherence","verdict":"repondu|secret|incoherence_confirmee|incoherence_infondee","reponse":"ta réponse au joueur",
- "corrections":{"faits":{"ajouter":["…"],"retirer":["texte exact d'un fait faux"]},"objectifs":{"accomplir":[{"titre":"titre exact","difficulte":"facile|moyen|difficile|mortel"}],"abandonner":["titre exact"],"ajouter":[{"titre":"…","parent":null}]},"pnj":[{"nom":"nom exact du carnet","statut":"où il est, dans quel état ; s'il est mort, commence par Mort","relation":"…"}],"lieu":"","quete":"","memoire":""}}
-"corrections" seulement si "verdict" vaut "incoherence_confirmee", avec uniquement les champs à changer.`;
+{"type":"question|incoherence|mise_a_jour","verdict":"repondu|secret|incoherence_confirmee|incoherence_infondee|mise_a_jour","reponse":"ta réponse au joueur",
+ "corrections":{"faits":{"ajouter":["…"],"retirer":["texte exact d'un fait faux"]},"objectifs":{"accomplir":[{"titre":"titre exact","difficulte":"facile|moyen|difficile|mortel"}],"abandonner":["titre exact"],"ajouter":[{"titre":"…","parent":null}]},"pnj":[{"nom":"nom exact du carnet","statut":"où il est, dans quel état ; s'il est mort, commence par Mort","relation":"…","info":"description corrigée"}],"lieux":[{"nom":"nom exact du carnet","info":"description corrigée"}],"lieu":"","quete":"","memoire":"",
+  "fiche":{"ranger":[{"objet":"nom exact de l'inventaire","dans":"armes|armures|consommables|objets"}],"armes":[{"objet":"nom exact de l'inventaire","comme":"nom exact d'une arme de la liste"}],"compagnon_mange":false}}}
+"corrections" seulement si "verdict" vaut "incoherence_confirmee" ou "mise_a_jour", avec uniquement les champs à changer.`;
   try{ const o = await sample.json(p, {cache:false, modelTier:G.tier||"quick", signal:ctl.signal}) || {};
     const rep = String(o.reponse||"").trim() || "Le maître du jeu n'a rien à ajouter là-dessus.";
-    const fix = o.verdict==="incoherence_confirmee" ? askFix(o.corrections) : [];
-    logJ("r", fmtNarr(rep) + (fix.length ? `<div class="qfix"><b>Corrigé :</b> ${fix.map(esc).join(" ; ")}.</div>` : o.verdict==="incoherence_confirmee" ? `<div class="qfix">Rien à changer dans le carnet : la suite de l'histoire en tiendra compte.</div>` : ""));
+    const fixV = o.verdict==="incoherence_confirmee" || o.verdict==="mise_a_jour", fix = fixV ? askFix(o.corrections) : [];
+    logJ("r", fmtNarr(rep) + (fix.length ? `<div class="qfix"><b>${o.verdict==="mise_a_jour" ? "Mis à jour" : "Corrigé"} :</b> ${fix.map(esc).join(" ; ")}.</div>` : fixV ? `<div class="qfix">Rien à changer dans le carnet ni sur la fiche : la suite de l'histoire en tiendra compte.</div>` : ""));
     G.qa = (G.qa||[]).concat({q:q.slice(0,300), r:rep.slice(0,500)}).slice(-6);
-    if(o.verdict==="incoherence_confirmee") G.qaFix = (G.qaFix||[]).concat(rep.slice(0,300)).slice(-3);
+    if(fixV) G.qaFix = (G.qaFix||[]).concat(rep.slice(0,300)).slice(-3);
     askMode = false;
   }catch(e){ logJ("sys", e && e.code==="cancelled" ? "Question interrompue." : e && e.code==="rate_limited" ? "Trop de demandes pour l'instant : patiente un peu puis repose ta question." : "Le maître du jeu n'a pas pu répondre (erreur de connexion). Repose ta question."); }
   finally{ busy = false; liveText = ""; saveRender(); } }
+/* Fiche vue par le MJ hors jeu : rubrique de chaque objet et profil des armes, pour qu'il repère et corrige un mauvais rangement */
+const INV_RUB = {arme:"armes", armure:"armures", conso:"consommables", objet:"objets"};
+function ficheBrief(){ const seen = new Set(), rows = [];
+  (G.inv||[]).forEach(x=>{ const k = String(x).trim(); if(!k || seen.has(k)) return; seen.add(k); const c = invCat(k), g = gearOf(k);
+    rows.push(`- ${k} : ${INV_RUB[c]}${c==="arme" ? (g && g.k==="w" ? ` (profil ${W[g.id].n}, ${W[g.id].d} ${W[g.id].t})` : " (SANS profil d'arme : ni bonus ni dégâts sur la fiche)") : ""}`); });
+  return rows.join("\n") || "- (inventaire vide)"; }
+function compFaimTxt(){ const st = compState(); return ["nourri","a faim","affamé"][st.faim] + (G.clock!=null ? `, dernier repas il y a ${durTxt(st.h*60)}` : ""); }
+function invFind(nom){ const k = invKey(nom); if(!k) return null; return (G.inv||[]).find(x=>invKey(x)===k) || null; }
+function ficheFix(f){ if(!f || typeof f!=="object") return []; const out = [], O = G.invOvr = G.invOvr || {cat:{}, w:{}}; O.cat = O.cat || {}; O.w = O.w || {};
+  const RUB = {armes:"arme", arme:"arme", armures:"armure", armure:"armure", consommables:"conso", consommable:"conso", conso:"conso", objets:"objet", objet:"objet"}; let gear = false;
+  asArr(f.armes).forEach(a=>{ if(!a || !a.objet || !a.comme) return; const it = invFind(a.objet); if(!it) return; const k = invKey(it), g = gearOf(it);
+    if(g && g.k==="w" && !O.w[k]) return;   /* une arme déjà reconnue garde son profil */
+    const c = norm(a.comme), id = Object.keys(W).find(i=>i===c || norm(W[i].n)===c) || Object.keys(W).find(i=>norm(W[i].n).startsWith(c) || c.startsWith(norm(W[i].n)));
+    if(!id || (W[id].af && !/mousquet|pistolet|arme a feu/.test(k)) || O.w[k]===id) return;
+    O.w[k] = id; delete O.cat[k]; gear = true; out.push(`${String(it).replace(/^\d+\s+/,"")} : profil ${W[id].n} (${W[id].d} ${W[id].t})`); });
+  asArr(f.ranger).forEach(r=>{ if(!r || !r.objet) return; const it = invFind(r.objet), cat = RUB[norm(r.dans||"")]; if(!it || !cat) return; const k = invKey(it);
+    if(cat==="arme" && O.w[k]) return; if(invCat(it)===cat) return;
+    if(cat!=="arme" && O.w[k]) delete O.w[k];
+    O.cat[k] = cat; gear = true; out.push(`${String(it).replace(/^\d+\s+/,"")} rangé dans les ${INV_RUB[cat]}`); });
+  if(gear) refreshGear();
+  if(f.compagnon_mange===true && G.compagnon && G.clock!=null && compState().faim){ G.compagnon.mange = G.clock; out.push(`${G.compagnon.nom} : nourri`); }
+  return out; }
 function askFix(c){ if(!c || typeof c!=="object") return []; const out = [], N = notesG();
   const f = c.faits && typeof c.faits==="object" ? c.faits : {};
   const ret = (asArr(f.retirer)).filter(x=>(G.faits||[]).some(y=>nk(y)===nk(x) || (nk(x).length>12 && nk(y).includes(nk(x)))));
@@ -6720,8 +6760,12 @@ function askFix(c){ if(!c || typeof c!=="object") return []; const out = [], N =
   const gone = (asArr(ob.abandonner)).map(x=>{ const o = objFind(x); return o && o.e==="actif" && objClose(o, "abandonne") ? o.t : null; }).filter(Boolean);
   let nAdd = 0; (asArr(ob.ajouter)).forEach(x=>{ nAdd += objAdd(x, true); });
   if(done.length) out.push(`objectif atteint : ${done.join(" ; ")}`); if(gone.length) out.push(`objectif sans objet : ${gone.join(" ; ")}`); if(nAdd) out.push(`${nAdd} objectif${nAdd>1?"s":""} ajouté${nAdd>1?"s":""}`);
-  const pn = (asArr(c.pnj)).filter(p=>p && p.nom && N.pnj[nk(p.nom)] && (p.statut || p.relation));
-  if(pn.length){ applyNotes({notes:{pnj:pn.map(p=>({nom:N.pnj[nk(p.nom)].nom, statut:p.statut||"", relation:p.relation||""}))}}, true); out.push(pn.map(p=>`${N.pnj[nk(p.nom)].nom}${p.statut?" : "+String(p.statut).slice(0,80):""}`).join(" ; ")); }
+  const pn = (asArr(c.pnj)).filter(p=>p && p.nom && N.pnj[nk(p.nom)] && (p.statut || p.relation || p.info));
+  if(pn.length){ applyNotes({notes:{pnj:pn.map(p=>({nom:N.pnj[nk(p.nom)].nom, statut:p.statut||"", relation:p.relation||"", info:p.info||""}))}}, true); out.push(pn.map(p=>`${N.pnj[nk(p.nom)].nom}${p.statut?" : "+String(p.statut).slice(0,80):p.info?" : fiche du carnet":""}`).join(" ; ")); }
+  const li = (asArr(c.lieux)).filter(l=>l && l.nom && l.info && N.lieux[nk(l.nom)]);
+  li.forEach(l=>{ const o = N.lieux[nk(l.nom)]; o.info = String(l.info).slice(0,200); markNew(N, "l:"+nk(l.nom)); });
+  if(li.length) out.push(`carnet, lieu${li.length>1?"x":""} : ${li.map(l=>N.lieux[nk(l.nom)].nom).join(", ")}`);
+  out.push(...ficheFix(c.fiche));
   if(c.lieu && String(c.lieu).trim() && String(c.lieu)!==G.lieu){ G.lieu = String(c.lieu).slice(0,120); try{ atlHere(G.lieu); atlSync(); }catch(e){} out.push(`lieu : ${G.lieu}`); }
   if(c.quete && String(c.quete).trim() && String(c.quete)!==G.quete){ G.quete = String(c.quete).slice(0,300); out.push("quête mise à jour"); }
   if(c.memoire && String(c.memoire).trim().length>40){ G.memoire = String(c.memoire).slice(0,2200); out.push("mémoire du MJ recalée"); }
@@ -8964,8 +9008,8 @@ function dock(){
   const rest = (G.reposOk||[]).filter(k=>!restBlock(k)).map(k=>`<button type="button" class="btn sm rest" data-g="dorest" data-v="${k}" title="${restTip[k]}">${restLbl[k]}</button>`).join("");
   const mc = shopMerchant();
   const shopBtn = mc ? `<button type="button" class="btn sm shop-open" data-g="shopopen">Commercer avec ${esc(mc.nom)}</button>` : "";
-  return (shopBtn?`<div class="row" style="margin-bottom:8px">${shopBtn}</div>`:"") + townRow() + `${ch ? (phoneOn() ? `<details class="sugg"${sugOpen?" open":""}><summary>Suggestions <small>${choixList().length}</small></summary><div class="chips">${ch}</div></details>` : `<div class="chips">${ch}</div>`) : ""}${askMode ? `<div class="field"><label for="g-act">Question au MJ (hors jeu : l'histoire n'avance pas)</label><div class="compose"><textarea id="g-act" class="autogrow" rows="1" placeholder="Une règle, un rappel, une incohérence à signaler…"></textarea><button type="button" class="btn primary" data-g="ask">Demander</button></div></div><div class="row"><button type="button" class="btn sm ghost" data-g="askoff">← Revenir à l'action</button></div>`
-  : `<div class="field"><label for="g-act" class="sr-only">Que fais-tu ?</label><div class="compose"><textarea id="g-act" class="autogrow" rows="1" placeholder="${phoneOn() ? "Que fais-tu ?" : "Que fais-tu ? Ex. : « Je parle au tavernier. »"}"></textarea><button type="button" class="btn primary" data-g="send">Agir</button></div></div><div class="row"><span class="row">${rest}${G.journal.some(x=>x.k==="joueur")?`<button type="button" class="btn sm ghost" data-g="undo" title="Revenir avant ta dernière action ; le MJ reprend ensuite l'histoire de façon cohérente">${undoArmed?"Confirmer l'annulation":"↶ Annuler<span class=\"xl\"> ma dernière action</span>"}</button>`:""}<button type="button" class="btn sm ghost" data-g="askon" title="Poser une question hors jeu : règle, rappel, ou incohérence à faire corriger">? Question<span class="xl"> au MJ</span></button></span></div>`}`;
+  return (shopBtn?`<div class="row" style="margin-bottom:8px">${shopBtn}</div>`:"") + townRow() + `${ch ? (phoneOn() ? `<details class="sugg"${sugOpen?" open":""}><summary>Suggestions <small>${choixList().length}</small></summary><div class="chips">${ch}</div></details>` : `<div class="chips">${ch}</div>`) : ""}${askMode ? `<div class="field"><label for="g-act">Question au MJ (hors jeu : l'histoire n'avance pas)</label><div class="compose"><textarea id="g-act" class="autogrow" rows="1" placeholder="Une règle, un rappel, une incohérence, la fiche ou le carnet à mettre à jour…"></textarea><button type="button" class="btn primary" data-g="ask">Demander</button></div></div><div class="row"><button type="button" class="btn sm ghost" data-g="askoff">← Revenir à l'action</button></div>`
+  : `<div class="field"><label for="g-act" class="sr-only">Que fais-tu ?</label><div class="compose"><textarea id="g-act" class="autogrow" rows="1" placeholder="${phoneOn() ? "Que fais-tu ?" : "Que fais-tu ? Ex. : « Je parle au tavernier. »"}"></textarea><button type="button" class="btn primary" data-g="send">Agir</button></div></div><div class="row"><span class="row">${rest}${G.journal.some(x=>x.k==="joueur")?`<button type="button" class="btn sm ghost" data-g="undo" title="Revenir avant ta dernière action ; le MJ reprend ensuite l'histoire de façon cohérente">${undoArmed?"Confirmer l'annulation":"↶ Annuler<span class=\"xl\"> ma dernière action</span>"}</button>`:""}<button type="button" class="btn sm ghost" data-g="askon" title="Poser une question hors jeu : règle, rappel, incohérence à faire corriger, fiche ou carnet à mettre à jour">? Question<span class="xl"> au MJ</span></button></span></div>`}`;
 }
 /* ===================== Commerce ===================== */
 const SHOP_RE = /armurier|forgeron|forge|marchand|boutique|echoppe|apothicaire|alchimiste|colporteur|herboriste|bazar|comptoir|marche/;
@@ -9209,7 +9253,7 @@ function combatDock(){
    ${spells?`<div class="row"><b>Sorts :</b>${spells}</div>`:""}
    ${bon.length?`<div class="row"><b>Action bonus :</b>${bon.join("")}</div>`:""}
    <div class="row"><b>Autre :</b>${act.join("")}</div>
-   <div class="row"><input type="text" id="g-q" placeholder="Question au MJ (hors jeu) : règle, rappel, incohérence…" style="flex:1 1 220px"><button type="button" class="btn sm ghost" data-g="askc">Demander</button></div>
+   <div class="row"><input type="text" id="g-q" placeholder="Question au MJ (hors jeu) : règle, rappel, incohérence, fiche à mettre à jour…" style="flex:1 1 220px"><button type="button" class="btn sm ghost" data-g="askc">Demander</button></div>
    <div class="row"><input type="text" id="g-free" placeholder="Autre action : fuir, parlementer, renverser une table…" style="flex:1 1 220px"><button type="button" class="btn sm" data-g="free" ${AA?"disabled":""}>Tenter</button></div>
    <div class="row" style="justify-content:space-between"><span class="lede" style="margin:0">${noAtk?"Action utilisée.":c.atkLeft>0?"Attaques en cours.":"Action disponible."} ${B?"Action bonus utilisée.":"Action bonus disponible."}</span><button type="button" class="btn primary" data-g="end">Fin du tour</button></div>`;
 }

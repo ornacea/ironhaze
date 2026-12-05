@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.5 — 2026-12-05
+- Corrections et améliorations : les questions au MJ peuvent mettre à jour la fiche et le carnet ; rangement des objets et profil des armes corrigés
+
 ## 0.158.4 — 2026-12-05
 - Corrections et améliorations : la faim du compagnon suit aussi les repas donnés par d'autres personnages
 

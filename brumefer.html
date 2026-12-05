@@ -562,7 +562,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.11</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.12</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -978,6 +978,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.12","d":"2026-12-05","items":["Corrections et améliorations : l'actualisation du carnet ne marque plus comme accompli un objectif en cours ; « Annuler » après un repos ou un achat rend l'état d'avant ; « Arrêter » pendant la vérification du récit n'applique plus la réponse ; objets donnés ou retirés par le maître du jeu mieux pris en compte."]},
 {"v":"0.158.11","d":"2026-12-05","items":["Corrections et améliorations : demandes au maître du jeu nettement plus courtes, nouveau réglage « Contexte du maître du jeu » (économe ou complet) dans les paramètres."]},
 {"v":"0.158.10","d":"2026-12-05","items":["Corrections et améliorations : compteur de consommation du maître du jeu dans les paramètres, demandes au MJ plus courtes et sans relances coûteuses, règle du temps alignée sur le calendrier."]},
 {"v":"0.158.9","d":"2026-12-05","items":["Corrections et améliorations : chaque sort utilise la bonne caractéristique de sauvegarde, et les soins de groupe soignent aussi les alliés et le compagnon."]},
@@ -5600,7 +5601,9 @@ Dans le doute, n'y mets rien. Réponds UNIQUEMENT en JSON : {"accomplis":[{"titr
     return n; }catch(e){ if(first) G.objSweep = 0; return 0; } }
 function objSetActive(list){ if(!Array.isArray(list) || !list.length) return 0; let n = 0; const keep = new Set();
   list.forEach(x=>{ n += objAdd(x, true); objSplit(typeof x==="object"&&x ? (x.titre||x.t) : x).forEach(p=>{ const o = objFind(p); if(o) keep.add(o); }); });
-  objG().filter(o=>o.e==="actif" && !keep.has(o)).forEach(o=>{ o.e = "fait"; n++; }); return n; }
+  /* Absent de la liste ne veut pas dire accompli : l'objectif est mis de côté (repris avec ↺), sans XP ; une délivrance de pris ne se ferme jamais ainsi */
+  let stamp = Date.now();   /* une date par objectif : ↺ n'en reprend qu'un à la fois */
+  objG().filter(o=>o.e==="actif" && !o.pris && !keep.has(o)).forEach(o=>{ o.e = "abandonne"; o.ab = stamp++; lakeEvent(`Objectif mis de côté : ${o.t}`); n++; }); return n; }
 /* Ordre scénaristique : un objectif se place au moment où l'histoire l'a fait naître.
    Pour les anciens objectifs sans date, on cherche le premier événement du datalake qui en parle. */
 function objBorn(o){ const L = lakeG(); let tk = lkToks(o.t); if(tk.length>1) tk = tk.slice(1);
@@ -6287,7 +6290,7 @@ window.enterGame = function(btn){
   const ch = character(); const build = JSON.parse(JSON.stringify(Object.assign({}, S, {lvl:1, step:8})));
   const res = {}; ch.ressources.forEach(r=>res[r.nom] = {max:r.max, val:r.max, recup:r.recup});
   const slots = {}; if(ch.sorts) for(const k in ch.sorts.emplacements) slots[k] = {max:ch.sorts.emplacements[k], val:ch.sorts.emplacements[k]};
-  G = {v:2, alignCM:true, payFix:true, lvl1Fixed:true, build, build0:JSON.parse(JSON.stringify(build)), hero:ch, cls:S.cls, race:S.race, niveau:1, xp:0, pv:ch.pv.max, pvmax:ch.pv.max, pvtemp:0, dv:1, ca:ch.ca,
+  G = {v:2, alignCM:true, payFix:true, lvl1Fixed:true, m1553:1, build, build0:JSON.parse(JSON.stringify(build)), hero:ch, cls:S.cls, race:S.race, niveau:1, xp:0, pv:ch.pv.max, pvmax:ch.pv.max, pvtemp:0, dv:1, ca:ch.ca,
        res, slots, inv:[...ch.equipement, "Potion de soins"], cu:ch.cu, buffs:{}, used:{}, mort:{s:0,f:0}, statut:"ok",
        lieu:"La route de Brumefer", quete:"Rejoindre Brumefer", memoire:"", journal:[], hist:[], test:null, combat:null, choix:[], reposOk:[], tier:"quick", fin:false};
   try{ refreshGear(); }catch(e){ console.error(e); }   /* armure et bouclier marqués « portés » dès la première scène */
@@ -6722,8 +6725,11 @@ function lrRestore(){ const p = G && G.lrSave; if(!p || busy) return false; cons
   uiReset(); logJ("sys", `↺ ${esc(G.hero.nom)} reprend au dernier repos long${lbl ? " (" + esc(lbl) + ")" : ""} : ce qui a suivi n'a pas eu lieu.`); saveRender();
   mj("[REPRISE] La partie reprend à la fin du dernier repos long du héros ; tout ce qui a suivi n'a jamais eu lieu (n'y fais aucune allusion). Raconte brièvement son réveil, reposé, là où il a dormi, et propose des choix.", null);
   return true; }
-function snapPush(){ try{ const c = JSON.parse(JSON.stringify(Object.assign({}, G, {snaps:undefined, journal:undefined, lake:undefined, lrSave:undefined})));
-  c._j = G.jSeq||0; c._l = G.lake ? (G.lake.tot||0) : null; if(c.notes) delete c.notes.neufAt;
+/* Instantané de l'état courant, pour « Annuler ». Un repos ou un échange que la page applique avant d'appeler le MJ le prend d'abord
+   et le passe à mj() (option snap) : Annuler revient alors avant le repos ou l'échange. */
+function snapCopy(){ try{ const c = JSON.parse(JSON.stringify(Object.assign({}, G, {snaps:undefined, journal:undefined, lake:undefined, lrSave:undefined, retry:undefined})));
+  c._j = G.jSeq||0; c._l = G.lake ? (G.lake.tot||0) : null; if(c.notes) delete c.notes.neufAt; return c; }catch(e){ return null; } }
+function snapPush(c0){ try{ const c = c0 || snapCopy(); if(!c) return;
   const S = (G.snaps||[]).map(x=>{ if(x.journal){ x._j = (x.journal[x.journal.length-1]||{}).i||0; delete x.journal; } if(x.lake){ x._l = x.lake.tot; delete x.lake; } return x; }), p = S[S.length-1];
   /* l'instantané précédent ne garde que les échanges absents du nouveau ; undoLast le rebâtit */
   if(p && Array.isArray(p.hist)){ const H = p.hist, C = c.hist||[], eq = (a,b)=>!!a && !!b && a.j===b.j && a.m===b.m; let k = 0; while(k<H.length && !H.slice(k).every((x,i)=>eq(x, C[i]))) k++; p._hd = H.slice(0,k); p._hn = H.length; delete p.hist; }
@@ -6934,7 +6940,7 @@ async function mj(action, shown, o={}){
   /* Tour atomique : si le maître du jeu ne répond pas, la partie revient exactement à l'état d'avant l'action */
   const g0 = G, o0 = o, pre = JSON.stringify(Object.assign({}, G, {journal:undefined, lake:undefined, snaps:undefined, retry:undefined})), j0 = (G.journal||[]).slice(), sn0 = JSON.stringify(G.snaps||[]), lk0 = G.lake ? (G.lake.ev||[]).length : -1;
   let done = false; G.retry = null;
-  if(shown){ snapPush(); logJ("joueur", esc(shown)); G.nAct = (G.nAct||0) + 1; }
+  if(shown){ snapPush(o.snap); logJ("joueur", esc(shown)); G.nAct = (G.nAct||0) + 1; }
   const trackFree = !!(o.track && !o.al && !G.combat);
   if(o.track && o.al) alRecord(alCanon(o.al));
   if(trackFree) o = Object.assign({}, o, {extra:[o.extra, ALQ].filter(Boolean).join("\n")});
@@ -6981,6 +6987,8 @@ async function mj(action, shown, o={}){
     { const gh = narr && !ctl.signal.aborted ? compGhost(narr) : null;
       if(gh){ const fx = await fixNarr(sample, action, narr, `${gh.nom} (${String(gh.esp).toLowerCase()}) n'accompagne plus le héros : ${gh.why}${gh.d ? " le " + gh.d : ""}. Retire-le entièrement du récit : aucune présence, aucune action, aucun regard, aucune mention dans une liste ou un registre ; tout au plus un souvenir du héros.`, ctl.signal);
         if(fx && fx.narration && String(fx.narration).trim().length>40){ narr = String(fx.narration).trim(); logJ("sys", `Récit corrigé : ${esc(gh.nom)} n'est plus avec toi.`); } } }
+    /* « Arrêter » pendant une vérification ou une correction : rien de la réponse n'est appliqué */
+    if(ctl && ctl.signal.aborted) throw {code:"cancelled"};
     done = true;
     narr = dedupNarr(narr); try{ narr = genreFix(narr); }catch(e){}
     if(narr){ logJ("mj", fmtNarr(narr)); if(G.qaFix && G.qaFix.length && (G.qaN = (G.qaN||0)+1) >= 3){ G.qaFix = []; G.qaN = 0; } }
@@ -7001,7 +7009,7 @@ async function mj(action, shown, o={}){
     else { mjRollback(g0, pre, j0, sn0, lk0);
       const again = !["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed","session_expired","refused","empty_completion","invalid_request","transform_error"].includes(c);
       if(again) G.retry = {action:String(action), shown: shown || null, o: Object.assign({}, o0, renc ? {renc} : {})};
-      const back = shown ? " Ta partie est revenue juste avant ton action." : "";
+      const back = !shown ? "" : o0.snap ? " Ce que la page avait déjà appliqué (repos ou échange) est conservé ; « Annuler » le défait." : " Ta partie est revenue juste avant ton action.";
       const msg = {cancelled:"Narration interrompue." + back,
         not_granted:"Claude n'a pas été autorisé pour cette page : le maître du jeu reste muet. Recharge la page pour qu'on te le redemande.",
         sampling_disabled:"Claude n'est pas disponible pour ce compte.",
@@ -7622,15 +7630,17 @@ function applyMeta(m, said){
       if(again){ logJ("sys", `Somme déjà versée à l'échange précédent (${money(d)}) : rien de plus.`); d = 0; } else G.lastGain = {cu:d, n:G.nAct||0}; }
     if(d>0) d = gainCap(d);
     if(d){ if(d<0 && -d>G.cu){ logJ("sys", `Pas assez d'argent : il manque ${money(-d-G.cu)}. Rien n'est payé.`); d = 0; } if(d){ G.cu += d; logJ("sys", `${d>0?"+":"−"} ${money(Math.abs(d))} (bourse : ${money(G.cu)})`); } } }
-  if((ef.retirer||[]).length || (ef.ajouter||[]).length){ G.invNew = []; G.invLost = []; }
+  /* le MJ envoie parfois un objet seul au lieu d'une liste */
+  const one = x => Array.isArray(x) ? x : (x!=null && x!=="" ? [x] : []); ef.retirer = one(ef.retirer); ef.ajouter = one(ef.ajouter);
+  if(ef.retirer.length || ef.ajouter.length){ G.invNew = []; G.invLost = []; }
   const gq = giveQty(said), gq0 = gq.map(g=>invCountBy(g.w)), wq0 = G.inv.filter(isWeaponItem);
   let foodOut = false;
-  (ef.retirer||[]).forEach(x=>{ const r = removeItem(x); if(r){ logJ("sys","Retiré : "+esc(r)); if(/ration|viande|picotin|fourrage|avoine|foin|nourriture|provision/.test(norm(r))) foodOut = true; } });
+  ef.retirer.forEach(x=>{ const r = removeItem(x); if(r){ logJ("sys","Retiré : "+esc(r)); if(/ration|viande|picotin|fourrage|avoine|foin|nourriture|provision/.test(norm(r))) foodOut = true; } });
   /* Le héros a donné N objets, le MJ n'en a retiré qu'une partie : la page retire le reste */
   gq.forEach((g,i)=>{ const done = gq0[i] - invCountBy(g.w); if(done < 1) return; const want = Math.min(g.q, gq0[i]); if(done >= want) return;
     const nm = (G.inv.find(x=>itemBase(x).split(" ")[0]===g.w) || g.w), n = invTakeBy(g.w, want - done);
     if(n) logJ("sys", `Quantité corrigée selon ton action : ${want} ${esc(nm)} donné${want>1?"s":""}, ${n} de plus retiré${n>1?"s":""}.`); });
-  (ef.ajouter||[]).forEach(x=>{ x = String(x||"").trim(); if(!x) return;
+  ef.ajouter.forEach(x=>{ x = String(x||"").trim(); if(!x) return;
     const cv = coinValue(x); if(cv!=null){ const g = gainCap(cv); if(g){ G.cu += g; logJ("sys", `+ ${money(g)} (bourse : ${money(G.cu)})`); } return; }
     const mg = x.match(/\+\s*(\d)/); const lim = G.niveau>=11 ? 3 : G.niveau>=5 ? 2 : 1;
     if(mg && +mg[1] > lim){ const y = x.replace(/\+\s*\d/, "+"+lim); logJ("sys", `Objet trop puissant pour ton niveau : « ${esc(x)} » devient « ${esc(y)} ».`); x = y; }
@@ -9372,7 +9382,7 @@ LE HÉROS ABANDONNE SON ACTION EN COURS${was.length?" (il renonce à : "+was.sli
   else if(a==="shopreset"){ sh.buy = {}; sh.sell = {}; }
   else if(a==="shophaggle"){ doHaggle(); const T = shopTotals(); if(T.after<0){ sh.buy = {}; } }
   else if(a==="shop"){ const [k, id] = el.dataset.v.split(/\|(.*)/s); const d = +el.dataset.d, o = k==="b" ? sh.buy : sh.sell; o[id] = Math.max(0, (o[id]||0)+d); if(id==="g:cheval") o[id] = Math.min(1, o[id]); if(!o[id]) delete o[id]; }
-  else if(a==="shopok"){ const T = shopTotals(); if(T.after<0 || busy) return; const mc = shopMerchant();
+  else if(a==="shopok"){ const T = shopTotals(); if(T.after<0 || busy) return; const mc = shopMerchant(), snap = snapCopy();
     const got = [], gave = [];
     Object.entries(sh.sell).forEach(([n,q])=>{ const o = T.own.find(y=>y.n===n); if(!o||!o.sell) return; for(let i=0;i<q;i++) removeItem(n); gave.push(`${q>1?q+" × ":""}${n} (${moneyTxt(o.sell*q)})`); });
     Object.entries(sh.buy).forEach(([id,q])=>{ const x = T.cat.find(y=>y.id===id); if(!x) return; for(let i=0;i<q;i++){ if(x.ref==="cheval" && x.kind==="g"){ if(!G.compagnon) buyHorse(); } else addItem(x.n); } got.push(`${q>1?q+" × ":""}${x.n} (${moneyTxt(x.cu*q)})`); });
@@ -9380,7 +9390,7 @@ LE HÉROS ABANDONNE SON ACTION EN COURS${was.length?" (il renonce à : "+was.sli
     logJ("sys", `Échange avec ${esc(mc.nom)} : ${got.length?"acquis "+esc(got.join(", ")):""}${got.length&&gave.length?" ; ":""}${gave.length?"cédé "+esc(gave.join(", ")):""}. Bourse : ${esc(moneyTxt(G.cu))}.`);
     gsave();
     const shown = `Marché conclu avec ${mc.nom}${got.length?" — je prends "+got.join(", "):""}${gave.length?" — je cède "+gave.join(", "):""}.`;
-    mj(`${shown}\nTRANSACTION DÉJÀ APPLIQUÉE PAR LA PAGE (inventaire et bourse à jour, il reste ${moneyTxt(G.cu)}).${haggle()?` Le héros a marchandé (${haggle().pct>0?"avec succès : prix baissés de "+haggle().pct+" %":"sans succès : le marchand, agacé, a gonflé ses prix de "+(-haggle().pct)+" %"}) ; fais-le sentir dans la scène.`:""} Narre l'échange en 2 ou 3 phrases, avec la réaction du marchand. META : "effets.monnaie" à 0, "ajouter" et "retirer" vides ; garde "marchand" tant que le héros reste.`, shown);
+    mj(`${shown}\nTRANSACTION DÉJÀ APPLIQUÉE PAR LA PAGE (inventaire et bourse à jour, il reste ${moneyTxt(G.cu)}).${haggle()?` Le héros a marchandé (${haggle().pct>0?"avec succès : prix baissés de "+haggle().pct+" %":"sans succès : le marchand, agacé, a gonflé ses prix de "+(-haggle().pct)+" %"}) ; fais-le sentir dans la scène.`:""} Narre l'échange en 2 ou 3 phrases, avec la réaction du marchand. META : "effets.monnaie" à 0, "ajouter" et "retirer" vides ; garde "marchand" tant que le héros reste.`, shown, {snap});
     return; }
   saveRender(); }
 function slotSelect(){
@@ -9546,8 +9556,8 @@ document.addEventListener("click", e=>{
     case "alkeep": { const x = G.alPropose; if(!x) return; G.alDismiss = {al:x, n:alStats().n, a:G.nAct||0}; G.alPropose = null;
       G.choix = (G.choix||[]).filter(c=>typeof c==="string" || alCanon(c.al)!==x);
       logJ("sys", `Tu gardes l'alignement ${esc(heroAlign())}. Aucune action ${esc(x)} ne te sera proposée pendant ${AL_BAN} actions.`); saveRender(); return; }
-    case "dorest": { if(busy || G.combat || !(G.reposOk||[]).includes(v)) return; { const rb = restBlock(v); if(rb){ toast("Repos long impossible : "+rb+"."); return; } } rest(v); G.reposOk = []; gsave();
-      mj(`Le héros prend un repos ${v} (${v==="court"?"une heure":"huit heures"}) ici ; la page l'a déjà appliqué (${G.pv}/${G.pvmax} PV). Narre brièvement le temps qui passe et ce qui l'entoure à la fin de la pause. META : "repos": null.`, v==="court"?"Je prends un repos court.":"Je prends un repos long."); return; }
+    case "dorest": { if(busy || G.combat || !(G.reposOk||[]).includes(v)) return; { const rb = restBlock(v); if(rb){ toast("Repos long impossible : "+rb+"."); return; } } const snap = snapCopy(); rest(v); G.reposOk = []; gsave();
+      mj(`Le héros prend un repos ${v} (${v==="court"?"une heure":"huit heures"}) ici ; la page l'a déjà appliqué (${G.pv}/${G.pvmax} PV). Narre brièvement le temps qui passe et ce qui l'entoure à la fin de la pause. META : "repos": null.`, v==="court"?"Je prends un repos court.":"Je prends un repos long.", {snap}); return; }
     case "test": doTest(); return;
     case "death": deathSave(); return;
     case "foe": { const al = G.combat ? G.combat.ennemis.filter(x=>x.etat!=="mort"&&x.etat!=="fui").map(x=>x.id) : []; sel = sel.filter(id=>al.includes(id));

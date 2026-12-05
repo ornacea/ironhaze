@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.12 — 2026-12-05
+- Corrections et améliorations : l'actualisation du carnet ne marque plus comme accompli un objectif en cours ; « Annuler » après un repos ou un achat rend l'état d'avant ; « Arrêter » pendant la vérification du récit n'applique plus la réponse ; objets donnés ou retirés par le maître du jeu mieux pris en compte.
+
 ## 0.158.11 — 2026-12-05
 - Corrections et améliorations : demandes au maître du jeu nettement plus courtes, nouveau réglage « Contexte du maître du jeu » (économe ou complet) dans les paramètres.
 

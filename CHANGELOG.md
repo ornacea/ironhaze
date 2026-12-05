@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.6 — 2026-12-05
+- Corrections et améliorations : trois sorts mineurs du SRD 5.2.1 ajoutés (Éruption ensorcelée, Élémentalisme, Volute étoilée)
+
 ## 0.158.5 — 2026-12-05
 - Corrections et améliorations : les questions au MJ peuvent mettre à jour la fiche et le carnet ; rangement des objets et profil des armes corrigés
 

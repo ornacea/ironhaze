@@ -561,7 +561,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.5</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.6</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -977,6 +977,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.6","d":"2026-12-05","items":["Corrections et améliorations : trois sorts mineurs du SRD 5.2.1 ajoutés (Éruption ensorcelée, Élémentalisme, Volute étoilée)"]},
 {"v":"0.158.5","d":"2026-12-05","items":["Corrections et améliorations : les questions au MJ peuvent mettre à jour la fiche et le carnet ; rangement des objets et profil des armes corrigés"]},
 {"v":"0.158.4","d":"2026-12-05","items":["Corrections et améliorations : la faim du compagnon suit aussi les repas donnés par d'autres personnages"]},
 {"v":"0.158.3","d":"2026-12-05","items":["Corrections et améliorations : la faim du compagnon suit les repas racontés"]},
@@ -1753,6 +1754,9 @@ const SP = {
  "Résistance":[0,"Un allié touché ajoute 1d4 à un jet de sauvegarde."],
  "Thaumaturgie":[0,"Prodige mineur : voix tonnante, flammes qui vacillent, sol qui tremble."],
  "Trait de feu":[0,"Projectile de feu à 36 m : 1d10 feu."],
+ "Éruption ensorcelée":[0,"Attaque de sort à 36 m : 1d8 dégâts d'un type au choix (acide, feu, foudre, froid, poison, psychique ou tonnerre) ; chaque 8 fait lancer un d8 de plus, au plus autant de dés que ton modificateur de Charisme."],
+ "Élémentalisme":[0,"Tu modèles un élément dans un cube de 1,5 m à 9 m : souffle d'air, nuage de poussière, braises et étincelles, brume ou filet d'eau, ou une forme grossière de terre qui dure 1 heure."],
+ "Volute étoilée":[0,"Attaque de sort à 18 m : 1d8 radiant ; touchée, la cible émet une faible lumière et ne peut pas être invisible jusqu'à la fin de ton prochain tour."],
  "Alarme":[1,"Une zone te prévient de toute intrusion pendant 8 heures (rituel)."],
  "Amitié avec les animaux":[1,"Une bête est charmée par toi pendant 24 heures (SAG)."],
  "Appel de familier":[1,"Un esprit-animal te sert d'éclaireur (rituel)."],
@@ -1805,7 +1809,7 @@ SP["Foulée brumeuse"] = [2,"Action bonus : tu te téléportes jusqu'à 9 m dans
 SP["Rayon affaiblissant"] = [2,"Un rayon noir à 18 m : la cible n'inflige plus que la moitié des dégâts avec les armes de Force (CON à chaque tour pour y mettre fin, concentration)."];
 SP["Rayon de maladie"] = [1,"Rayon verdâtre à 18 m : 2d8 poison, et la cible est empoisonnée jusqu'à la fin de ton prochain tour (attaque de sort à distance)."];
 const SPDIST = {
- "Trait de feu":["ad","36 m"], "Rayon de givre":["ad","18 m"], "Décharge occulte":["ad","36 m"], "Contact glacial":["ac","contact"],
+ "Trait de feu":["ad","36 m"], "Éruption ensorcelée":["ad","36 m"], "Volute étoilée":["ad","18 m"], "Élémentalisme":["auto","cube de 1,5 m à 9 m"], "Rayon de givre":["ad","18 m"], "Décharge occulte":["ad","36 m"], "Contact glacial":["ac","contact"],
  "Production de flamme":["ad","9 m (lancée)"], "Éclair traçant":["ad","36 m"], "Rayon de maladie":["ad","18 m"], "Flèche acide":["ad","27 m"], "Rayon ardent":["ad","36 m"],
  "Poigne électrique":["ac","contact","avantage si la cible porte une armure de métal"], "Infliger des blessures":["sv","contact"], "Toucher du vampire":["ac","contact"],
  "Flamme sacrée":["sv","18 m","ignore les abris"], "Moquerie cruelle":["sv","18 m"], "Bouffée de poison":["sv","3 m"], "Aspersion acide":["sv","18 m"],
@@ -1831,20 +1835,20 @@ function spTextPlain(n){ const b = SP[n] ? SP[n][1] : ""; const d = spDist(n); r
 const WIZ0 = ["Aspersion acide","Bouffée de poison","Contact glacial","Illusion mineure","Lumière","Lumières dansantes","Main de mage","Message","Poigne électrique","Prestidigitation","Rayon de givre","Réparation","Trait de feu"];
 const CAST = {
  barde:{ab:"cha",c:2,mode:"connus",n:4,slots:2,
-   l0:["Illusion mineure","Lumière","Lumières dansantes","Main de mage","Message","Moquerie cruelle","Prestidigitation","Réparation","Coup au but"],
+   l0:["Illusion mineure","Lumière","Lumières dansantes","Main de mage","Message","Moquerie cruelle","Prestidigitation","Réparation","Coup au but","Volute étoilée"],
    l1:["Amitié avec les animaux","Charme-personne","Compréhension des langues","Déguisement","Détection de la magie","Feuille morte","Fou rire","Héroïsme","Identification","Image silencieuse","Lueurs féeriques","Mot de guérison","Parler avec les animaux","Serviteur invisible","Soins","Sommeil","Texte illusoire","Vague tonnante"]},
  clerc:{ab:"sag",c:3,mode:"prepares",slots:2,fixed:["Bénédiction","Soins"],
    l0:["Assistance","Flamme sacrée","Lumière","Réparation","Résistance","Thaumaturgie"],
    l1:["Bouclier de la foi","Création ou destruction d'eau","Détection de la magie","Détection du mal et du bien","Détection du poison et des maladies","Éclair traçant","Fléau","Infliger des blessures","Injonction","Mot de guérison","Protection contre le mal et le bien","Purification de nourriture et d'eau","Sanctuaire"]},
  druide:{ab:"sag",c:2,mode:"prepares",slots:2,
-   l0:["Assistance","Druidisme","Gourdin magique","Production de flamme","Réparation","Résistance"],
+   l0:["Assistance","Druidisme","Élémentalisme","Gourdin magique","Production de flamme","Réparation","Résistance","Volute étoilée"],
    l1:["Amitié avec les animaux","Baies nourricières","Charme-personne","Création ou destruction d'eau","Détection de la magie","Détection du poison et des maladies","Enchevêtrement","Grande foulée","Lueurs féeriques","Mot de guérison","Nappe de brouillard","Parler avec les animaux","Purification de nourriture et d'eau","Saut","Soins","Vague tonnante"]},
- ensorceleur:{ab:"cha",c:4,mode:"connus",n:2,slots:2,l0:WIZ0.concat(["Coup au but"]),
+ ensorceleur:{ab:"cha",c:4,mode:"connus",n:2,slots:2,l0:WIZ0.concat(["Coup au but","Élémentalisme","Éruption ensorcelée"]),
    l1:["Armure de mage","Bouclier","Charme-personne","Compréhension des langues","Déguisement","Détection de la magie","Feuille morte","Image silencieuse","Mains brûlantes","Nappe de brouillard","Projectile magique","Repli expéditif","Saut","Simulacre de vie","Sommeil","Vague tonnante"]},
  occultiste:{ab:"cha",c:2,mode:"connus",n:2,slots:1,pact:true,
    l0:["Contact glacial","Coup au but","Décharge occulte","Illusion mineure","Main de mage","Bouffée de poison","Prestidigitation"],
    l1:["Charme-personne","Compréhension des langues","Mains brûlantes","Injonction","Maléfice","Protection contre le mal et le bien","Repli expéditif","Représailles infernales","Serviteur invisible","Texte illusoire"].filter(s=>SP[s])},
- magicien:{ab:"int",c:3,mode:"grimoire",n:6,slots:2,l0:WIZ0.concat(["Coup au but"]),
+ magicien:{ab:"int",c:3,mode:"grimoire",n:6,slots:2,l0:WIZ0.concat(["Coup au but","Élémentalisme"]),
    l1:["Alarme","Appel de familier","Armure de mage","Bouclier","Charme-personne","Compréhension des langues","Déguisement","Détection de la magie","Disque flottant","Feuille morte","Fou rire","Graisse","Grande foulée","Identification","Image silencieuse","Mains brûlantes","Nappe de brouillard","Projectile magique","Protection contre le mal et le bien","Repli expéditif","Saut","Serviteur invisible","Simulacre de vie","Sommeil","Texte illusoire","Vague tonnante"]}
 };
 
@@ -7843,7 +7847,7 @@ function compView(){ const p = G.compagnon; if(!p) return "";
   return t; }
 /* ---------- Combat ---------- */
 const CSP = {
- "Trait de feu":{k:"att",d:"1d10",t:"feu"}, "Rayon de givre":{k:"att",d:"1d8",t:"froid"}, "Décharge occulte":{k:"att",d:"1d10",t:"force"},
+ "Trait de feu":{k:"att",d:"1d10",t:"feu"}, "Éruption ensorcelée":{k:"att",d:"1d8",t:"feu"}, "Volute étoilée":{k:"att",d:"1d8",t:"radiant"}, "Rayon de givre":{k:"att",d:"1d8",t:"froid"}, "Décharge occulte":{k:"att",d:"1d10",t:"force"},
  "Contact glacial":{k:"att",d:"1d10",t:"nécrotique"}, "Poigne électrique":{k:"att",d:"1d8",t:"foudre"}, "Production de flamme":{k:"att",d:"1d8",t:"feu"},
  "Éclair traçant":{k:"att",d:"4d6",t:"radiant",niv:1,up:"1d6"}, "Rayon de maladie":{k:"att",d:"2d8",t:"poison",niv:1,up:"1d8"}, "Infliger des blessures":{k:"sv",d:"2d10",t:"nécrotique",niv:1,up:"1d10",moitie:true},
  "Flèche acide":{k:"att",d:"4d4",t:"acide",niv:2,up:"1d4"},
@@ -7896,7 +7900,7 @@ const CSP = {
 };
 for(const k in CSP) if(!CSP[k]) delete CSP[k];
 /* Sorts d'évocation (Évocation renforcée du magicien, niveau 10) */
-const EVOC = new Set(["Trait de feu","Rayon de givre","Poigne électrique","Projectile magique","Mains brûlantes","Vague tonnante","Fracassement","Rayon ardent","Boule de feu","Éclair","Tempête de grêle","Mur de feu","Cône de froid","Chaîne d'éclairs","Sphère glaciale","Mur de glace","Rayon de soleil","Boule de feu à explosion retardée","Éclat du soleil","Nuée de météores"]);
+const EVOC = new Set(["Trait de feu","Éruption ensorcelée","Volute étoilée","Rayon de givre","Poigne électrique","Projectile magique","Mains brûlantes","Vague tonnante","Fracassement","Rayon ardent","Boule de feu","Éclair","Tempête de grêle","Mur de feu","Cône de froid","Chaîne d'éclairs","Sphère glaciale","Mur de glace","Rayon de soleil","Boule de feu à explosion retardée","Éclat du soleil","Nuée de météores"]);
 const COMBAT_ONLY = ["att","sv","auto","sommeil","etat","multiatt","vamp","spirit","marque","malef","mot"];
 function targets(n){ const al = G.combat.ennemis.filter(e=>e.etat!=="mort"&&e.etat!=="fui"); const s = sel.map(id=>al.find(e=>e.id===id)).filter(Boolean); const out = s.length ? s : al.filter(e=>e.etat!=="coma").slice(0,1); return n===1 ? out.slice(0,1) : out; }
 /* Zones d'effet : "moi" = forme partant du héros (cône, cube, ligne, aura) ; "pt" = sphère ou cube centré sur la cible choisie */
@@ -7969,6 +7973,13 @@ function dmgAdj(e, n, ty){ const t = dmgType(ty); if(!t || !(n>0)) return {n, tx
   if((e.imm||[]).includes(t)) return {n:0, txt:` ${esc(e.nom)} est immunisé (${t}) : <b>0</b>.`};
   let m = n; const w = []; if((e.res||[]).includes(t)){ m = Math.floor(m/2); w.push("résistance"); } if((e.vuln||[]).includes(t)){ m *= 2; w.push("vulnérabilité"); }
   return {n:m, txt: w.length ? ` ${esc(e.nom)} : ${w.join(" puis ")} (${t}), ${n} → <b>${m}</b>.` : ""}; }
+/* Éruption ensorcelée (SRD 5.2.1) : type au choix, le plus efficace contre la cible ; chaque 8 fait lancer un d8 de plus, au plus « mod » dés en tout */
+const BURST_T = ["feu","froid","foudre","acide","poison","psychique","tonnerre"];
+function burstType(e){ const v = t => { const k = dmgType(t); return (e.imm||[]).includes(k) ? 0 : (e.vuln||[]).includes(k) ? 3 : (e.res||[]).includes(k) ? 1 : 2; };
+  return BURST_T.reduce((b, t)=>v(t) > v(b) ? t : b, BURST_T[0]); }
+function burstMore(dm, max){ let n8 = (String(dm.detail).match(/\b8\b/g)||[]).length; const ex = [];
+  while(n8 > 0 && ex.length < max){ n8--; const v = ROLL_MAX ? 8 : 1 + rand(8); ex.push(v); if(v===8) n8++; }
+  if(ex.length){ dm.total += ex.reduce((a,b)=>a+b, 0); dm.detail += ` + éruption [${ex.join(", ")}]`; } return dm; }
 function dmgToFoe(e, n, ty){ if(e.etat==="mort") return ""; const a = dmgAdj(e, n, ty); return a.txt + dmgToFoeRaw(e, a.n); }
 function dmgToFoeRaw(e, n){
   if(e.etat==="mort") return "";
@@ -8217,7 +8228,8 @@ function castSpell(name, free){
       const beams = name==="Décharge occulte" ? 1 + (L>=5?1:0) + (L>=11?1:0) + (L>=17?1:0) : 1;
       const tg = targets().slice(0, beams); for(let i=0;i<beams;i++){ const e = tg.filter(x=>x.etat!=="mort")[i % Math.max(1,tg.filter(x=>x.etat!=="mort").length)] || targets(1)[0]; if(!e) break;
         const r = attackRoll(e, spellAtk(name), name, {melee:/Poigne|Infliger|Toucher|Contact glacial/.test(name), innee:innateOn(name)}); t += (t?"<br>":"") + r.txt;
-        if(r.hit){ let d = name==="Décharge occulte" ? "1d10" : dice(sp.d); if(name==="Décharge occulte" && (G.build.invoc||[]).includes("Décharge déchirante")) d += "+"+Math.max(0,h.mods.cha); const dm = roll(r.crit?critExpr(d):d); const hx = hexDmg(e, r.crit); if(name==="Éclair traçant") e.trace = true; if(name==="Contact glacial" && G.combat) e.nosoin = G.combat.round + 1; t += `, ${dm.detail} = <b>${dm.total}</b> ${sp.t}${hx.txt}${name==="Éclair traçant"?" (prochaine attaque contre elle avec avantage)":""}.` + dmgToFoe(e, dm.total+hx.n, sp.t); } else if(name==="Flèche acide"){ const dm = roll(dice(sp.d)), n = Math.floor(dm.total/2); t += `, moitié : <b>${n}</b> acide.` + dmgToFoe(e, n, "acide"); } else t += "."; }
+        if(r.hit){ let d = name==="Décharge occulte" ? "1d10" : dice(sp.d); if(name==="Décharge occulte" && (G.build.invoc||[]).includes("Décharge déchirante")) d += "+"+Math.max(0,h.mods.cha); const dm = roll(r.crit?critExpr(d):d); const hx = hexDmg(e, r.crit);
+          const ty = name==="Éruption ensorcelée" ? burstType(e) : sp.t; if(name==="Éruption ensorcelée") burstMore(dm, Math.max(0, h.mods[spellAb(name)])); if(name==="Éclair traçant") e.trace = true; if(name==="Contact glacial" && G.combat) e.nosoin = G.combat.round + 1; t += `, ${dm.detail} = <b>${dm.total}</b> ${ty}${hx.txt}${name==="Éclair traçant"?" (prochaine attaque contre elle avec avantage)":name==="Volute étoilée"?" (elle luit faiblement et ne peut pas être invisible jusqu'à la fin de ton prochain tour)":""}.` + dmgToFoe(e, dm.total+hx.n, ty); } else if(name==="Flèche acide"){ const dm = roll(dice(sp.d)), n = Math.floor(dm.total/2); t += `, moitié : <b>${n}</b> acide.` + dmgToFoe(e, n, "acide"); } else t += "."; }
       break; }
     case "multiatt": {
       const n = sp.n + Math.max(0, slot - sp.niv); const tg = targets().slice(0, n);

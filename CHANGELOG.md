@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.10 — 2026-12-05
+- Corrections et améliorations : compteur de consommation du maître du jeu dans les paramètres, demandes au MJ plus courtes et sans relances coûteuses, règle du temps alignée sur le calendrier.
+
 ## 0.158.9 — 2026-12-05
 - Corrections et améliorations : chaque sort utilise la bonne caractéristique de sauvegarde, et les soins de groupe soignent aussi les alliés et le compagnon.
 

@@ -575,7 +575,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.26</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.27</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -991,6 +991,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.27","d":"2026-12-06","items":["Corrections et améliorations : les propositions d'action du maître du jeu sont de nouveau cliquables ; les choix d'aptitudes de la fiche sont conservés à la sauvegarde ; bestiaire des hauts niveaux élargi ; la faveur épique du niveau 19 est réservée aux héros SRD 5.2."]},
 {"v":"0.158.26","d":"2026-12-06","items":["Corrections et améliorations : aptitudes de sous-classe et sorts des hauts niveaux alignés sur le SRD 5.2 (sous-classes au niveau 3, immunités et résistances, effets secondaires des sorts, sorts lancés à un niveau supérieur) ; nouveaux choix d'aptitudes sur la fiche du héros et nouvelles actions de combat ; plusieurs corrections du combat aux hauts niveaux."]},
 {"v":"0.158.25","d":"2026-12-06","items":["Corrections et améliorations : chaque sauvegarde porte un numéro de format, et une sauvegarde venue d'une version plus récente du jeu est refusée au lieu d'abîmer ta partie."]},
 {"v":"0.158.24","d":"2026-12-06","items":["Corrections et améliorations : la fin de la campagne a désormais son écran d'épilogue et un bilan au journal, et chaque choix final a sa propre suite."]},
@@ -3034,7 +3035,7 @@ const TERRE_SP = {aride:[[3,"Flou"],[3,"Mains brûlantes"],[3,"Trait de feu"],[5
   polaire:[[3,"Nappe de brouillard"],[3,"Immobilisation de personne"],[3,"Rayon de givre"],[5,"Tempête de neige"],[7,"Tempête de grêle"],[9,"Cône de froid"]],
   "tempérée":[[3,"Pas brumeux"],[3,"Poigne électrique"],[3,"Sommeil"],[5,"Éclair"],[7,"Liberté de mouvement"],[9,"Passage par les arbres"]],
   tropicale:[[3,"Aspersion acide"],[3,"Rayon de maladie"],[3,"Toile d'araignée"],[5,"Nuage puant"],[7,"Métamorphose"],[9,"Fléau d'insectes"]]};
-function alwaysPrep(id,L,n52){ const tr = n52 && id==="druide" && typeof G!=="undefined" && G && G.choix && TERRE_SP[G.choix.terre]; if(tr) return [[1,"Parler avec les animaux"], ...tr].filter(x=>x[0]<=L && SP[x[1]]).map(x=>x[1]);
+function alwaysPrep(id,L,n52){ const tr = n52 && id==="druide" && typeof G!=="undefined" && G && G.apt && TERRE_SP[G.apt.terre]; if(tr) return [[1,"Parler avec les animaux"], ...tr].filter(x=>x[0]<=L && SP[x[1]]).map(x=>x[1]);
   return ((n52 ? ALWAYS52 : ALWAYS)[id]||[]).filter(x=>x[0]<=L && (!n52 || SP[x[1]])).map(x=>x[1]); }
 /* Tables SRD 5.1, niveaux 1 à 20 : lanceurs complets, demi-lanceurs (paladin, rôdeur), magie de pacte (occultiste) */
 const FULLS = (()=>{ const T = [null,[2],[3],[4,2],[4,3],[4,3,2],[4,3,3],[4,3,3,1],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2,1],[4,3,3,3,2,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1,1],[4,3,3,3,3,1,1,1,1],[4,3,3,3,3,2,1,1,1],[4,3,3,3,3,2,2,1,1]];
@@ -3990,7 +3991,7 @@ const maxDice = e => String(e).replace(/(\d*)d(\d+)/g,(m,n,f)=>String((+n||1)*(+
 function upDice(sp, slot){ let d = sp.d; const extra = slot - sp.niv; if(sp.up && extra>0) for(let i=0;i<extra;i++) d += "+" + sp.up; return d; }
 function allSpells(){ const h = G.hero; return [...(h.sorts?h.sorts.mineurs:[]), ...((h.sorts_raciaux||[]).filter(x=>!x.res).map(x=>x.nom)), ...(h.sorts?h.sorts.prepares:[])].filter((v,i,a)=>a.indexOf(v)===i); }
 
-/* Choix d'aptitudes faits sur la fiche : une fois pour toutes (« une »), puis modifiables après chaque repos (« repos ») ou après un repos long (« long ») */
+/* Choix d'aptitudes faits sur la fiche, rangés dans G.apt (G.choix porte les propositions d'action du MJ) : une fois pour toutes (« une »), puis modifiables après chaque repos (« repos ») ou après un repos long (« long ») */
 const CHOIX = [
   {k:"affin", nom:"Affinité élémentaire", ok:()=>cls52G() && hasC("ensorceleur",6), opts:["acide","feu","foudre","froid","poison"], quand:"une"},
   {k:"fiel", nom:"Résistance fiélonne", ok:()=>hasC("occultiste",10), opts:["acide","contondant","feu","foudre","froid","nécrotique","perforant","poison","psychique","radiant","tonnerre","tranchant"], quand:"repos"},
@@ -3999,16 +4000,16 @@ const CHOIX = [
   {k:"tact", nom:"Tactiques défensives", ok:()=>cls52G() && hasC("rodeur",7), opts:["Échapper à la horde","Défense contre les attaques multiples"], quand:"long", def:"Échapper à la horde"}
 ];
 const choixOf = k => { const x = CHOIX.find(y=>y.k===k); return x ? choixVal(x) : ""; };
-const choixVal = x => (G.choix||{})[x.k] || x.def || "";
-const choixLibre = x => !(G.choix||{})[x.k] || (x.quand!=="une" && !!(G.choixRepos||{})[x.k]);
+const choixVal = x => (G.apt||{})[x.k] || x.def || "";
+const choixLibre = x => !(G.apt||{})[x.k] || (x.quand!=="une" && !!(G.aptRepos||{})[x.k]);
 function choixSet(kv){ kv = String(kv||""); const i = kv.indexOf(":"), k = kv.slice(0,i), v = kv.slice(i+1), x = CHOIX.find(y=>y.k===k);
   if(!x || !x.ok() || !x.opts.includes(v) || G.combat || !choixLibre(x)) return false;
-  G.choix = G.choix || {}; G.choixRepos = G.choixRepos || {}; G.choix[k] = v; delete G.choixRepos[k];
+  G.apt = G.apt || {}; G.aptRepos = G.aptRepos || {}; G.apt[k] = v; delete G.aptRepos[k];
   logJ("sys", `${esc(x.nom)} : ${esc(v)}.`); return true; }
-function choixRest(kind){ G.choixRepos = G.choixRepos || {}; CHOIX.forEach(x=>{ if(x.quand==="repos" || (x.quand==="long" && kind==="long")) G.choixRepos[x.k] = true; }); }
+function choixRest(kind){ G.aptRepos = G.aptRepos || {}; CHOIX.forEach(x=>{ if(x.quand==="repos" || (x.quand==="long" && kind==="long")) G.aptRepos[x.k] = true; }); }
 /* Résistances du héros : espèce, puis sous-classe (druide 5.2 niveau 10 selon sa terre, Affinité élémentaire 5.2, Résistance fiélonne) */
 const TERRE_RES = {aride:"feu", polaire:"froid", "tempérée":"foudre", tropicale:"poison"};
-function heroResist(){ const o = raceResist(), ch = G.choix || {};
+function heroResist(){ const o = raceResist(), ch = G.apt || {};
   if(cls52G() && hasC("druide",10)) o.push(TERRE_RES[ch.terre] || "foudre");
   if(cls52G() && hasC("ensorceleur",6) && ch.affin) o.push(ch.affin);
   if(hasC("occultiste",10) && ch.fiel) o.push(ch.fiel);
@@ -6616,7 +6617,7 @@ function clipTxt(t, n){ t = String(t||""); if(t.length<=n) return t; const c = t
 /* Blocs de règles : en entier seulement quand la situation les appelle, sinon leur résumé (le bloc complet reste dans le datalake, type regle) */
 /* Parties du scénario : elles avancent avec l'histoire, pas avec le niveau. Le héros peut finir une partie au-delà du niveau prévu,
    ou en commencer une en dessous (combats plus durs : les adversaires du scénario ne sont pas affaiblis). */
-const PARTS = spx("KCkOTwtEX1B8ciksaa/pPDFHXkwEAktERQIBSk9QRE0XBDJQT1lQVklQX1UBQxpODQtUBgcCEUVREQwAIAcHFQEBVAA2UhkMRSum2l5FQSNSGQwLVAQHTjVVGAEaDSQaHBBKElgeYBxXV0c1IDFjbigkAkBDD1ZfQUJHQlNPXAxBCxQTSlVFVHJCWU8WEwhQFgInAFJBJRsGDB9CRXMUAxtBDQ1VD08gARcmGwYeABMWFwxFGEFMDUE9EQYdAAFFUTkIThcNBw0NTQlJOVAbT19EMSBjaT8o4+QsK1ZJUA9HGkdZS0JBUkRTRE0XBDJQT1hVVlVeDlMZDAJWQyEHERcCBE4VEEUADw0GQxsMEQQ3ClUJAEYWsYRWCUFFGEEKEUUVBxNSFFlJTAZIPaDBHRUQNlISHwwVRRbviQEAUx0Urd1HD0IeAh9XUwIyPTQ3Oia37Q83V0FHB0dIHRFAQ0JOW19BSVANBFBTT1gQU1hFT0ocAQhgSFc7BAMJH0NOGEFFGEECEUURAQhUFFUmUxcaFBVETxgAYjUHBBZLKB1CRAlNAD8EGAYEHAtFTBBVO0UVDRsWDU0JSTlQG09fRCY7YnE5KOPkLCtWSVAPRxpAQ0UCAUpPUVhDVgYjAldXV1NVQhwMThJVAUNUVhYbrc1HFFUNRUMqBxYFChIAMF5VOwAUARdLUgUSDEwND1QxAAEMUxi2wU0GSDkCBhsRFywXWU0JB0U/74geBA0uExsZAFIYpokDHB1BAQQQQx4OHQshBxBPGEoeUEICVkNzJTknt+0/K0cMUxRLGlFZWUEKTU5Xd15XDgQWR0geFVxREEBDHQEIUFRHTBBVGUwWARBDDApUBiccER8AFUlSQEFMJUEBBE4QAAFOJkUfERtFEEgSBqvbGAyB2gcIRQIAUmFPHg8NLwQAEBcXQkVpHQMIUgYGVSAHHRYALlIRCBMDCwcMTAUCSAlDE1geUABHGlMmLHA3IbbrJSpWSWATV1dXUElQTgJWUhBAQw0VFVBUUxJBRVkMQRsADkpVVicwExweBBQMFkkADRQAL6T9ARdSChAABxoFQwIGWUMEDlQIIwC2xABGAgBFUwlBUxkTTiQKABpIYQMSDE4ADVlDBA5UBioHAQhFAkI7QFYNE0UCQQIVRT4HBkgUVxQMGEobQVJNPDALJjyu7SsgUAACDUMaX1BCVgdQVFYVXVcKQRNKT1JYWkRVcl5XHhALR0gOTAlBcgMYDwEIF04BRQJVKkUNDAcGG0NUCScBVTkXCQwBDGoZBkUfTU4YAAFOBEwdHKqJEEgHAhscEQggHrbEFkpFHkkALw5MAxIdEUUWC0VDFBsNUgZIFAEJGwAQYA9ZFkcIR0gObik0diWi5jkgUEJHQVNPWhZPShdBUltESWARFB1HXFRHGRBcUQxOEhsZR0hMCUFRMwZSFw0HBhscEUUmFwZNIB4EAF1VCRIMTCwBBgtfLQBOFQcMAAYcVQ8NTxcNLRsNTQMPCxNAAhE8");
+const PARTS = spx("KCkOTwtEX1B8ciksaa/pPDFHXkwEAktERQIBSk9QRE0XBDJQT1lQVklQX1UBQxpODQtUBgcCEUVREQwAIAcHFQEBVAA2UhkMRSum2l5FQSNSGQwLVAQHTjVVGAEaDSQaHBBKElgeYBxXV0c1IDFjbigkAkBDD1ZfQUJHQlNPXAxBCxQTSlVFVHJCWU8WEwhQFgInAFJBJRsGDB9CRXMUAxtBDQ1VD08gARcmGwYeABMWFwxFGEFMDUE9EQYdAAFFUTkIThcNBw0NTQlJOVAbT19EMSBjaT8o4+QsK1ZJUA9HGkdZS0JBUkRTRE0XBDJQT1hVVlVeDlMZDAJWQyEHERcCBE4VEEUADw0GQxsMEQQ3ClUJAEYWsYRWCUFFGEEKEUUVBxNSFFlJTAZIPaDBHRUQNlISHwwVRRbviQEAUx0Urd1HD0IeAh9XUwIyPTQ3Oia37Q83V0FHB0dIHRFAQ0JOW19BSVANBFBTT1gQU1hFT0ocAQhgSFc7BAMJH0NOGEFFGEECEUURAQhUFFUmUxcaFBVETxgAYjUHBBZLKB1CRAlNAD8EGAYEHAtFTBBVO0UVDRsWDU0JSTlQG09fRCY7YnE5KOPkLCtWSVAPRxpAQ0UCAUpPUVhDVgYjAldXV1NVQhwMThJVAUNUVhYbrc1HFFUNRUMqBxYFChIAMF5VOwAUARdLUgUSDEwND1QxAAEMUxi2wU0GSDkCBhsRFywXWU0JB0U/74geBA0uExsZAFIYpokDHB1BAQQQQx4OHQshBxBPGEoeUEICVkNzJTknt+0/K0cMUxRLGlFZWUEKTU5Xd15XDgQWR0gYEVxREEBDHQEIUFRHTBBVGUwWARBDDApUBiccER8AFUlSQEFMJUEBBE4QAAFOJkUfERtFEEgSBqvbGAyB2gcIRQIAUmFPHg8NLwQAEBcXQkVpHQMIUgYGVSAHHRYALlIRCBMDCwcMTAUCSAlDE1geUABHGlMmLHA3IbbrJSpWSWATV1dXUElQTgJWUhBAQw0VFVBUUxJBRVkMQRsADkpVVicwExweBBQMFkkADRQAL6T9ARdSChAABxoFQwIGWUMEDlQIIwC2xABGAgBFUwlBUxkTTiQKABpIYQMSDE4ADVlDBA5UBioHAQhFAkI7QFYNE0UCQQIVRT4HBkgUVxQMGEobQVJNPDALJjyu7SsgUAACDUMaX1BCVgdQVFYVXVcKQRNKT1JYWkRVcl5XHhALR0gOTAlBcgMYDwEIF04BRQJVKkUNDAcGG0NUCScBVTkXCQwBDGoZBkUfTU4YAAFOBEwdHKqJEEgHAhscEQggHrbEFkpFHkkALw5MAxIdEUUWC0VDFBsNUgZIFAEJGwAQYA9ZFkcIR0gObik0diWi5jkgUEJHQVNPWhZPShdBUltESWARFB1HXFRHGRBcUQxOEhsZR0hMCUFRMwZSFw0HBhscEUUmFwZNIB4EAF1VCRIMTCwBBgtfLQBOFQcMAAYcVQ8NTxcNLRsNTQMPCxNAAhE8");
 const partOfLevel = L => PARTS.reduce((p, d, i)=>(L||1) >= d.a ? i+1 : p, 1);
 /* Parties d'avant cette version : la partie en cours se déduit une seule fois du niveau, puis n'avance plus qu'avec l'histoire */
 /* Fins de partie reconnues dans les faits, les objectifs accomplis et la mémoire, dans l'ordre (parties 1 à 9 ; la neuvième clôt la campagne) */
@@ -9234,7 +9235,7 @@ function luNeeds(d){
     meta: lvl && id==="ensorceleur" ? (b.cls52 ? (L===2 ? 2 : (L===10||L===17) ? Math.min(Object.keys(METAM).length, (b.meta||[]).length+2) : 0) : (L===3 ? 2 : (L===10||L===17) ? Math.min(Object.keys(METAM).length, (b.meta||[]).length+1) : 0)) : 0, sk3: lvl && ((id==="barde" && L===3) || (b.cls52 && id==="barbare" && L===3)) ? (id==="barde" ? 3 : 1) : 0,
     ex3: lvl ? (b.cls52 ? ((id==="barde" && (L===2||L===9)) || (id==="roublard" && L===6) || (id==="rodeur" && L===9) ? exN : (id==="rodeur" && L===2) || (id==="magicien" && L===2) ? exN - 1 : 0) : ((id==="barde" && (L===3||L===10)) || (id==="roublard" && L===6)) ? exN : 0) : 0,
     skOnly: lvl && b.cls52 && id==="barbare" && L===3 ? CLASSES.find(c=>c.id==="barbare").list : null,
-    exOnly: lvl && b.cls52 && id==="magicien" && L===2 ? ["Arcanes","Histoire","Investigation","Médecine","Nature","Religion"] : null, asi: lvl && asiAt(id, L), epic: !!(lvl && L===19 && asiAt(id, L)),
+    exOnly: lvl && b.cls52 && id==="magicien" && L===2 ? ["Arcanes","Histoire","Investigation","Médecine","Nature","Religion"] : null, asi: lvl && asiAt(id, L), epic: !!(lvl && L===19 && b.cls52 && asiAt(id, L)),
     mcSk: nw && mp.sk ? 1 : 0, mcEx: nw && id==="roublard" ? 2 : 0, rgr: !!(lvl && nw && id==="rodeur" && G.cls!=="rodeur"), sp: SPROG(id, L, luScores(d), G.build.cls52 && G.build)};
 }
 function luPool(d, P){ const id = d.cls || G.cls, lists = SPL(id), fixed = alwaysPrep(id, luClsLvl(d), G.build.cls52); let out = []; for(let k=1;k<=P.maxLvl;k++) out = out.concat(lists[k]);
@@ -9830,7 +9831,7 @@ function side(){
   let t = "", tA = `<h4>Caractéristiques</h4><div class="mini-ab">${AB.map(a=>`<div><small>${ABS[a]}</small><b>${sg(h.mods[a])}</b></div>`).join("")}</div>`;
   { const I = ageInfo(G.race, heroAge());
   }
-  tA += `<h4>Compétences maîtrisées</h4>${subcls().map(x=>`<div class="subcl" style="font-size:var(--fs-ui);margin:0 0 4px;cursor:help" title="${esc(x.eff.join(String.fromCharCode(10)))}"><b>${esc(x.nom)}</b> <small class="lede">${esc(x.cls)}</small></div>`).join("")}${CHOIX.filter(x=>x.ok()).map(x=>{ const v = choixVal(x), lib = ok && choixLibre(x); return `<div class="kv" style="font-size:var(--fs-ui)"><span>${esc(x.nom)}</span><b>${esc(v || "à choisir")}</b></div>${lib ? `<div class="chips" style="margin:0 0 4px">${x.opts.map(o=>`<button type="button" class="chip ${o===v?"sel":""}" data-g="choix" data-v="${esc(x.k+":"+o)}">${esc(o)}</button>`).join("")}</div>` : ""}`; }).join("")}<div style="font-size:var(--fs-ui)">${h.competences.filter(c=>c.maitrise).map(c=>`${c.nom} ${sg(c.bonus)}${c.expertise?" ★":""}`).join(" · ")}</div>`;
+  tA += `<h4>Compétences maîtrisées</h4>${subcls().map(x=>`<div class="subcl" style="font-size:var(--fs-ui);margin:0 0 4px;cursor:help" title="${esc(x.eff.join(String.fromCharCode(10)))}"><b>${esc(x.nom)}</b> <small class="lede">${esc(x.cls)}</small></div>`).join("")}${CHOIX.filter(x=>x.ok()).map(x=>{ const v = choixVal(x), lib = ok && choixLibre(x); return `<div class="kv" style="font-size:var(--fs-ui)"><span>${esc(x.nom)}</span><b>${esc(v || "à choisir")}</b></div>${lib ? `<div class="chips" style="margin:0 0 4px">${x.opts.map(o=>`<button type="button" class="chip ${o===v?"sel":""}" data-g="apt" data-v="${esc(x.k+":"+o)}">${esc(o)}</button>`).join("")}</div>` : ""}`; }).join("")}<div style="font-size:var(--fs-ui)">${h.competences.filter(c=>c.maitrise).map(c=>`${c.nom} ${sg(c.bonus)}${c.expertise?" ★":""}`).join(" · ")}</div>`;
   const rs = Object.entries(G.res); t += `<h4>Ressources</h4>${rs.map(([k,r])=>`<div class="kv"><span>${esc(k)}</span><b>${r.val}/${r.max}</b></div>`).join("")}<div class="kv"><span>Dés de vie (d${cls().hd}${mcCls()&&mcCls().hd!==cls().hd?"/d"+mcCls().hd:""})</span><b>${G.dv}/${L}</b></div>`;
   const R = G.res, util = []; if(!G.combat) util.push(...raceBtns(!ok));
   if(R["Second souffle"]) util.push(`<button type="button" class="btn sm" data-g="ca" data-v="souffle2" ${!ok||R["Second souffle"].val<1||G.pv>=G.pvmax?"disabled":""}>Second souffle</button>`);
@@ -9882,7 +9883,7 @@ document.addEventListener("click", e=>{
   const a = el.dataset.g, v = el.dataset.v;
   if(/^(dom|act$)/.test(a) && G && domClick(a, v, el)) return;
   if(a==="gjump"){ gjump(v); return; }
-  if(a==="choix"){ if(G && choixSet(v)) saveRender(); return; }
+  if(a==="apt"){ if(G && choixSet(v)) saveRender(); return; }
   if(a==="setopen"){ if(G) setOpen(); return; }
   if(a==="setclose"){ const d = document.getElementById("set-dlg"); if(d) d.close(); return; }
   if(a==="savopen"){ if(G) savOpen(); return; }

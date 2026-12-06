@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.27 — 2026-12-06
+- Corrections et améliorations : les propositions d'action du maître du jeu sont de nouveau cliquables ; les choix d'aptitudes de la fiche sont conservés à la sauvegarde ; bestiaire des hauts niveaux élargi ; la faveur épique du niveau 19 est réservée aux héros SRD 5.2.
+
 ## 0.158.26 — 2026-12-06
 - Corrections et améliorations : aptitudes de sous-classe et sorts des hauts niveaux alignés sur le SRD 5.2 (sous-classes au niveau 3, immunités et résistances, effets secondaires des sorts, sorts lancés à un niveau supérieur) ; nouveaux choix d'aptitudes sur la fiche du héros et nouvelles actions de combat ; plusieurs corrections du combat aux hauts niveaux.
 

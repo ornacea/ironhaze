@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.28 — 2026-12-06
+- Corrections et améliorations : six aptitudes de sous-classe des hauts niveaux prennent effet en jeu (magicien, barbare, moine, clerc, barde, rôdeur), avec de nouvelles actions de combat et un choix de sorts à la montée de niveau du magicien.
+
 ## 0.158.27 — 2026-12-06
 - Corrections et améliorations : les propositions d'action du maître du jeu sont de nouveau cliquables ; les choix d'aptitudes de la fiche sont conservés à la sauvegarde ; bestiaire des hauts niveaux élargi ; la faveur épique du niveau 19 est réservée aux héros SRD 5.2.
 

@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.34 — 2026-12-06
+- Corrections et améliorations : documentation relue, mention de la SRD 5.2.1 complétée dans la licence et le README
+
 ## 0.158.33 — 2026-12-06
 - Corrections et améliorations : le titre de fin de campagne annoncé dans la version précédente garantit bien le plus haut rang de prestige
 

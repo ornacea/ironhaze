@@ -14,7 +14,7 @@ A long campaign takes the hero from level 1 to level 40. The player makes their 
 
 ## What the game does
 
-- **Hero creation**: peoples, classes, backgrounds, ability scores, multiclassing, spells, and starting or purchased equipment, following the SRD 5.2.1.
+- **Hero creation**: peoples, classes and subclasses, backgrounds, ability scores, feats, multiclassing, spells, and starting or purchased equipment, following the SRD 5.2.1.
 - **Claude as game master**: narration, dialogue, checks asked for at the right moment. Each turn, it receives the exact state of the game and must respect it:
   - the hero (HP, AC, load, companion) and the quests, with their completion conditions;
   - the current part and acts of the campaign;
@@ -32,9 +32,9 @@ A long campaign takes the hero from level 1 to level 40. The player makes their 
   - region, town and dungeon maps;
   - a calendar of 7 named days and festivals;
   - estates and their weekly income;
-  - titles.
+  - titles and prestige ranks.
 - **The hero's memoirs**: one chapter per game day, exportable as a Word document.
-- **Saves**: several slots, online saving on your Claude account to continue a game on another device (computer, iPhone, iPad, Android), export and import as a `.txt` file.
+- **Saves**: five slots, online saving on your Claude account to continue a game on another device (computer, iPhone, iPad, Android), export and import as a `.txt` file.
 
 ## Playing
 
@@ -55,7 +55,7 @@ To resume an exported game: **Sauvegarde → Charger un fichier .txt** (Save →
 | `CONTRIBUTING.md` | how to propose a change or an idea |
 | `LICENSE` | license of the project and of the third-party assets |
 
-Version numbers follow semantic versioning, `MAJOR.MINOR.PATCH`. While the game is at `0.x`, the save format may still change; older saves are migrated when loaded.
+Version numbers follow semantic versioning, `MAJOR.MINOR.PATCH`. Older saves are migrated when loaded, whatever the version they come from. A save made with a newer version than your copy is refused: update your copy first.
 
 ## Contributing
 
@@ -74,7 +74,9 @@ Each issue details the ideas and how to proceed. Simple feedback on what bothere
 
 Assets taken from other projects, under their own licenses:
 
-- Rules: material from the **System Reference Document 5.1** by Wizards of the Coast LLC, licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0). Unofficial game, not affiliated with Wizards of the Coast. Backgrounds (except Acolyte), names, story and flavor texts are original to Brumefer.
+- Rules: this work includes material from the **System Reference Document 5.2.1** ("SRD 5.2.1") by Wizards of the Coast LLC, available at <https://www.dndbeyond.com/srd>. The SRD 5.2.1 is licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/legalcode).
+- Rules for heroes created under the older edition: material from the **System Reference Document 5.1** by Wizards of the Coast LLC, licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0).
+- Unofficial game, not affiliated with Wizards of the Coast. Names, story, flavor texts and house rules are original to Brumefer.
 - `carto/wn/`: tiles and villages from [Battle for Wesnoth](https://wesnoth.org) (GPL v2+ / CC BY-SA 4.0).
 - `carto/icon/`: icons from [game-icons.net](https://game-icons.net) by Lorc, Delapouite, Skoll, sbed and faithtoken (CC BY 3.0).
 - `carto/tex/`: [ambientCG](https://ambientcg.com) textures (CC0).

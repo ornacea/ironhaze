@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.29 — 2026-12-06
+- Corrections et améliorations : Forme sauvage du druide alignée sur le SRD 5.2 (action bonus, points de vie temporaires) ; une seule résistance s'applique aux dégâts subis ; avantage aux attaques contre une cible aveuglée ou entravée ; ajustements de plusieurs aptitudes de l'occultiste et du druide.
+
 ## 0.158.28 — 2026-12-06
 - Corrections et améliorations : six aptitudes de sous-classe des hauts niveaux prennent effet en jeu (magicien, barbare, moine, clerc, barde, rôdeur), avec de nouvelles actions de combat et un choix de sorts à la montée de niveau du magicien.
 

@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.35 — 2026-12-06
+- Corrections et améliorations : un sort de soins peut viser un allié ou le compagnon, une réaction défensive du rôdeur suit mieux la règle, une ligne du journal précédent est rectifiée
+
 ## 0.158.34 — 2026-12-06
 - Corrections et améliorations : documentation relue, mention de la SRD 5.2.1 complétée dans la licence et le README
 
@@ -9,7 +12,7 @@ Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 - Corrections et améliorations : le titre de fin de campagne annoncé dans la version précédente garantit bien le plus haut rang de prestige
 
 ## 0.158.32 — 2026-12-06
-- Corrections et améliorations : un titre de fin de campagne garantit désormais le plus haut rang de prestige
+- Corrections et améliorations : version technique, sans changement de jeu (le rang de prestige annoncé arrive dans la version suivante)
 
 ## 0.158.31 — 2026-12-06
 - Corrections et améliorations : une nuit de repos sous un toit, en ville, apaise toujours l'esprit comme prévu ; un bouton permet de donner congé à un allié qui t'accompagne

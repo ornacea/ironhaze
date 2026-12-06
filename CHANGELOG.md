@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.32 — 2026-12-06
+- Corrections et améliorations : un titre de fin de campagne garantit désormais le plus haut rang de prestige
+
 ## 0.158.31 — 2026-12-06
 - Corrections et améliorations : une nuit de repos sous un toit, en ville, apaise toujours l'esprit comme prévu ; un bouton permet de donner congé à un allié qui t'accompagne
 

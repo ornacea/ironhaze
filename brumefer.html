@@ -575,7 +575,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.25</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.26</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -991,6 +991,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.26","d":"2026-12-06","items":["Corrections et améliorations : aptitudes de sous-classe et sorts des hauts niveaux alignés sur le SRD 5.2 (sous-classes au niveau 3, immunités et résistances, effets secondaires des sorts, sorts lancés à un niveau supérieur) ; nouveaux choix d'aptitudes sur la fiche du héros et nouvelles actions de combat ; plusieurs corrections du combat aux hauts niveaux."]},
 {"v":"0.158.25","d":"2026-12-06","items":["Corrections et améliorations : chaque sauvegarde porte un numéro de format, et une sauvegarde venue d'une version plus récente du jeu est refusée au lieu d'abîmer ta partie."]},
 {"v":"0.158.24","d":"2026-12-06","items":["Corrections et améliorations : la fin de la campagne a désormais son écran d'épilogue et un bilan au journal, et chaque choix final a sa propre suite."]},
 {"v":"0.158.23","d":"2026-12-06","items":["Corrections et améliorations : l'heure après un repos long ou court est de nouveau juste."]},
@@ -3028,7 +3029,13 @@ const ALWAYS52 = {clerc:[[3,"Aide"],[3,"Bénédiction"],[3,"Soins"],[3,"Restaura
   occultiste:[[3,"Mains brûlantes"],[3,"Injonction"],[3,"Rayon ardent"],[3,"Suggestion"],[5,"Boule de feu"],[5,"Nuage puant"],[7,"Bouclier de feu"],[7,"Mur de feu"],[9,"Quête"],[9,"Fléau d'insectes"],[9,"Contact avec un autre plan"]],
   barde:[[20,"Mot de pouvoir guérisseur"],[20,"Mot de pouvoir mortel"]],
   druide:[[1,"Parler avec les animaux"],[3,"Pas brumeux"],[3,"Poigne électrique"],[3,"Sommeil"],[5,"Éclair"],[7,"Liberté de mouvement"],[9,"Passage par les arbres"]]};
-function alwaysPrep(id,L,n52){ return ((n52 ? ALWAYS52 : ALWAYS)[id]||[]).filter(x=>x[0]<=L && (!n52 || SP[x[1]])).map(x=>x[1]); }
+/* Sorts du Cercle de la Terre (SRD 5.2) selon la terre choisie sur la fiche (tempérée par défaut) */
+const TERRE_SP = {aride:[[3,"Flou"],[3,"Mains brûlantes"],[3,"Trait de feu"],[5,"Boule de feu"],[7,"Flétrissement"],[9,"Mur de pierre"]],
+  polaire:[[3,"Nappe de brouillard"],[3,"Immobilisation de personne"],[3,"Rayon de givre"],[5,"Tempête de neige"],[7,"Tempête de grêle"],[9,"Cône de froid"]],
+  "tempérée":[[3,"Pas brumeux"],[3,"Poigne électrique"],[3,"Sommeil"],[5,"Éclair"],[7,"Liberté de mouvement"],[9,"Passage par les arbres"]],
+  tropicale:[[3,"Aspersion acide"],[3,"Rayon de maladie"],[3,"Toile d'araignée"],[5,"Nuage puant"],[7,"Métamorphose"],[9,"Fléau d'insectes"]]};
+function alwaysPrep(id,L,n52){ const tr = n52 && id==="druide" && typeof G!=="undefined" && G && G.choix && TERRE_SP[G.choix.terre]; if(tr) return [[1,"Parler avec les animaux"], ...tr].filter(x=>x[0]<=L && SP[x[1]]).map(x=>x[1]);
+  return ((n52 ? ALWAYS52 : ALWAYS)[id]||[]).filter(x=>x[0]<=L && (!n52 || SP[x[1]])).map(x=>x[1]); }
 /* Tables SRD 5.1, niveaux 1 à 20 : lanceurs complets, demi-lanceurs (paladin, rôdeur), magie de pacte (occultiste) */
 const FULLS = (()=>{ const T = [null,[2],[3],[4,2],[4,3],[4,3,2],[4,3,3],[4,3,3,1],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2,1],[4,3,3,3,2,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1,1],[4,3,3,3,3,1,1,1,1],[4,3,3,3,3,2,1,1,1],[4,3,3,3,3,2,2,1,1]];
   const o = {}; for(let L=1;L<=20;L++){ o[L] = {}; T[L].forEach((n,i)=>o[L][i+1] = n); } return o; })();
@@ -3112,31 +3119,31 @@ const CF52 = {
 };
 const LVLF52_DEL = {
  barbare:/^(Voie du Berserker : Frénésie|Critique brutal|Berserker : (Présence intimidante|Représailles))/,
- barde:/^(Chant reposant|Expertise|Contre-charme|Collège du Savoir : Secrets magiques supplémentaires|Secrets magiques|Inspiration supérieure)/,
+ barde:/^(Collège du Savoir : Talent hors pair|Chant reposant|Expertise|Contre-charme|Collège du Savoir : Secrets magiques supplémentaires|Secrets magiques|Inspiration supérieure)/,
  clerc:/^(Conduit divin|Destruction des morts-vivants|Domaine de la Vie : Frappe divine|Intervention divine$)/,
  druide:/^(Jeunesse éternelle|Cercle de la Terre (\(forêt\)|: (Démarche sylvestre|Protection naturelle|Sanctuaire naturel)))/,
- moine:/^(Ki|Arts martiaux d|Frappes de ki|Parade de projectiles|Esprit tranquille|Pureté physique|Langage du soleil|Âme de diamant|Jeunesse éternelle|Désertion de l'âme|Perfection|Main ouverte : (Plénitude|Tranquillité|Paume vibrante))/,
- paladin:/^(Incantation|Santé divine|Châtiment divin amélioré|Contact purifiant|Dévotion : Pureté d'esprit)/,
- guerrier:/^Champion : (Athlète remarquable|Style de combat supplémentaire)/,
- rodeur:/^(Incantation|Vigilance primitive|Foulée tellurique|Camouflage naturel|Disparition|Ennemi juré et Explorateur|Tueur d'ennemis|Chasseur : Attaque multiple)/,
- roublard:/^(Talent fiable|Perception aveugle|Esprit fuyant)/,
- ensorceleur:/^(Métamagie|Source de magie|Restauration ensorcelée|Lignée draconique : Présence draconique)/,
+ moine:/^(Tradition de la Main ouverte|Ki|Arts martiaux d|Frappes de ki|Parade de projectiles|Esprit tranquille|Pureté physique|Langage du soleil|Âme de diamant|Jeunesse éternelle|Désertion de l'âme|Perfection|Main ouverte : (Plénitude|Tranquillité|Paume vibrante))/,
+ paladin:/^(Serment de Dévotion$|Dévotion : Nimbe sacré|Incantation|Santé divine|Châtiment divin amélioré|Contact purifiant|Dévotion : Pureté d'esprit)/,
+ guerrier:/^Champion : (Athlète remarquable|Style de combat supplémentaire|Survivant)/,
+ rodeur:/^(Chasseur : (Défense du chasseur supérieure|Tueur de colosses|Tactiques défensives)|Incantation|Vigilance primitive|Foulée tellurique|Camouflage naturel|Disparition|Ennemi juré et Explorateur|Tueur d'ennemis|Chasseur : Attaque multiple)/,
+ roublard:/^(Voleur : (Furtivité suprême|Utilisation d'objets magiques)|Talent fiable|Perception aveugle|Esprit fuyant)/,
+ ensorceleur:/^(Métamagie|Source de magie|Restauration ensorcelée|Lignée draconique : (Présence draconique|Affinité élémentaire|Ailes de dragon))/,
  occultiste:/^(Manifestations occultes|Faveur de pacte|Maître de l'occulte|Fiélon : (Chance du ténébreux|Traversée des enfers))/,
  magicien:/^(École d'Évocation|Évocation : Sorts mineurs puissants)/
 };
 const LVLF52_ADD = {
  barbare:[[9,"Frappe brutale","Quand tu attaques de façon téméraire, tu peux renoncer à l'avantage d'une attaque de Force par tour : si elle touche, +1d10 dégâts (2d10 au niveau 17) et la cible est repoussée de 4,5 m."],[10,"Berserker : Représailles","Quand une créature à 1,5 m te blesse, tu peux lui porter une attaque au corps à corps en réaction."],[14,"Berserker : Présence intimidante","Action bonus, une fois par repos long (ou en dépensant une rage) : chaque créature de ton choix à 9 m réussit une sauvegarde de Sagesse (DD 8 + FOR + maîtrise) ou est effrayée pendant 1 minute."],[3,"Voie du Berserker : Frénésie","Pendant ta rage, si tu attaques de façon téméraire, ta première attaque qui touche à chaque tour inflige autant de d6 supplémentaires que ton bonus de rage."],[3,"Savoir primitif","Une compétence de barbare de plus. Pendant ta rage, tes tests d'Acrobaties, de Discrétion, d'Intimidation, de Perception et de Survie peuvent utiliser la Force."],[7,"Bond instinctif","Quand tu entres en rage, tu peux te déplacer de la moitié de ta vitesse."],[13,"Frappe brutale améliorée","Deux effets de plus pour Frappe brutale : Coup déstabilisant (−5 à la prochaine sauvegarde de la cible) ou Coup affaiblissant (désavantage à sa prochaine attaque)."],[17,"Frappe brutale améliorée (2)","Frappe brutale inflige 2d10 et applique deux effets différents."]],
  clerc:[[2,"Conduit divin","Deux utilisations (trois au niveau 6, quatre au niveau 18) ; un repos court en rend une, un repos long toutes. Renvoi des morts-vivants : ils fuient s'ils ratent une sauvegarde de Sagesse."],[3,"Domaine de la Vie","Disciple de la vie : tes sorts de soins rendent 2 + niveau du sort PV supplémentaires. Préservation de la vie (Conduit divin). Sorts de domaine toujours préparés."],[7,"Frappes bénies : Frappe divine","Une fois par tour, quand tu touches avec une arme : +1d8 radiant (2d8 au niveau 14)."],[10,"Intervention divine","Une fois par repos long : tu lances sans emplacement un sort préparé de niveau 5 au plus (option « Intervention divine » en combat)."],[5,"Incinération des morts-vivants","Quand tu renvoies les morts-vivants, chacun de ceux qui ratent la sauvegarde subit autant de d8 radiants que ton modificateur de Sagesse (minimum 1)."],[14,"Frappes bénies améliorées","Frappe divine inflige 2d8 radiant."]],
- druide:[[10,"Cercle de la Terre : Protection de la nature","Immunité à l'état empoisonné ; résistance à la foudre (terre tempérée)."],[14,"Cercle de la Terre : Sanctuaire de la nature","Action : tu dépenses une Forme sauvage ; des arbres spectraux t'offrent un abri partiel (+2 CA) pendant 1 minute, et tes alliés y gagnent ta résistance."],[3,"Cercle de la Terre (tempéré)","Sorts de cercle toujours préparés : Pas brumeux, Poigne électrique, Sommeil, puis Éclair (5), Liberté de mouvement (7), Passage par les arbres (9)."],[6,"Cercle de la Terre : Récupération naturelle","Une fois par repos long, après un repos court, récupère des emplacements."],[2,"Compagnon sauvage","Tu peux dépenser une Forme sauvage ou un emplacement pour lancer Appel de familier sans composantes ; le familier est une fée et disparaît après un repos long."],[3,"Cercle de la Terre : Aide de la terre","Action : tu dépenses une Forme sauvage ; dans une sphère de 3 m à 18 m, chaque créature de ton choix réussit une sauvegarde de Constitution ou subit 2d6 nécrotiques (moitié sinon), et une créature de la zone regagne 2d6 PV (3d6 au niveau 10, 4d6 au niveau 14)."],[5,"Résurgence sauvage","Sans Forme sauvage, un emplacement t'en rend une. Une fois par repos long, une Forme sauvage te rend un emplacement de niveau 1."],[7,"Fureur élémentaire","Frappe primitive (une fois par tour, +1d8 froid, feu, foudre ou tonnerre avec une arme ou sous forme sauvage) ou Sorts puissants (SAG ajoutée aux dégâts de tes sorts mineurs de druide)."],[15,"Fureur élémentaire améliorée","Frappe primitive : 2d8 ; Sorts puissants : +90 m de portée pour tes sorts mineurs à 3 m ou plus."]],
- moine:[[11,"Main ouverte : Pas véloce","Quand tu prends une action bonus autre que Pas du vent, tu peux aussi utiliser Pas du vent."],[2,"Focalisation","Points de focalisation égaux à ton niveau (repos court) : Déluge de coups, Défense patiente, Pas du vent. La page les affiche sous le nom « Ki »."],[5,"Arts martiaux d8","Ton dé d'arts martiaux passe à d8 (d10 au niveau 11, d12 au niveau 17)."],[6,"Frappes renforcées","Tes coups à mains nues peuvent infliger des dégâts de force."],[6,"Main ouverte : Plénitude du corps","En action bonus, autant de fois par repos long que ton modificateur de Sagesse (minimum 1) : tu regagnes un dé d'arts martiaux + SAG PV."],[2,"Métabolisme surnaturel","Au jet d'initiative, une fois par repos long : tu regagnes tous tes points de focalisation et un dé d'arts martiaux + ton niveau de moine en PV."],[3,"Parade d'attaques","Réaction : les dégâts contondants, perforants ou tranchants d'une attaque baissent de 1d10 + DEX + niveau de moine ; ramenés à 0, 1 point de focalisation renvoie le coup (deux dés d'arts martiaux + DEX)."],[9,"Déplacement acrobatique","Tu cours sur les parois verticales et sur les liquides pendant ton déplacement."],[10,"Focalisation accrue","Déluge de coups : trois coups ; Défense patiente : deux dés d'arts martiaux de PV temporaires ; Pas du vent : tu emportes une créature consentante."],[10,"Autorestauration","À la fin de chacun de tes tours, tu peux mettre fin à l'état charmé, effrayé ou empoisonné. La faim et la soif ne t'épuisent plus."],[13,"Parade d'énergie","Parade d'attaques réduit les dégâts de tous les types, pas seulement contondants, perforants et tranchants."],[14,"Survivant discipliné","Maîtrise de tous les jets de sauvegarde ; 1 point de focalisation relance une sauvegarde ratée."],[15,"Focalisation parfaite","Au jet d'initiative, si tu as 3 points de focalisation ou moins, tu remontes à 4."],[17,"Main ouverte : Paume vibrante","4 points de focalisation, après un coup à mains nues : plus tard, la cible subit 10d12 dégâts de force (moitié si elle réussit une sauvegarde de Constitution)."],[18,"Défense supérieure","3 points de focalisation : résistance à tous les dégâts sauf de force pendant 1 minute."],[20,"Corps et esprit","+4 en Dextérité et en Sagesse (maximum 25)."]],
- paladin:[[15,"Dévotion : Châtiment de protection","Quand tu lances Châtiment divin, toi et tes alliés dans ton aura avez un abri partiel jusqu'au début de ton prochain tour (+2 CA)."],[3,"Conduit divin","Deux utilisations (trois au niveau 11) ; un repos court en rend une. Sens divin : pendant 10 minutes, tu détectes célestes, fiélons et morts-vivants à 18 m. Dévotion : Arme sacrée (+CHA aux attaques de ton arme, qui émet de la lumière, pendant 10 minutes)."],[5,"Destrier fidèle","Appel de destrier est toujours préparé ; tu le lances une fois par repos long sans emplacement."],[9,"Abjuration des ennemis","Conduit divin : jusqu'à CHA créatures à 18 m réussissent une sauvegarde de Sagesse ou sont effrayées pendant 1 minute."],[11,"Frappes radieuses","Tes coups avec une arme de corps à corps ou à mains nues infligent +1d8 radiant."],[14,"Contact restaurateur","Quand tu utilises Imposition des mains, 5 PV de la réserve mettent fin à un état : aveuglé, charmé, assourdi, effrayé, paralysé ou étourdi."]],
- rodeur:[[11,"Chasseur : Proie supérieure","Une fois par tour, quand ta Marque du chasseur inflige ses dégâts, une autre créature à 9 m de la cible les subit aussi."],[6,"Mobilité","+3 m de vitesse ; tu escalades et nages à ta vitesse."],[20,"Tueur d'ennemis","Le dé de dégâts de ta Marque du chasseur passe à d10."],[2,"Explorateur habile","Expertise dans une compétence maîtrisée ; deux langues de plus."],[3,"Chasseur : Savoir du chasseur","Tu sais si la créature marquée par ta Marque du chasseur a des immunités, des résistances ou des vulnérabilités."],[9,"Expertise","Deux compétences maîtrisées de plus avec un bonus de maîtrise doublé."],[10,"Infatigable","Action, SAG fois par repos long : 1d8 + SAG PV temporaires. Un repos court réduit ton épuisement de 1."],[13,"Chasseur implacable","Les dégâts ne rompent pas ta concentration sur Marque du chasseur."],[14,"Voile de la nature","Action bonus, SAG fois par repos long : tu es invisible jusqu'à la fin de ton prochain tour."],[17,"Chasseur précis","Avantage à tes attaques contre la créature marquée par ta Marque du chasseur."]],
- roublard:[[5,"Frappe rusée","Quand ton attaque sournoise touche, tu peux renoncer à 1d6 pour un effet (deux au niveau 11) : empoisonner, faire tomber à terre ou te retirer sans attaque d'opportunité."],[3,"Visée stable","Action bonus, si tu ne t'es pas déplacé ce tour : avantage à ta prochaine attaque, et ta vitesse tombe à 0 jusqu'à la fin du tour."],[7,"Talent fiable","Pour un test de compétence maîtrisée, un 9 ou moins au d20 compte comme 10."],[11,"Frappe rusée améliorée","Deux effets de Frappe rusée par attaque sournoise."],[14,"Frappes sournoises","Nouveaux effets de Frappe rusée : Hébéter (2d6), Assommer (6d6) ou Obscurcir (3d6)."],[15,"Esprit fuyant","Maîtrise des sauvegardes de Sagesse et de Charisme."]],
- guerrier:[[3,"Champion : Athlète remarquable","Avantage à l'initiative et aux tests de Force (Athlétisme)."],[7,"Champion : Style de combat supplémentaire","Un second style de combat."],[10,"Champion : Guerrier héroïque","Au début de ton tour en combat, si tu n'as pas d'Inspiration héroïque, tu en gagnes une."],[2,"Esprit tactique","Quand tu rates un test de caractéristique, tu peux dépenser un Second souffle pour ajouter 1d10 ; il n'est pas dépensé si le test reste raté."],[5,"Déplacement tactique","Quand tu utilises Second souffle, tu peux te déplacer de la moitié de ta vitesse sans provoquer d'attaque d'opportunité."],[9,"Maître tactique","Quand tu attaques avec une arme dont tu maîtrises la botte, tu peux la remplacer par Repousser, Saper ou Ralentir."],[13,"Attaques étudiées","Quand tu rates une attaque, tu as l'avantage à ta prochaine attaque contre cette créature avant la fin de ton prochain tour."]],
- ensorceleur:[[2,"Source de magie","Points de sorcellerie égaux à ton niveau : 2 points créent un emplacement de niveau 1, 3 un de niveau 2, 5 un de niveau 3 ; un emplacement rend autant de points que son niveau."],[2,"Métamagie","Deux façons de modeler tes sorts avec tes points de sorcellerie."],[18,"Lignée draconique : Compagnon draconique","Une fois par repos long, sans emplacement : Convocation de dragon (niveau 5, concentration) ; l'esprit draconique porte deux griffes (1d6 + 9 perforant) à ta cible à la fin de chacun de tes tours."],[3,"Lignée draconique : Résilience draconique","+3 PV au niveau 3, puis +1 par niveau d'ensorceleur ; sans armure, ta CA vaut 10 + DEX + CHA. Tu parles le draconique."],[5,"Restauration ensorcelée","Une fois par repos long, un repos court te rend des points de sorcellerie égaux à la moitié de ton niveau d'ensorceleur."],[7,"Sorcellerie incarnée","Sans Sorcellerie innée disponible, 2 points de sorcellerie l'activent ; tant qu'elle est active, deux options de métamagie par sort."],[10,"Métamagie (4)","Deux options de métamagie de plus (six au niveau 17)."],[17,"Métamagie (6)","Deux options de métamagie de plus."],[20,"Apothéose arcanique","Pendant ta Sorcellerie innée, une option de métamagie par tour ne coûte aucun point."]],
+ druide:[[10,"Cercle de la Terre : Protection de la nature","Immunité à l'état empoisonné ; résistance selon ta terre : feu (aride), froid (polaire), foudre (tempérée), poison (tropicale)."],[14,"Cercle de la Terre : Sanctuaire de la nature","Action : tu dépenses une Forme sauvage ; des arbres spectraux t'offrent un abri partiel (+2 CA) pendant 1 minute, et tes alliés y gagnent ta résistance."],[3,"Cercle de la Terre (terre au choix)","Terre choisie sur la fiche, modifiable après un repos long ; ses sorts de cercle sont toujours préparés. Aride : Flou, Mains brûlantes, Trait de feu, puis Boule de feu (5), Flétrissement (7), Mur de pierre (9). Polaire : Nappe de brouillard, Immobilisation de personne, Rayon de givre, puis Tempête de neige, Tempête de grêle, Cône de froid. Tempérée (par défaut) : Pas brumeux, Poigne électrique, Sommeil, puis Éclair, Liberté de mouvement, Passage par les arbres. Tropicale : Aspersion acide, Rayon de maladie, Toile d'araignée, puis Nuage puant, Métamorphose, Fléau d'insectes."],[6,"Cercle de la Terre : Récupération naturelle","Une fois par repos long, après un repos court, récupère des emplacements."],[2,"Compagnon sauvage","Tu peux dépenser une Forme sauvage ou un emplacement pour lancer Appel de familier sans composantes ; le familier est une fée et disparaît après un repos long."],[3,"Cercle de la Terre : Aide de la terre","Action : tu dépenses une Forme sauvage ; dans une sphère de 3 m à 18 m, chaque créature de ton choix réussit une sauvegarde de Constitution ou subit 2d6 nécrotiques (moitié sinon), et une créature de la zone regagne 2d6 PV (3d6 au niveau 10, 4d6 au niveau 14)."],[5,"Résurgence sauvage","Sans Forme sauvage, un emplacement t'en rend une. Une fois par repos long, une Forme sauvage te rend un emplacement de niveau 1."],[7,"Fureur élémentaire","Frappe primitive (une fois par tour, +1d8 froid, feu, foudre ou tonnerre avec une arme ou sous forme sauvage) ou Sorts puissants (SAG ajoutée aux dégâts de tes sorts mineurs de druide)."],[15,"Fureur élémentaire améliorée","Frappe primitive : 2d8 ; Sorts puissants : +90 m de portée pour tes sorts mineurs à 3 m ou plus."]],
+ moine:[[3,"Main ouverte : Technique de la main ouverte","Quand une attaque de ton Déluge de coups touche, choisis : Déséquilibrer (la cible ne peut pas faire d'attaque d'opportunité jusqu'au début de son prochain tour), Repousser (sauvegarde de Force ou repoussée de 4,5 m) ou Renverser (sauvegarde de Dextérité ou à terre)."],[11,"Main ouverte : Pas véloce","Quand tu prends une action bonus autre que Pas du vent, tu peux aussi utiliser Pas du vent."],[2,"Focalisation","Points de focalisation égaux à ton niveau (repos court) : Déluge de coups, Défense patiente, Pas du vent. La page les affiche sous le nom « Ki »."],[5,"Arts martiaux d8","Ton dé d'arts martiaux passe à d8 (d10 au niveau 11, d12 au niveau 17)."],[6,"Frappes renforcées","Tes coups à mains nues peuvent infliger des dégâts de force."],[6,"Main ouverte : Plénitude du corps","En action bonus, autant de fois par repos long que ton modificateur de Sagesse (minimum 1) : tu regagnes un dé d'arts martiaux + SAG PV."],[2,"Métabolisme surnaturel","Au jet d'initiative, une fois par repos long : tu regagnes tous tes points de focalisation et un dé d'arts martiaux + ton niveau de moine en PV."],[3,"Parade d'attaques","Réaction : les dégâts contondants, perforants ou tranchants d'une attaque baissent de 1d10 + DEX + niveau de moine ; ramenés à 0, 1 point de focalisation renvoie le coup (deux dés d'arts martiaux + DEX)."],[9,"Déplacement acrobatique","Tu cours sur les parois verticales et sur les liquides pendant ton déplacement."],[10,"Focalisation accrue","Déluge de coups : trois coups ; Défense patiente : deux dés d'arts martiaux de PV temporaires ; Pas du vent : tu emportes une créature consentante."],[10,"Autorestauration","À la fin de chacun de tes tours, tu peux mettre fin à l'état charmé, effrayé ou empoisonné. La faim et la soif ne t'épuisent plus."],[13,"Parade d'énergie","Parade d'attaques réduit les dégâts de tous les types, pas seulement contondants, perforants et tranchants."],[14,"Survivant discipliné","Maîtrise de tous les jets de sauvegarde ; 1 point de focalisation relance une sauvegarde ratée."],[15,"Focalisation parfaite","Au jet d'initiative, si tu as 3 points de focalisation ou moins, tu remontes à 4."],[17,"Main ouverte : Paume vibrante","4 points de focalisation, après un coup à mains nues : plus tard, la cible subit 10d12 dégâts de force (moitié si elle réussit une sauvegarde de Constitution)."],[18,"Défense supérieure","3 points de focalisation : résistance à tous les dégâts sauf de force pendant 1 minute."],[20,"Corps et esprit","+4 en Dextérité et en Sagesse (maximum 25)."]],
+ paladin:[[3,"Serment de Dévotion","Arme sacrée, par ton Conduit divin : pendant 10 minutes, ton arme ajoute ton Charisme à tes attaques, émet une lumière vive et peut infliger des dégâts radiants. Sorts de serment toujours préparés : Protection contre le mal et le bien, Bouclier de la foi ; puis Aide et Zone de vérité (niveau 5), Lueur d'espoir et Dissipation de la magie (9), Liberté de mouvement et Gardien de la foi (13), Communion et Colonne de flamme (17)."],[20,"Dévotion : Nimbe sacré","Action bonus, une fois par repos long (ou en dépensant un emplacement de niveau 5) : pendant 10 minutes, ton aura s'emplit de lumière solaire ; un ennemi qui commence son tour dans l'aura subit CHA + maîtrise dégâts radiants ; avantage aux sauvegardes imposées par un fiélon ou un mort-vivant."],[15,"Dévotion : Châtiment de protection","Quand tu lances Châtiment divin, toi et tes alliés dans ton aura avez un abri partiel jusqu'au début de ton prochain tour (+2 CA)."],[3,"Conduit divin","Deux utilisations (trois au niveau 11) ; un repos court en rend une. Sens divin : pendant 10 minutes, tu détectes célestes, fiélons et morts-vivants à 18 m. Dévotion : Arme sacrée (+CHA aux attaques de ton arme, qui émet de la lumière, pendant 10 minutes)."],[5,"Destrier fidèle","Appel de destrier est toujours préparé ; tu le lances une fois par repos long sans emplacement."],[9,"Abjuration des ennemis","Conduit divin : jusqu'à CHA créatures à 18 m réussissent une sauvegarde de Sagesse ou sont effrayées pendant 1 minute."],[11,"Frappes radieuses","Tes coups avec une arme de corps à corps ou à mains nues infligent +1d8 radiant."],[14,"Contact restaurateur","Quand tu utilises Imposition des mains, 5 PV de la réserve mettent fin à un état : aveuglé, charmé, assourdi, effrayé, paralysé ou étourdi."]],
+ rodeur:[[3,"Chasseur : Proie du chasseur","Au choix sur la fiche, modifiable après un repos long : Tueur de colosses (une fois par tour, +1d8 contre une cible déjà blessée) ou Briseur de hordes (une fois par tour, une attaque de plus avec la même arme contre une autre créature au contact)."],[7,"Chasseur : Tactiques défensives","Au choix sur la fiche, modifiable après un repos long : Échapper à la horde (les attaques d'opportunité contre toi ont le désavantage) ou Défense contre les attaques multiples (une créature qui te touche a le désavantage à ses autres attaques contre toi ce tour)."],[15,"Chasseur : Défense du chasseur supérieure","Quand tu subis des dégâts, tu peux utiliser ta réaction pour obtenir la résistance à ces dégâts et à ceux du même type jusqu'à la fin du tour."],[11,"Chasseur : Proie supérieure","Une fois par tour, quand ta Marque du chasseur inflige ses dégâts, une autre créature à 9 m de la cible les subit aussi."],[6,"Mobilité","+3 m de vitesse ; tu escalades et nages à ta vitesse."],[20,"Tueur d'ennemis","Le dé de dégâts de ta Marque du chasseur passe à d10."],[2,"Explorateur habile","Expertise dans une compétence maîtrisée ; deux langues de plus."],[3,"Chasseur : Savoir du chasseur","Tu sais si la créature marquée par ta Marque du chasseur a des immunités, des résistances ou des vulnérabilités."],[9,"Expertise","Deux compétences maîtrisées de plus avec un bonus de maîtrise doublé."],[10,"Infatigable","Action, SAG fois par repos long : 1d8 + SAG PV temporaires. Un repos court réduit ton épuisement de 1."],[13,"Chasseur implacable","Les dégâts ne rompent pas ta concentration sur Marque du chasseur."],[14,"Voile de la nature","Action bonus, SAG fois par repos long : tu es invisible jusqu'à la fin de ton prochain tour."],[17,"Chasseur précis","Avantage à tes attaques contre la créature marquée par ta Marque du chasseur."]],
+ roublard:[[9,"Voleur : Furtivité suprême","Nouvelle option de Frappe rusée, Attaque furtive (coût 1d6) : si tu as l'état Invisible grâce à l'action Se cacher, cette attaque n'y met pas fin si tu finis ton tour derrière un abri important ou total."],[13,"Voleur : Utilisation d'objets magiques","Tu peux te lier à quatre objets magiques ; quand tu dépenses la charge d'un objet, lance 1d6 : sur un 6, elle n'est pas dépensée ; tu peux lire tout parchemin de sort (Intelligence ; au-delà du niveau 1, test d'Arcanes DD 10 + niveau du sort)."],[5,"Frappe rusée","Quand ton attaque sournoise touche, tu peux renoncer à 1d6 pour un effet (deux au niveau 11) : empoisonner, faire tomber à terre ou te retirer sans attaque d'opportunité."],[3,"Visée stable","Action bonus, si tu ne t'es pas déplacé ce tour : avantage à ta prochaine attaque, et ta vitesse tombe à 0 jusqu'à la fin du tour."],[7,"Talent fiable","Pour un test de compétence maîtrisée, un 9 ou moins au d20 compte comme 10."],[11,"Frappe rusée améliorée","Deux effets de Frappe rusée par attaque sournoise."],[14,"Frappes sournoises","Nouveaux effets de Frappe rusée : Hébéter (2d6), Assommer (6d6) ou Obscurcir (3d6)."],[15,"Esprit fuyant","Maîtrise des sauvegardes de Sagesse et de Charisme."]],
+ guerrier:[[18,"Champion : Survivant","Défier la mort : avantage aux jets contre la mort, et un 18 à 20 compte comme un 20. Ralliement héroïque : au début de ton tour, si tu as au plus la moitié de tes PV (et plus de 0), tu regagnes 5 + CON PV."],[3,"Champion : Athlète remarquable","Avantage à l'initiative et aux tests de Force (Athlétisme). Juste après un coup critique, tu peux te déplacer de la moitié de ta vitesse sans provoquer d'attaque d'opportunité."],[7,"Champion : Style de combat supplémentaire","Un second style de combat."],[10,"Champion : Guerrier héroïque","Au début de ton tour en combat, si tu n'as pas d'Inspiration héroïque, tu en gagnes une."],[2,"Esprit tactique","Quand tu rates un test de caractéristique, tu peux dépenser un Second souffle pour ajouter 1d10 ; il n'est pas dépensé si le test reste raté."],[5,"Déplacement tactique","Quand tu utilises Second souffle, tu peux te déplacer de la moitié de ta vitesse sans provoquer d'attaque d'opportunité."],[9,"Maître tactique","Quand tu attaques avec une arme dont tu maîtrises la botte, tu peux la remplacer par Repousser, Saper ou Ralentir."],[13,"Attaques étudiées","Quand tu rates une attaque, tu as l'avantage à ta prochaine attaque contre cette créature avant la fin de ton prochain tour."]],
+ ensorceleur:[[6,"Lignée draconique : Affinité élémentaire","Choisis acide, feu, foudre, froid ou poison (sur la fiche, une fois pour toutes) : tu as la résistance à ce type, et tu ajoutes ton Charisme à un jet de dégâts de tes sorts de ce type."],[14,"Lignée draconique : Ailes de dragon","Action bonus : des ailes te donnent une vitesse de vol de 18 m pendant 1 heure ; une fois par repos long, ou pour 3 points de sorcellerie."],[2,"Source de magie","Points de sorcellerie égaux à ton niveau : 2 points créent un emplacement de niveau 1, 3 un de niveau 2, 5 un de niveau 3 ; un emplacement rend autant de points que son niveau."],[2,"Métamagie","Deux façons de modeler tes sorts avec tes points de sorcellerie."],[18,"Lignée draconique : Compagnon draconique","Une fois par repos long, sans emplacement : Convocation de dragon (niveau 5), sans concentration, pour 1 minute ; l'esprit draconique porte deux griffes (1d6 + 9 perforant) à ta cible à la fin de chacun de tes tours."],[3,"Lignée draconique : Résilience draconique","+3 PV au niveau 3, puis +1 par niveau d'ensorceleur ; sans armure, ta CA vaut 10 + DEX + CHA. Tu parles le draconique."],[5,"Restauration ensorcelée","Une fois par repos long, un repos court te rend des points de sorcellerie égaux à la moitié de ton niveau d'ensorceleur."],[7,"Sorcellerie incarnée","Sans Sorcellerie innée disponible, 2 points de sorcellerie l'activent ; tant qu'elle est active, deux options de métamagie par sort."],[10,"Métamagie (4)","Deux options de métamagie de plus (six au niveau 17)."],[17,"Métamagie (6)","Deux options de métamagie de plus."],[20,"Apothéose arcanique","Pendant ta Sorcellerie innée, une option de métamagie par tour ne coûte aucun point."]],
  occultiste:[[2,"Astuce magique","Une fois par repos long, une minute de rite te rend la moitié de tes emplacements de pacte dépensés, arrondie au supérieur."],[3,"Protecteur : le Fiélon","Bénédiction du ténébreux : quand tu réduis une créature hostile à 0 PV, tu gagnes CHA + niveau PV temporaires."],[6,"Fiélon : Chance du ténébreux","CHA fois par repos long (minimum 1) : ajoute 1d10 à un test de caractéristique ou à une sauvegarde."],[9,"Contacter le protecteur","Contact avec un autre plan est toujours préparé ; une fois par repos long, tu le lances sans emplacement et réussis la sauvegarde."],[14,"Fiélon : Traversée des enfers","Une fois par repos long (ou un emplacement de pacte), quand tu touches : la cible réussit une sauvegarde de Charisme ou traverse les plans inférieurs et subit 8d10 psychique."],[20,"Maître de l'occulte","Astuce magique te rend tous tes emplacements de pacte."]],
  magicien:[[3,"École d'Évocation","Savant en évocation : deux sorts d'évocation gratuits dans ton grimoire, puis un par niveau de sort. Sorts mineurs puissants : même réussie, une sauvegarde contre tes sorts mineurs fait subir la moitié des dégâts."],[6,"Évocation : Sculpter les sorts","Tes alliés échappent à tes évocations de zone."],[2,"Érudit","Expertise dans une compétence maîtrisée parmi Arcanes, Histoire, Investigation, Médecine, Nature et Religion."],[5,"Mémorisation de sort","Après un repos court, tu peux remplacer un sort préparé par un autre sort de ton grimoire."]],
- barde:[[2,"Expertise","Deux compétences maîtrisées avec un bonus de maîtrise doublé."],[6,"Collège du Savoir : Découvertes magiques","Deux sorts de plus, pris dans les listes du clerc, du druide ou du magicien ; ils sont toujours préparés."],[7,"Contre-charme","Réaction : quand toi ou un allié à 9 m ratez une sauvegarde contre le charme ou la peur, la sauvegarde est relancée avec l'avantage."],[9,"Expertise","Deux compétences de plus avec un bonus de maîtrise doublé."],[10,"Secrets magiques","Tes sorts de barde peuvent désormais être pris dans les listes du barde, du clerc, du druide et du magicien."],[18,"Inspiration supérieure","Au jet d'initiative, tu regagnes des Inspirations bardiques jusqu'à en avoir deux."],[20,"Paroles de création","Mot de pouvoir guérisseur et Mot de pouvoir mortel sont toujours préparés ; chacun peut viser une seconde créature à 3 m de la première."]]
+ barde:[[14,"Collège du Savoir : Talent hors pair","Quand tu rates un test de caractéristique ou une attaque, dépense une Inspiration : ajoute son dé au résultat ; si tu échoues encore, l'Inspiration n'est pas dépensée."],[2,"Expertise","Deux compétences maîtrisées avec un bonus de maîtrise doublé."],[6,"Collège du Savoir : Découvertes magiques","Deux sorts de plus, pris dans les listes du clerc, du druide ou du magicien ; ils sont toujours préparés."],[7,"Contre-charme","Réaction : quand toi ou un allié à 9 m ratez une sauvegarde contre le charme ou la peur, la sauvegarde est relancée avec l'avantage."],[9,"Expertise","Deux compétences de plus avec un bonus de maîtrise doublé."],[10,"Secrets magiques","Tes sorts de barde peuvent désormais être pris dans les listes du barde, du clerc, du druide et du magicien."],[18,"Inspiration supérieure","Au jet d'initiative, tu regagnes des Inspirations bardiques jusqu'à en avoir deux."],[20,"Paroles de création","Mot de pouvoir guérisseur et Mot de pouvoir mortel sont toujours préparés ; chacun peut viser une seconde créature à 3 m de la première."]]
 };
 function clsFeats(c, n52){ return c ? (n52 && CF52[c.id] ? CF52[c.id] : c.feats) : []; }
 function lvlF(id, n52){ const L = LVLF[id] || []; if(!n52) return L; const d = LVLF52_DEL[id]; return L.filter(f=>!(d && d.test(f[1]))).concat(LVLF52_ADD[id]||[]).sort((a,b)=>a[0]-b[0]); }
@@ -3158,8 +3165,9 @@ function spellBlock(c, sc, L){
   const reg = [[c.id,L1,P1],[c2&&c2.id,L2,P2]].filter(x=>x[2] && x[0]!=="occultiste");
   if(reg.length===2){ const cl = Math.min(20, casterLv(reg[0][0],reg[0][1],S.cls52) + casterLv(reg[1][0],reg[1][1],S.cls52)); if(cl) add(FULLS[cl]); } else reg.forEach(x=>add(x[2].slots));
   [[c.id,P1],[c2&&c2.id,P2]].forEach(([id,P])=>{ if(id==="occultiste" && P) add(P.slots); });
-  const emplArc = {}; if(c.id==="occultiste" || (c2 && c2.id==="occultiste")) (S.arc||[]).forEach(n=>{ const k = spLvl(n); if(k>=6){ if(!slots[k]) emplArc[k] = 1; slots[k] = (slots[k]||0) + 1; } });
-  const myth = mythOf(c.id, L1, c2 && c2.id, L2); if(myth.length) slots[10] = 1;
+  /* Arcanum mystique et magie mythique : une fois par repos long, liés à leur sort (ressources « Arcanum : … » et « Magie mythique »), jamais des emplacements ordinaires */
+  const emplArc = {};
+  const myth = mythOf(c.id, L1, c2 && c2.id, L2);
   const Pm = P1 || P2, m = mod(sc[Pm.ab]), par = {};
   const inA = new Set(A ? [...A.mineurs, ...A.connus, ...A.fixed] : []);
   if(B && P2) [...B.mineurs, ...B.connus, ...B.fixed].forEach(n=>{ if(!inA.has(n)) par[n] = P2.ab; });
@@ -3228,6 +3236,8 @@ function character(){
 function resources(c,sc){
   const o=[], cha=mod(sc.cha); const cl = [c.id]; if(MC()) cl.push(S.mc.cls);
   cl.forEach(id=>resOf(id, clv(id), o, cha));
+  if(cl.includes("occultiste")) (S.arc||[]).filter(n=>SP[n] && spLvl(n)>=6).forEach(n=>o.push({nom:"Arcanum : " + n, max:1, recup:"long"}));
+  if(mythOf(c.id, clv(c.id), MC() ? S.mc.cls : null, MC() ? clv(S.mc.cls) : 0).length) o.push({nom:"Magie mythique", max:1, recup:"long"});
   origFeats().forEach(f=>{ const l = featList(f); if(l) o.push({nom:"Initié à la magie ("+l+")",max:1,recup:"long"}); });
   if((S.feats||[]).includes("Faveur du destin")) o.push({nom:"Faveur du destin",max:1,recup:"court"});
   if((S.feats||[]).includes("Faveur de rappel de sort")) o.push({nom:"Rappel de sort",max:1,recup:"long"});
@@ -3980,6 +3990,29 @@ const maxDice = e => String(e).replace(/(\d*)d(\d+)/g,(m,n,f)=>String((+n||1)*(+
 function upDice(sp, slot){ let d = sp.d; const extra = slot - sp.niv; if(sp.up && extra>0) for(let i=0;i<extra;i++) d += "+" + sp.up; return d; }
 function allSpells(){ const h = G.hero; return [...(h.sorts?h.sorts.mineurs:[]), ...((h.sorts_raciaux||[]).filter(x=>!x.res).map(x=>x.nom)), ...(h.sorts?h.sorts.prepares:[])].filter((v,i,a)=>a.indexOf(v)===i); }
 
+/* Choix d'aptitudes faits sur la fiche : une fois pour toutes (« une »), puis modifiables après chaque repos (« repos ») ou après un repos long (« long ») */
+const CHOIX = [
+  {k:"affin", nom:"Affinité élémentaire", ok:()=>cls52G() && hasC("ensorceleur",6), opts:["acide","feu","foudre","froid","poison"], quand:"une"},
+  {k:"fiel", nom:"Résistance fiélonne", ok:()=>hasC("occultiste",10), opts:["acide","contondant","feu","foudre","froid","nécrotique","perforant","poison","psychique","radiant","tonnerre","tranchant"], quand:"repos"},
+  {k:"terre", nom:"Terre du cercle", ok:()=>cls52G() && hasC("druide",3), opts:["aride","polaire","tempérée","tropicale"], quand:"long", def:"tempérée"},
+  {k:"proie", nom:"Proie du chasseur", ok:()=>cls52G() && hasC("rodeur",3), opts:["Tueur de colosses","Briseur de hordes"], quand:"long", def:"Tueur de colosses"},
+  {k:"tact", nom:"Tactiques défensives", ok:()=>cls52G() && hasC("rodeur",7), opts:["Échapper à la horde","Défense contre les attaques multiples"], quand:"long", def:"Échapper à la horde"}
+];
+const choixOf = k => { const x = CHOIX.find(y=>y.k===k); return x ? choixVal(x) : ""; };
+const choixVal = x => (G.choix||{})[x.k] || x.def || "";
+const choixLibre = x => !(G.choix||{})[x.k] || (x.quand!=="une" && !!(G.choixRepos||{})[x.k]);
+function choixSet(kv){ kv = String(kv||""); const i = kv.indexOf(":"), k = kv.slice(0,i), v = kv.slice(i+1), x = CHOIX.find(y=>y.k===k);
+  if(!x || !x.ok() || !x.opts.includes(v) || G.combat || !choixLibre(x)) return false;
+  G.choix = G.choix || {}; G.choixRepos = G.choixRepos || {}; G.choix[k] = v; delete G.choixRepos[k];
+  logJ("sys", `${esc(x.nom)} : ${esc(v)}.`); return true; }
+function choixRest(kind){ G.choixRepos = G.choixRepos || {}; CHOIX.forEach(x=>{ if(x.quand==="repos" || (x.quand==="long" && kind==="long")) G.choixRepos[x.k] = true; }); }
+/* Résistances du héros : espèce, puis sous-classe (druide 5.2 niveau 10 selon sa terre, Affinité élémentaire 5.2, Résistance fiélonne) */
+const TERRE_RES = {aride:"feu", polaire:"froid", "tempérée":"foudre", tropicale:"poison"};
+function heroResist(){ const o = raceResist(), ch = G.choix || {};
+  if(cls52G() && hasC("druide",10)) o.push(TERRE_RES[ch.terre] || "foudre");
+  if(cls52G() && hasC("ensorceleur",6) && ch.affin) o.push(ch.affin);
+  if(hasC("occultiste",10) && ch.fiel) o.push(ch.fiel);
+  return [...new Set(o)]; }
 function raceResist(){ const o = [], b52 = !!(G.build && G.build.bg52), lg = b52 && linOf(G.build); if(G.race==="ardent") o.push("froid","nécrotique"); if(G.race==="goliath" && !b52) o.push("froid");
   if(tcOwn("25F")) o.push("feu","nécrotique"); if(G.race==="tieffelin") o.push(b52 ? ((lg && lg.res) || "feu") : "feu"); if(G.race==="nain") o.push("poison");
   if(G.race==="drakeide"){ const dr = DRAGONS.find(d=>G.build && d[0]===G.build.dragon); if(dr) o.push(dr[1]); }
@@ -4007,7 +4040,12 @@ function hasE(id){ return !!(typeof G!=="undefined" && G && G.etats && G.etats[i
 function heroIncap(){ return ETAT_INCAP.some(hasE); }
 function etatId(v){ const n = norm(v).replace(/[^a-z]/g,""); return Object.keys(ETATS).find(k=>k===n || k===n.replace(/e$/,"") || k===n.replace(/s$/,"") || k===n.replace(/es$/,"")) || null; }
 function abId(v){ return abKey(v) || ""; }
-function etatAdd(id, o={}){ id = etatId(id); if(!id || G.statut==="mort" || (id==="empoisonne" && tcOwn("25F"))) return ""; if(id==="aterre" && G.statut!=="ok") return "";
+/* Immunités de classe et de sous-classe aux états : Rage aveugle (barbare 6, en rage), Aura de dévotion (paladin 7), Protection de la nature (druide 10), Pureté physique (moine 5.1, niveau 10) */
+function etatImm(id){ if((id==="charme" || id==="effraye") && G.buffs && G.buffs.rage && hasC("barbare",6)) return "Rage aveugle";
+  if(id==="charme" && hasC("paladin",7)) return "Aura de dévotion";
+  if(id==="empoisonne" && hasC("druide",10)) return cls52G() ? "Protection de la nature" : "Protection naturelle";
+  if(id==="empoisonne" && !cls52G() && hasC("moine",10)) return "Pureté physique"; return ""; }
+function etatAdd(id, o={}){ id = etatId(id); if(!id || G.statut==="mort" || (id==="empoisonne" && tcOwn("25F"))) return ""; { const im = etatImm(id); if(im) return ` ${im} : tu ne peux pas être ${ETATS[id][0].toLowerCase()}.`; } if(id==="aterre" && G.statut!=="ok") return "";
   G.etats = G.etats || {}; const fin = o.fin || (o.minutes ? "min" : G.combat ? (o.ab && o.dd ? "sauv" : (id==="agrippe" || id==="entrave") && o.dd ? "action" : "combat") : "min");
   G.etats[id] = {src:String(o.src||""), dd:Math.max(0, Math.min(30, +o.dd||0)), ab:abId(o.ab), fin, t: fin==="min" && G.clock!=null ? G.clock + Math.max(1, +o.minutes||60) : null};
   let t = ` Tu subis l'état <b>${ETATS[id][0]}</b>${G.etats[id].dd && fin!=="min" ? ` (DD ${G.etats[id].dd})` : ""}.`;
@@ -4020,7 +4058,8 @@ function heroSave(ab, dd, label){ const AB = ETAT_AB[ab] || "Constitution";
   if((ab==="for" || ab==="dex") && ["paralyse","etourdi","petrifie"].some(hasE)) return {ok:false, txt:`${label} : sauvegarde de ${AB} ratée d'office`};
   const cb = checkBonus("sauvegarde", AB).b, mode = ab==="dex" && hasE("entrave") ? "desavantage" : "normal"; let d = d20(mode); const bl = G.buffs.beni ? roll("1d4").total : 0; let tot = d.r + cb + bl;
   if(tot < dd){ const ir = inspReroll(d, mode); if(ir){ d = ir; tot = d.r + cb + bl; } }
-  return {ok:tot>=dd, txt:`${label} : sauvegarde de ${AB} d20 (${d.txt}) ${sg(cb)}${bl ? ` + ${bl} (bénédiction)` : ""} = <b>${tot}</b> contre DD ${dd} → <b>${tot>=dd ? "réussie" : "ratée"}</b>`}; }
+  let ch = 0; { const ct = G.res && G.res["Chance du ténébreux"]; if(tot < dd && ct && ct.val>0 && tot + 10 >= dd){ ct.val--; ch = roll("1d10").total; tot += ch; } }
+  return {ok:tot>=dd, txt:`${label} : sauvegarde de ${AB} d20 (${d.txt}) ${sg(cb)}${bl ? ` + ${bl} (bénédiction)` : ""}${ch ? ` + ${ch} (chance du ténébreux)` : ""} = <b>${tot}</b> contre DD ${dd} → <b>${tot>=dd ? "réussie" : "ratée"}</b>`}; }
 function etatsFinTour(){ if(!G.etats) return; Object.keys(G.etats).forEach(id=>{ const e = G.etats[id]; if(!ETATS[id] || e.fin!=="sauv" || !e.dd) return; const r = heroSave(e.ab||"con", e.dd, ETATS[id][0]); clog(r.txt + "." + (r.ok ? etatDel(id) : "")); }); }
 function etatsFinCombat(){ if(!G.etats) return ""; let t = ""; Object.keys(G.etats).forEach(id=>{ if(G.etats[id].fin!=="min") t += etatDel(id, "fin du combat"); }); return t; }
 function etatsTick(){ if(!G.etats || G.clock==null) return; Object.keys(G.etats).forEach(id=>{ const e = G.etats[id]; if(e.fin==="min" && e.t!=null && G.clock >= e.t) logJ("sys", etatDel(id, "le temps a passé").trim()); }); }
@@ -4038,10 +4077,11 @@ function foeEtatHit(e){ const x = e.etatHit; if(!x || G.statut!=="ok" || hasE(x.
   return etatAdd(x.id, {src:e.nom, dd:x.dd}); }
 function hurt(n,type,crit){
   let note = "";
+  if(n>0 && /poison/i.test(type||"") && !cls52G() && hasC("druide",10)) return " (protection naturelle : immunité au poison)";
   if(n>0 && /poison/i.test(type||"") && tcOwn("25F")) return " (corps de cendre : immunité au poison)";
   if(hasE("petrifie") && n>0){ n = Math.floor(n/2); note = " (pétrifié : résistance, moitié)"; }
   if(G.buffs.rage && /contondant|perforant|tranchant/i.test(type||"")){ n = Math.floor(n/2); note = " (rage : moitié)"; }
-  { const ty = norm(type||""), hitR = raceResist().find(x=>ty.includes(norm(x))); if(hitR && n>0 && !note){ n = Math.floor(n/2); note = ` (résistance ${hitR} : moitié)`; } }
+  { const ty = norm(type||""), hitR = heroResist().find(x=>ty.includes(norm(x))); if(hitR && n>0 && !note){ n = Math.floor(n/2); note = ` (résistance ${hitR} : moitié)`; } }
   { const ty = norm(type||""); if(n>0 && !note && G.combat && G.combat.dark && hasBoon("Faveur de l'esprit de la nuit") && !/psychique|radiant/.test(ty)){ n = Math.floor(n/2); note = " (esprit de la nuit : moitié)"; } }
   { const se = G.res["Endurance de la pierre"], kc = G.combat; if(se && se.val>0 && n>0 && G.statut!=="a_terre" && !heroIncap() && !(kc && kc.heroReac===kc.round) && (n >= G.pv || n >= Math.max(6, Math.ceil(G.pvmax/4)))){ const d = roll("1d12"), m = Math.min(n, Math.max(0, d.total + G.hero.mods.con)); se.val--; if(kc) kc.heroReac = kc.round; n -= m; note += ` Endurance de la pierre : ${d.detail} ${sg(G.hero.mods.con)} = −${m} dégâts.`; } }
   const n0 = n;
@@ -4063,10 +4103,13 @@ function hurt(n,type,crit){
 function concCheck(n){ if(!G.conc || n<=0) return ""; if(G.statut!=="ok") return endConc("tu perds connaissance");
   const dc = Math.min(30, Math.max(10, Math.floor(n/2))), sb = checkBonus("sauvegarde","Constitution").b, d = d20("normal"), bl = G.buffs.beni ? roll("1d4").total : 0, tt = d.r + sb + bl;
   return tt>=dc ? ` Concentration maintenue sur ${G.conc.nom} (Constitution ${tt} contre DD ${dc}).` : endConc(`Constitution ${tt} contre DD ${dc}`); }
-const CONC = {"Convocation de dragon":"dragon","Bénédiction":"beni","Bouclier de la foi":"foi","Arme spirituelle":"armeSpi","Sommeil":"@etat","Esprits gardiens":"gardiens","Hâte":"hate","Marque du chasseur":"marque","Maléfice":"malef","Immobilisation de personne":"@etat","Motif hypnotique":"@etat","Peur":"@etat","Immobilisation de monstre":"@etat","Bannissement":"@etat"};
+const CONC = {"Convocation de dragon":"dragon","Bénédiction":"beni","Bouclier de la foi":"foi","Arme spirituelle":"armeSpi","Sommeil":"@etat","Esprits gardiens":"gardiens","Hâte":"hate","Marque du chasseur":"marque","Maléfice":"malef","Immobilisation de personne":"@etat","Motif hypnotique":"@etat","Peur":"@etat","Immobilisation de monstre":"@etat","Bannissement":"@etat",
+  /* sorts de zone 4 à 9 à concentration (SRD 5.2) : leurs dégâts sont infligés une fois, mais ils prennent la concentration */
+  "Mur de feu":"@zone","Assassin imaginaire":"@zone","Tentacules noirs":"@zone","Brume mortelle":"@zone","Fléau d'insectes":"@zone","Rayon de soleil":"@zone","Barrière de lames":"@zone","Mur de glace":"@zone","Mur d'épines":"@zone","Boule de feu à explosion retardée":"@zone","Nuage incendiaire":"@zone","Ennemi subconscient":"@zone"};
 function endConc(why){ const c = G.conc; if(!c) return ""; G.conc = null;
   if(c.buff[0]!=="@") delete G.buffs[c.buff];
-  else if(G.combat) G.combat.ennemis.forEach(e=>{ if(e.concBy===c.nom){ if(e.etat==="paralyse"||e.etat==="fascine"||e.etat==="somnolent"||e.etat==="endormi") e.etat = "ok"; delete e.concBy; } });
+  else if(G.combat) G.combat.ennemis.forEach(e=>{ if(e.concBy===c.nom){ if(e.etat==="paralyse"||e.etat==="fascine"||e.etat==="somnolent"||e.etat==="endormi") e.etat = "ok"; else if(e.etat==="fui" && e.pv>0){ e.etat = "ok"; e.contact = false; } delete e.concBy; } });
+  if(G.combat) G.combat.ennemis.forEach(e=>{ if(e.secs) e.secs = e.secs.filter(x=>!(x.conc && x.n===c.nom)); });
   return ` <b>Concentration rompue</b> (${why}) : ${c.nom} prend fin.`; }
 function concStart(name){ const b = CONC[name]; if(!b) return ""; const prev = G.conc ? endConc(G.conc.nom!==name ? "nouveau sort de concentration" : "sort relancé") : ""; G.conc = {nom:name, buff:b}; return prev; }
 function deathNote(){ if(G.mort.f>=3){ G.statut = "mort"; return " Troisième échec : la mort t'emporte."; } return ` Échecs contre la mort : ${G.mort.f}/3.`; }
@@ -6332,7 +6375,7 @@ function acInfoSafe(){ try { return G.hero.ca || null; } catch(e){ return null; 
 function recoverSlots(budget){ let t = ""; for(const k of slotLevels().reverse()){ if(k>=6 || G.slots[k].arc) continue; while(budget>=k && G.slots[k].val<G.slots[k].max){ G.slots[k].val++; budget -= k; t += ` +1 emplacement niv. ${k}`; } } return t; }
 function rest(kind){ const camp = kind==="long" && campOk() ? {f:campFeu(), g:campGarde(), c:compGuard()} : null;
   if(camp) logJ("sys", `🔥 Tu allumes un feu de camp (${esc(camp.f)}) ; ${esc(camp.g==="ton familier" ? "ton familier" : camp.g)} monte la garde pendant ton sommeil.`);
-  compRest(kind, !!(camp && camp.c)); try{ allyRest(kind); }catch(e){} try{ empRest(kind, !!camp); }catch(e){ console.error(e); }
+  compRest(kind, !!(camp && camp.c)); try{ allyRest(kind); }catch(e){} choixRest(kind); try{ empRest(kind, !!camp); }catch(e){ console.error(e); }
   const c = cls(), L = G.niveau; G.repas = false; clockAdd(kind==="long" ? 480 : 60); if(kind==="long") G.lastLong = G.clock; G._restAt = G.clock; G._restMin = kind==="long" ? 480 : 60; compLeave();
   if(kind==="long"){
     if(G.aide){ G.pvmax -= G.aide; G.aide = 0; }
@@ -6342,7 +6385,9 @@ function rest(kind){ const camp = kind==="long" && campOk() ? {f:campFeu(), g:ca
     logJ("sys",`Repos long : PV, sorts et capacités récupérés ; dés de vie ${G.dv}/${L}.`+(G.canPrepare?" Tu peux changer tes sorts préparés (panneau de droite).":"")); lrSnap(); return;
   }
   let t = "Repos court.", spent = 0, gained = 0;
-  while(G.dv>0 && G.pv<G.pvmax){ const r = roll("1d"+Math.max(c.hd,(mcCls()||c).hd)); gained += heal(Math.max(1, r.total+G.hero.mods.con)); G.dv--; spent++; }
+  const mc = mcCls(), big = mc && mc.hd > c.hd ? mc : c, small = big===c ? (mc || c) : c, nSmall = big===small ? 0 : gclv(small.id);
+  /* une réserve par classe : les plus gros dés se dépensent d'abord ; il reste toujours les plus petits */
+  while(G.dv>0 && G.pv<G.pvmax){ const r = roll("1d" + (G.dv > nSmall ? big.hd : small.hd)); gained += heal(Math.max(1, r.total+G.hero.mods.con)); G.dv--; spent++; }
   if(spent){ t += ` ${spent} dé${spent>1?"s":""} de vie : +${gained} PV.`; if(hasC("barde",2)){ const bl = gclv("barde"), s = roll("1d"+(bl>=17?12:bl>=13?10:bl>=9?8:6)); t += ` Chant reposant : +${heal(s.total)} PV.`; } }
   for(const k in G.res){ const r = G.res[k]; if(r.recup==="court") r.val = r.max; else if(r.recup==="court1") r.val = Math.min(r.max, r.val + 1); } G.rimpl = 0;
   if(G.res["Points de sorcellerie"]){ const p = G.res["Points de sorcellerie"], r52 = G.res["Restauration ensorcelée"];
@@ -6416,6 +6461,7 @@ function heroBrief(short, invQ){
     `PV ${G.pv}/${G.pvmax}${G.pvtemp?` (+${G.pvtemp} temporaires)`:""}, CA ${curAC()}, état : ${G.statut==="ok"?"valide":G.statut}${etatsTxt()}${G.forme?`, sous forme de ${G.forme.nom.toLowerCase()} (${G.forme.pv}/${G.forme.pvmax} PV)`:""}. XP ${G.xp}.${(()=>{ try{ return encBrief(); }catch(e){ return ""; } })()}`,
     `Caractéristiques : ${AB.map(a=>ABS[a]+" "+h.carac[a]+" ("+sg(h.mods[a])+")").join(", ")}. Maîtrise +${h.maitrise}.`,
     (()=>{ const S = subcls().filter(x=>x.ok); return S.length ? `Sous-classe : ${S.map(x=>x.cls+", "+x.nom).join(" ; ")}.` : ""; })(),
+    (()=>{ const X = CHOIX.filter(x=>x.ok() && choixVal(x)); return X.length ? `Choix d'aptitudes : ${X.map(x=>x.nom+" : "+choixVal(x)).join(" ; ")}.` : ""; })(),
     `Compétences maîtrisées : ${h.competences.filter(c=>c.maitrise).map(c=>c.nom+" "+sg(c.bonus)).join(", ")}.`,
     `Attaques : ${h.attaques.map(a=>a.n+" "+sg(a.hit)+", "+a.dmg+(a.mast?" (maîtrise : "+WM_TXT[a.mast][0]+")":"")).join(" ; ")}${h.attaque_extra>1?` (${h.attaque_extra} attaques par action)`:""}.`,
     h.sorts ? `Sorts : mineurs ${h.sorts.mineurs.join(", ")} ; disponibles ${h.sorts.prepares.join(", ")} ; emplacements ${slotLevels().map(k=>`niv. ${k} ${G.slots[k].val}/${G.slots[k].max}`).join(", ")}.` : "",
@@ -7885,6 +7931,7 @@ function doTest(){
   { const ind = G.res["Indomptable"]; if(t.type==="sauvegarde" && ind && ind.val>0 && d.r + b + extra < t.dd){ ind.val--; const d2 = d20(mode), il = gclv("guerrier"); logJ("de", `Indomptable : la sauvegarde ratée (${d.r}) est relancée, + ${il} (niveau de guerrier).`); d = d2; extra += il; xtxt += ` + ${il} (indomptable)`; } }
   let tot = d.r + b + extra, ok = tot >= t.dd, fate = "";
   { const ss = G.res["Second souffle"]; if(!ok && !isSave && cls52G() && hasC("guerrier",2) && ss && ss.val>0){ const tm = roll("1d10").total; tot += tm; ok = tot >= t.dd; if(ok) ss.val--; fate += ` + ${tm} (esprit tactique${ok ? ", un Second souffle dépensé" : ", toujours raté : Second souffle gardé"})`; } }
+  { const ct = G.res["Chance du ténébreux"]; if(!ok && ct && ct.val>0 && tot + 10 >= t.dd){ ct.val--; const dv = roll("1d10").total; tot += dv; ok = tot >= t.dd; fate += ` + ${dv} (chance du ténébreux)`; } }
   { const fr = G.res["Faveur du destin"]; if(!ok && fr && fr.val>0 && tot + 8 >= t.dd){ fr.val--; const dv = roll("2d4").total; tot += dv; ok = tot >= t.dd; fate = ` + ${dv} (faveur du destin)`; } }
   if(t.type==="sauvegarde" && /^(for|dex)/.test(norm(t.nom)) && ["paralyse","etourdi","petrifie"].some(hasE)){ ok = false; fate += " (ratée d'office : tu es hors d'état d'agir)"; }
   logJ("de", `${esc(label)} : d20 (${d.txt}) ${sg(b)}${xtxt}${fate} = <b>${tot}</b> contre DD ${t.dd} → <b>${ok?"réussite":"échec"}</b>${d.r===20?" (20 naturel)":d.r===1?" (1 naturel)":""}`);
@@ -7893,8 +7940,9 @@ function doTest(){
   mj(`Résultat du test de ${label} (${t.raison||"action en cours"}) : ${tot} contre DD ${t.dd}, ${ok?"RÉUSSITE":"ÉCHEC"}${d.r===20?" éclatante":d.r===1?" cuisante":""}.${t.inf && !ok ? ` Influencer raté : ${t.inf.cible} refuse ; la même demande lui est impossible pendant 24 h.` : ""} Raconte la conséquence.`, null);
 }
 function deathSave(){
-  let d0 = d20("normal"); if(d0.r<10){ const ir = inspReroll(d0, "normal"); if(ir) d0 = ir; }
-  const r0 = d0.r, bl = (r0>1 && r0<20) ? bless() : {v:0,t:""}, r = r0===1||r0===20 ? r0 : Math.min(19, r0+bl.v); let t = `Jet contre la mort : d20 = <b>${r0}</b>${d0.ds && d0.txt!==String(r0) ? " ("+d0.txt+")" : ""}${bl.t} → `;
+  const champ = cls52G() && hasC("guerrier",18), md = champ ? "avantage" : "normal"; /* Champion 5.2, Défier la mort : avantage, et 18 à 20 comptent comme 20 */
+  let d0 = d20(md); if(d0.r<10){ const ir = inspReroll(d0, md); if(ir) d0 = ir; }
+  const r0 = champ && d0.r>=18 ? 20 : d0.r, bl = (r0>1 && r0<20) ? bless() : {v:0,t:""}, r = r0===1||r0===20 ? r0 : Math.min(19, r0+bl.v); let t = `Jet contre la mort : d20 = <b>${d0.r}</b>${d0.ds && d0.txt!==String(d0.r) ? " ("+d0.txt+")" : ""}${bl.t}${champ && d0.r>=18 && d0.r<20 ? " (Défier la mort : compte comme 20)" : ""} → `;
   if(r===20){ G.pv = 1; G.statut = "ok"; G.mort = {s:0,f:0}; t += "tu reprends connaissance avec 1 PV !"; }
   else if(r===1){ G.mort.f += 2; t += "deux échecs."; }
   else if(r>=10){ G.mort.s++; t += `réussite (${G.mort.s}/3).`; }
@@ -8214,7 +8262,7 @@ const CSP = {
  "Projectile magique":{k:"auto",d:"3d4+3",t:"force",niv:1,up:"1d4+1"}, "Chauffer le métal":{k:"auto",d:"2d8",t:"feu",niv:2,up:"1d8"},
  "Rayon ardent":{k:"multiatt",d:"2d6",t:"feu",niv:2,n:3},
  "Sommeil":{k:"sommeil",niv:1},
- "Immobilisation de personne":{k:"etat",niv:2,etat:"paralyse"}, "Motif hypnotique":{k:"etat",niv:3,etat:"fascine",multi:1}, "Peur":{k:"etat",niv:3,etat:"fui",multi:1},
+ "Immobilisation de personne":{k:"etat",niv:2,etat:"paralyse",upT:1}, "Motif hypnotique":{k:"etat",niv:3,etat:"fascine",multi:1}, "Peur":{k:"etat",niv:3,etat:"fui",multi:1},
  "Toucher du vampire":{k:"vamp",d:"3d6",t:"nécrotique",niv:3,up:"1d6"},
  "Soins":{k:"soin",d:"2d8",niv:1,up:"2d8"}, "Mot de guérison":{k:"soin",d:"2d4",niv:1,bonus:1,up:"2d4"},
  "Prière de guérison":{k:"soin",d:"2d8",niv:2,up:"1d8",nomod:1}, "Mot de guérison de groupe":{k:"soin",d:"2d4",niv:3,bonus:1,up:"1d4"},
@@ -8232,11 +8280,11 @@ const CSP = {
  "Simulacre de vie":{k:"temp",d:"2d4+4",niv:1,up:"5"},
  "Tempête de grêle":{k:"sv",d:"2d10+4d6",t:"contondant et froid",niv:4,moitie:1,multi:1,up:"1d10"}, "Mur de feu":{k:"sv",d:"5d8",t:"feu",niv:4,moitie:1,multi:1,up:"1d8"},
  "Flétrissement":{k:"sv",d:"8d8",t:"nécrotique",niv:4,moitie:1,up:"1d8"}, "Assassin imaginaire":{k:"sv",d:"4d10",t:"psychique",niv:4,moitie:1,up:"1d10"},
- "Tentacules noirs":{k:"sv",d:"3d6",t:"contondant",niv:4,multi:1}, "Bannissement":{k:"etat",niv:4,etat:"fui",sav:"Charisme"},
+ "Tentacules noirs":{k:"sv",d:"3d6",t:"contondant",niv:4,multi:1}, "Bannissement":{k:"etat",niv:4,etat:"fui",sav:"Charisme",upT:1},
  "Cône de froid":{k:"sv",d:"8d8",t:"froid",niv:5,moitie:1,multi:1,up:"1d8"}, "Colonne de flamme":{k:"sv",d:"5d6+5d6",t:"feu et radiant",niv:5,moitie:1,multi:1,up:"1d6+1d6"},
  "Brume mortelle":{k:"sv",d:"5d8",t:"poison",niv:5,moitie:1,multi:1,up:"1d8"}, "Fléau d'insectes":{k:"sv",d:"4d10",t:"perforant",niv:5,moitie:1,multi:1,up:"1d10"},
- "Immobilisation de monstre":{k:"etat",niv:5,etat:"paralyse"}, "Soins de groupe":{k:"soin",d:"5d8",niv:5,up:"1d8"},
- "Chaîne d'éclairs":{k:"sv",d:"10d8",t:"foudre",niv:6,moitie:1,multi:1,max:4}, "Cercle de mort":{k:"sv",d:"8d8",t:"nécrotique",niv:6,moitie:1,multi:1,up:"2d8"},
+ "Immobilisation de monstre":{k:"etat",niv:5,etat:"paralyse",upT:1}, "Soins de groupe":{k:"soin",d:"5d8",niv:5,up:"1d8"},
+ "Chaîne d'éclairs":{k:"sv",d:"10d8",t:"foudre",niv:6,moitie:1,multi:1,max:4,upT:1}, "Cercle de mort":{k:"sv",d:"8d8",t:"nécrotique",niv:6,moitie:1,multi:1,up:"2d8"},
  "Désintégration":{k:"sv",d:"10d6+40",t:"force",niv:6,up:"3d6"}, "Contamination":{k:"sv",d:"14d6",t:"nécrotique",niv:6,moitie:1},
  "Guérison":{k:"soin",d:"70",niv:6,up:"10",nomod:1}, "Rayon de soleil":{k:"sv",d:"6d8",t:"radiant",niv:6,moitie:1,multi:1},
  "Barrière de lames":{k:"sv",d:"6d10",t:"force",niv:6,moitie:1,multi:1}, "Sphère glaciale":{k:"sv",d:"10d6",t:"froid",niv:6,moitie:1,multi:1,up:"1d6"},
@@ -8246,7 +8294,7 @@ const CSP = {
  "Régénération":{k:"soin",d:"4d8+15",niv:7,nomod:1},
  "Éclat du soleil":{k:"sv",d:"12d6",t:"radiant",niv:8,moitie:1,multi:1}, "Nuage incendiaire":{k:"sv",d:"10d8",t:"feu",niv:8,moitie:1,multi:1},
  "Débilité":{k:"sv",d:"10d12",t:"psychique",niv:8,moitie:1}, "Domination de monstre":null,
- "Mot de pouvoir étourdissant":{k:"mot",niv:8,seuil:150,etat:"etourdi"}, "Mot de pouvoir mortel":{k:"mot",niv:9,seuil:100,etat:"mort"},
+ "Mot de pouvoir étourdissant":{k:"mot",niv:8,seuil:150,etat:"etourdi"}, "Mot de pouvoir mortel":{k:"mot",niv:9,seuil:100,etat:"mort",sinon:"12d12",t:"psychique"},
  "Nuée de météores":{k:"sv",d:"20d6+20d6",t:"feu et contondant",niv:9,moitie:1,multi:1},
  "Cataclysme d'étoiles":{k:"sv",d:"15d10+15d10",t:"feu et force",niv:10,moitie:1,multi:1}, "Mot de pouvoir : néant":{k:"mot",niv:10,seuil:250,etat:"mort"},
  "Aube des dieux":{k:"soin",d:"300",niv:10,nomod:1}, "Jugement céleste":{k:"sv",d:"25d10",t:"radiant",niv:10,moitie:1,multi:1}, "Ennemi subconscient":{k:"sv",d:"10d10",t:"psychique",niv:9,moitie:1,multi:1},
@@ -8275,7 +8323,7 @@ function aoeTargets(name, zone){ const z = zone || AOE[name]; const al = G.comba
   const c = targets(1)[0]; if(!c) return []; const d0 = foeD(c);
   return [c, ...al.filter(e=>e!==c && Math.abs(foeD(e)-d0) <= z[1])]; }
 function aoeTxt(name, tg, zone){ const z = zone || AOE[name]; if(!z) return ""; return ` [zone : ${z[2]}${z[0]==="pt"?" autour de "+(tg[0]?esc(tg[0].nom):"la cible"):""} ; ${tg.length} ennemi${tg.length>1?"s":""} pris${tg.length>1?"":""} dedans]`; }
-function clearCombatBuffs(){ try{ const et = etatsFinCombat(); if(et) logJ("sys", et.trim()); }catch(e){ console.error(e); } try{ if((G.buffs && G.buffs.rage) || (G.emp && G.emp.rage)) empRageFin(); }catch(e){ console.error(e); } if(G.compagnon && G.compagnon.pv<=0) G.compagnon.pv = 1; try{ allyAfter(); }catch(e){} ["temer","rage","beni","foi","esquive","faveur","marque","malef","sacree","armeSpi","gardiens","hate","cache","radieuse","ecorce","armeMag","embrase","innee"].forEach(k=>delete G.buffs[k]); if(G.conc && (G.conc.buff[0]==="@" || !G.buffs[G.conc.buff])) G.conc = null; opt = {...OPT0}; sel = []; }
+function clearCombatBuffs(){ try{ const et = etatsFinCombat(); if(et) logJ("sys", et.trim()); }catch(e){ console.error(e); } try{ if((G.buffs && G.buffs.rage) || (G.emp && G.emp.rage)) empRageFin(); }catch(e){ console.error(e); } if(G.compagnon && G.compagnon.pv<=0) G.compagnon.pv = 1; try{ allyAfter(); }catch(e){} ["temer","rage","beni","foi","esquive","faveur","marque","malef","sacree","armeSpi","gardiens","hate","cache","radieuse","ecorce","armeMag","embrase","innee","nimbe","enfers"].forEach(k=>delete G.buffs[k]); if(G.conc && (G.conc.buff[0]==="@" || !G.buffs[G.conc.buff])) G.conc = null; opt = {...OPT0}; sel = []; }
 const BEST_MAP = (()=>{ const o = {}; BESTIAIRE.split("\n")[1].split(/\s*;\s*/).forEach(x=>{ const m = x.trim().replace(/\.$/,"").match(/^(.*?) CA (\d+) PV (\d+) att ([+-]\d+) (\S+) (\S+) init ([+-]\d+) sauv ([+-]\d+) XP (\d+)(?: (.*))?$/);
   if(m) o[nk(m[1].split(",")[0])] = Object.assign({ca:+m[2], pv:+m[3], att:+m[4], deg:m[5], type:m[6], init:+m[7], sauv:+m[8], xp:+m[9]}, dmgTags(m[10])); }); [["jaguar","panthere"],["panthere des neiges","panthere"],["boa","serpent constricteur"],["mamba vert","serpent venimeux geant"],["crotale diamantin","serpent venimeux geant"],["vipere","serpent venimeux geant"],["corvin","corvin haste"],["sevrane","sevrane l ourdisseuse"],["mere brume","mere brume affaiblie"],["snik","snik"],["grondin","ogre"]].forEach(([a,b])=>{ if(o[b]) o[a] = o[b]; });
   NOTABLES.forEach(r=>{ const c = r[10], x = {ca:r[5], pv:r[6], att:c[0], deg:c[1], type:c[2], init:c[3], sauv:c[4], xp:c[5], portee:c[6], not:1}, k = notK(r); o[k] = x; r[11].filter(a=>k.split(" ").includes(nk(a))).forEach(a=>{ if(!o[nk(a)]) o[nk(a)] = x; }); }); return o; })();
@@ -8346,11 +8394,12 @@ function dmgToFoeRaw(e, n){
   if(e.etat==="coma"){ if(n<=0) return ""; e.etat = "mort"; e.pv = 0; try{ const nom = notNom(e.nom); if(nom) notKill(nom, true); }catch(er){} return ` <b>Tu achèves ${esc(e.nom)}</b>, sans défense dans le coma.`; }
   e.pv = Math.max(0, e.pv-n);
   if((e.etat==="endormi"||e.etat==="fascine"||e.etat==="somnolent") && n>0) e.etat = "ok";
-  if(e.pv===0 && notComaOk(e.nom)){ e.etat = "coma"; return ` <b>${esc(e.nom)} s'effondre, dans le coma</b> : vivant, il ne mourra que si tu l'achèves délibérément (cible-le).`; }
+  const tenebre = () => { if(!hasC("occultiste", SUBL("occultiste"))) return ""; const tp = Math.max(1, G.hero.mods.cha + gclv("occultiste")); if(tp>G.pvtemp){ G.pvtemp = tp; return ` Bénédiction du ténébreux : <b>${tp} PV temporaires</b>.`; } return ""; };
+  if(e.pv===0 && notComaOk(e.nom)){ e.etat = "coma"; return ` <b>${esc(e.nom)} s'effondre, dans le coma</b> : vivant, il ne mourra que si tu l'achèves délibérément (cible-le).` + tenebre(); }
   if(e.pv===0){ e.etat = "mort"; let t = ` <b>${esc(e.nom)} est hors de combat.</b>` + foeReleases(e);
     /* mort revenu encore lié : aucun jet, il tombe en poussière et la Mère-Brume le lâche aussitôt */
     try{ const x = prisFind(e.nom); if(x && x.m && x.e==="lie"){ e.poussiere = 1; t = ` <b>${esc(e.nom)} tombe en poussière</b> : la Mère-Brume le lâche, il trouve enfin le repos.`; prisSet(x, "libere", "tombé en poussière au combat"); } }catch(er){}
-    if(hasC("occultiste", SUBL("occultiste"))){ const tp = Math.max(1, G.hero.mods.cha + gclv("occultiste")); if(tp>G.pvtemp){ G.pvtemp = tp; t += ` Bénédiction du ténébreux : <b>${tp} PV temporaires</b>.`; } }
+    t += tenebre();
     return t; }
   return ` (${esc(e.nom)} : ${e.pv}/${e.pvmax} PV)`;
 }
@@ -8403,6 +8452,16 @@ function twfPanel(){ if(!G || !G.build || !Array.isArray(G.inv) || G.forme) retu
     return t; }); } finally { KIT_OVR = null; } }
 function nickOk(){ const c = G.combat; return !!c && !G.forme && c.nickR!==c.round && (G.hero.attaques||[]).some(a=>a.mast==="coup" && atkHeld(a)); }
 /* Maîtrise des armes : effet de la propriété après le jet d'attaque */
+/* Briseur de hordes (rôdeur Chasseur 5.2, au choix) : une fois par tour, une attaque de plus avec la même arme contre une autre créature au contact */
+function hordeApply(a, e, c){ if(!cls52G() || !hasC("rodeur",3) || choixOf("proie")!=="Briseur de hordes" || c.hordeR===c.round) return "";
+  const e2 = c.ennemis.find(x=>x!==e && active(x) && x.contact && x.etat!=="coma"); if(!e2) return ""; c.hordeR = c.round;
+  const r2 = attackRoll(e2, atkHit(a, false), a.n+" (briseur de hordes)", {melee:!/munitions/i.test(a.p||"")}); let t = ` ${r2.txt}`;
+  if(r2.hit){ const dm = roll(r2.crit ? critExpr(a.dmg) : a.dmg); t += `, ${dm.detail} = <b>${dm.total}</b> ${a.t}.` + dmgToFoe(e2, dm.total, a.t); } else t += "."; return t; }
+/* Traversée des enfers (occultiste 14), armée d'un clic : au prochain coup porté. 5.2 : sauvegarde de Charisme, 8d10 psychiques et hors d'état d'agir ; 5.1 : 10d10 psychiques */
+function enfersHit(e){ if(!G.buffs.enfers || !G.combat || !e || e.etat==="mort") return ""; delete G.buffs.enfers;
+  if(cls52G()){ const dc = 8 + G.hero.maitrise + Math.max(0, G.hero.mods.cha), sv = saveFoe(e, dc, false, {ab:"cha"}); if(sv.ok) return ` Traversée des enfers : ${esc(e.nom)} résiste (sauvegarde ${sv.v} contre DD ${dc}).`;
+    const dm = roll("8d10"); let t = ` Traversée des enfers : ${esc(e.nom)} traverse les plans inférieurs (sauvegarde ${sv.v}), ${dm.detail} = <b>${dm.total}</b> psychique.` + dmgToFoe(e, dm.total, "psychique"); if(e.etat==="ok"){ e.etat = "etourdi"; t += " Il est hors d'état d'agir à son prochain tour."; } return t; }
+  const dm = roll("10d10"); return ` Traversée des enfers : ${esc(e.nom)} traverse les plans inférieurs, ${dm.detail} = <b>${dm.total}</b> psychique.` + dmgToFoe(e, dm.total, "psychique"); }
 function wmApply(a, e, r, c){ const h = G.hero, k = a.mast, m = (h.mods||{})[a.ab || atkAb(a)] || 0; let t = "";
   if(!r.hit){ if(k==="ecorchure" && m>0 && r.d.txt!=="—" && e.etat!=="mort"){ t += ` Écorchure : l'arme frôle ${esc(e.nom)}, <b>${m}</b> ${a.t}.` + dmgToFoe(e, m, a.t); } return t; }
   if(k==="enchainement"){ if(c.cleaveR===c.round || /munitions|lancer/i.test(a.p||"")) return t; const e2 = c.ennemis.find(x=>x!==e && active(x) && x.contact && x.etat!=="coma"); if(!e2) return t; c.cleaveR = c.round;
@@ -8467,7 +8526,7 @@ function weaponAttack(i, kind, oaT){
     const markHit = G.buffs.marque===e.id; if(markHit) extras.push([cls52G() && hasC("rodeur",20) ? "1d10" : "1d6", cls52G() ? "marque du chasseur, force" : "marque du chasseur", cls52G() ? "force" : null]);
     if(G.buffs.malef===e.id && !beast) extras.push(["1d6","maléfice, nécrotique","nécrotique"]);
     if(G.buffs.embrase && !c.radUsed){ extras.push([String(G.hero.maitrise),"embrasement, feu","feu"]); c.radUsed = true; }
-    if(hasC("rodeur",3) && !c.colos && e.pv<e.pvmax){ extras.push(["1d8","tueur de colosses"]); c.colos = true; }
+    if(hasC("rodeur",3) && !c.colos && e.pv<e.pvmax && !(cls52G() && choixOf("proie")==="Briseur de hordes")){ extras.push(["1d8","tueur de colosses"]); c.colos = true; }
     if(hasC("roublard") && opt.sneak && !c.snk && /finesse|munitions/i.test(a.p||"") && !(r.mode==="avantage" || (r.mode!=="desavantage" && compFight() && c.compTgt===e.id))){ t += r.mode==="desavantage" ? " (désavantage : pas d'attaque sournoise)" : " (ni avantage ni allié au contact : pas d'attaque sournoise)"; }
     else if(hasC("roublard") && opt.sneak && !c.snk && /finesse|munitions/i.test(a.p||"")){ const nd = Math.ceil(gclv("roublard")/2);
       if(cls52G() && hasC("roublard",5)) ruse = ["rPoison","rTerre","rRetrait"].filter(k=>opt[k]).slice(0, Math.min(hasC("roublard",11) ? 2 : 1, nd-1));
@@ -8495,14 +8554,22 @@ function weaponAttack(i, kind, oaT){
       if(hasC("moine",5) && opt.stun && melee && !beast && (e.etat==="paralyse"||e.etat==="etourdi")){ t += ` ${esc(e.nom)} est déjà neutralisé : pas de frappe étourdissante.`; opt.stun = false; }
       if(hasC("moine",5) && opt.stun && melee && !beast && cls52G() && c.stunT){ t += " (frappe étourdissante : une fois par tour)"; opt.stun = false; }
       if(hasC("moine",5) && opt.stun && melee && !beast){ const k = G.res["Ki"]; if(k && k.val>0){ k.val--; c.stunT = true; const dc = 8+h.maitrise+h.mods.sag; const sv = saveFoe(e, dc, false, {ab:"con", zone:true}); if(!sv.ok){ e.etat = "etourdi"; t += ` Frappe étourdissante : ${sv.v} contre DD ${dc}, <b>${esc(e.nom)} est étourdi</b>.`; } else t += ` Frappe étourdissante : ${esc(e.nom)} résiste (${sv.v}).`; } opt.stun = false; }
-      if(kind==="bonus" && c.flurry && hasC("moine",3)){ const dc = 8+h.maitrise+h.mods.sag; const sv = saveFoe(e, dc, false, {ab:"dex", zone:true}); if(!sv.ok && !e.aterre){ e.aterre = true; t += ` Main ouverte : <b>${esc(e.nom)} tombe à terre</b>.`; } }
+      if(kind==="bonus" && c.flurry && hasC("moine",3)){ const dc = 8+h.maitrise+h.mods.sag, mo = cls52G() ? (G.mainOuv||"renverser") : "renverser";
+        if(mo==="desequilibrer"){ e.reac = c.round; t += ` Main ouverte : <b>${esc(e.nom)}</b> est déséquilibré, sans attaque d'opportunité avant son prochain tour.`; }
+        else if(mo==="repousser"){ const sv = saveFoe(e, dc, false, {ab:"for", zone:true}); if(!sv.ok && e.etat!=="mort"){ e.contact = false; e.dist = Math.max(e.dist||1.5, 4.5); t += ` Main ouverte : <b>${esc(e.nom)} est repoussé</b> de 4,5 m.`; } }
+        else { const sv = saveFoe(e, dc, false, {ab:"dex", zone:true}); if(!sv.ok && !e.aterre){ e.aterre = true; t += ` Main ouverte : <b>${esc(e.nom)} tombe à terre</b>.`; } } }
     }
   } else t += ".";
   if(!beast && a.mast) t += wmApply(a, e, r, c);
+  if(r.hit) t += enfersHit(e);
+  if(!beast && !oa) t += hordeApply(a, e, c);
   if(kind!=="bonus" && !oa){ c.hit = true; c.light = !G.forme && (a.tw || /légère/i.test(a.p||"")) && !a.offhand; }
   clog(t); if(!oa) afterPlayer();
 }
 function heroStyles(){ const b = G.build||{}; return [b.style, b.style2, b.mc && b.mc.style, b.mc && b.mc.style2].filter(Boolean); }
+/* Technique de la main ouverte (SRD 5.2) : Déséquilibrer, Repousser ou Renverser, choisi avant le Déluge de coups (bouton qui fait tourner l'option) */
+const MAINOUV = {desequilibrer:"Déséquilibrer", repousser:"Repousser", renverser:"Renverser"};
+function mainOuv(v){ const K = Object.keys(MAINOUV); G.mainOuv = MAINOUV[v] ? v : K[(K.indexOf(G.mainOuv||"renverser") + 1) % K.length]; }
 function bonusAttack(kind){
   const c = G.combat; if(!c || (c.bon && !(kind==="offhand" && nickOk()))) return; const h = G.hero, L = G.niveau;
   const ui = h.attaques.findIndex(a=>/mains nues/i.test(a.n));
@@ -8536,7 +8603,7 @@ function saveFoe(e, dc, pts, o={}){ if(!o.zone){ const sb = sanctBlock(e); if(sb
   if((o.ab==="for" || o.ab==="dex") && ["paralyse","etourdi","endormi","coma"].includes(e.etat)) return {v:"échec d'office", ok:false, auto:true};
   let r = 1+rand(20); if(pts){ const r2 = 1+rand(20); r = Math.min(r, r2); } return {v:r+e.sauv, ok:r+e.sauv>=dc}; }
 /* dégâts de Maléfice et d'Embrasement, chacun sous son type */
-function hexTo(e, hx){ return Object.keys(hx.by||{}).map(ty=>dmgToFoe(e, hx.by[ty], ty)).join(""); }
+function hexTo(e, hx){ return Object.keys(hx.by||{}).map(ty=>dmgToFoe(e, hx.by[ty], ty)).join("") + enfersHit(e); }
 function hexDmg(e, crit){ let n = 0, txt = ""; const by = {};
   if(G.buffs.malef===e.id){ const r = roll(crit?critExpr("1d6"):"1d6"); n += r.total; by["nécrotique"] = r.total; txt += ` + ${r.detail.replace(/^\+ /,"")} nécrotique (maléfice)`; }
   if(G.buffs.embrase && G.combat && !G.combat.radUsed){ G.combat.radUsed = true; n += G.hero.maitrise; by.feu = G.hero.maitrise; txt += ` + ${G.hero.maitrise} feu (embrasement)`; }
@@ -8545,6 +8612,8 @@ function hexDmg(e, crit){ let n = 0, txt = ""; const by = {};
 const LONG_CAST = {"Prière de guérison":10};
 /* Sorts lancés sans emplacement par une aptitude : Intervention divine (clerc 10, 5.2), Maîtrise des sorts (magicien 18), Sorts de prédilection (magicien 20) */
 function freeCast(name, lv){ const R = G.res, b = G.build || {};
+  { const A = R["Arcanum : " + name]; if(lv>=6 && A && A.val>0) return {lbl:"Arcanum mystique", use(){ A.val--; }}; }
+  { const M = R["Magie mythique"]; if(lv===10 && M && M.val>0 && MYTH[name]) return {lbl:"Magie mythique", use(){ M.val--; }}; }
   if(opt.interv && cls52G() && hasC("clerc",10) && lv<=5 && R["Intervention divine"] && R["Intervention divine"].val>0) return {lbl:"Intervention divine", use(){ R["Intervention divine"].val--; opt.interv = false; }};
   if(hasC("magicien",18) && (lv===1 || lv===2)){ const m = b.mds || {}; if(m[lv]===name) return {lbl:"Maîtrise des sorts", use(){}}; if(!m[lv] && opt.mds) return {lbl:"Maîtrise des sorts", use(){ b.mds = Object.assign({}, b.mds, {[lv]:name}); opt.mds = false; }}; }
   if(hasC("magicien",20) && lv===3 && R["Sorts de prédilection"] && R["Sorts de prédilection"].val>0){ const pr = b.pred || []; if(pr.includes(name) || (pr.length<2 && opt.pred)) return {lbl:"Sort de prédilection", use(){ if(!pr.includes(name)) b.pred = pr.concat(name); R["Sorts de prédilection"].val--; opt.pred = false; }}; }
@@ -8606,22 +8675,32 @@ function castSpell(name, free){
       const tg = targets().slice(0, beams); for(let i=0;i<beams;i++){ const e = tg.filter(x=>x.etat!=="mort")[i % Math.max(1,tg.filter(x=>x.etat!=="mort").length)] || targets(1)[0]; if(!e) break;
         const r = attackRoll(e, spellAtk(name), name, {melee:/Poigne|Infliger|Toucher|Contact glacial/.test(name), innee:innateOn(name)}); t += (t?"<br>":"") + r.txt;
         if(r.hit){ let d = name==="Décharge occulte" ? "1d10" : dice(sp.d); if(name==="Décharge occulte" && (G.build.invoc||[]).includes("Décharge déchirante")) d += "+"+Math.max(0,h.mods.cha); const dm = roll(r.crit?critExpr(d):d); const hx = hexDmg(e, r.crit);
-          const ty = name==="Éruption ensorcelée" ? burstType(e) : name==="Orbe chromatique" ? burstType(e, ORB_T) : sp.t; if(name==="Éruption ensorcelée") burstMore(dm, Math.max(0, h.mods[spellAb(name)])); if(name==="Éclair traçant") e.trace = true; if(name==="Contact glacial" && G.combat) e.nosoin = G.combat.round + 1; t += `, ${dm.detail} = <b>${dm.total}</b> ${ty}${hx.txt}${name==="Éclair traçant"?" (prochaine attaque contre elle avec avantage)":name==="Volute étoilée"?" (elle luit faiblement et ne peut pas être invisible jusqu'à la fin de ton prochain tour)":""}.` + dmgToFoe(e, dm.total, ty) + hexTo(e, hx); } else if(name==="Flèche acide"){ const dm = roll(dice(sp.d)), n = Math.floor(dm.total/2); t += `, moitié : <b>${n}</b> acide.` + dmgToFoe(e, n, "acide"); } else t += "."; }
+          const ty = name==="Éruption ensorcelée" ? burstType(e) : name==="Orbe chromatique" ? burstType(e, ORB_T) : sp.t; if(name==="Éruption ensorcelée") burstMore(dm, Math.max(0, h.mods[spellAb(name)])); if(name==="Éclair traçant") e.trace = true; if(name==="Contact glacial" && G.combat) e.nosoin = G.combat.round + 1; t += `, ${dm.detail} = <b>${dm.total}</b> ${ty}${hx.txt}${name==="Éclair traçant"?" (prochaine attaque contre elle avec avantage)":name==="Volute étoilée"?" (elle luit faiblement et ne peut pas être invisible jusqu'à la fin de ton prochain tour)":""}.` + dmgToFoe(e, dm.total, ty) + hexTo(e, hx); } else if(lv===0 && sp.d && cls52G() && hasC("magicien",3)){ const dm = roll(name==="Décharge occulte" ? "1d10" : dice(sp.d)), n = Math.floor(dm.total/2), ty = name==="Éruption ensorcelée" ? burstType(e) : name==="Orbe chromatique" ? burstType(e, ORB_T) : sp.t; t += `, Sorts mineurs puissants : moitié, <b>${n}</b> ${ty}.` + dmgToFoe(e, n, ty); } else if(name==="Flèche acide"){ const dm = roll(dice(sp.d)), n = Math.floor(dm.total/2); t += `, moitié : <b>${n}</b> acide.` + dmgToFoe(e, n, "acide"); } else t += "."; }
       break; }
     case "multiatt": {
       const n = sp.n + Math.max(0, slot - sp.niv); const tg = targets().slice(0, n);
       for(let i=0;i<n;i++){ const alive = tg.filter(x=>x.etat!=="mort"); const e = alive[i % Math.max(1,alive.length)] || targets(1)[0]; if(!e) break; const r = attackRoll(e, spellAtk(name), `${name} (${i+1})`, {}); t += (t?"<br>":"") + r.txt; if(r.hit){ const dm = roll(r.crit?critExpr(sp.d):sp.d); const hx = hexDmg(e, r.crit); t += `, ${dm.detail} = <b>${dm.total}</b> ${sp.t}${hx.txt}.` + dmgToFoe(e, dm.total, sp.t) + hexTo(e, hx); } else t += "."; }
       break; }
     case "sv": {
-      const dc = spellDC(name); const tg = sp.multi ? aoeTargets(name).slice(0, sp.max||99) : targets(1); const dm = roll(dice(sp.d)); const half = sp.moitie || (lv===0 && hasC("magicien", cls52G() ? 3 : 6));
-      const ab = svAb(name); t = `${name}, DD ${dc} (${ABN[ab]}) : ${dm.detail} = ${dm.total} ${sp.t}${sp.multi?aoeTxt(name, tg):""} :`; if(!tg.length) t += " aucun ennemi dans la zone.";
-      tg.forEach((e,i)=>{ const s = saveFoe(e, dc, intens && i===0, {ab, zone:!!sp.multi}); const n = s.ok ? (half?Math.floor(dm.total/2):0) : dm.total; if(!s.ok && name==="Moquerie cruelle" && e.etat!=="mort") e.moque = true; t += `${sp.multi?"<br>":" "}${esc(e.nom)} sauvegarde ${s.v}${intens&&i===0?" (intensifié)":""} → ${s.ok?"réussie":"ratée"}, <b>${n}</b>${!s.ok&&name==="Moquerie cruelle"?" (désavantage à sa prochaine attaque)":""}.` + (n?dmgToFoe(e,n,sp.t):""); });
+      const dc = spellDC(name); const tg = sp.multi ? aoeTargets(name).slice(0, sp.max ? sp.max + (sp.upT ? Math.max(0, slot - sp.niv) : 0) : 99) : targets(1); const half = sp.moitie || (lv===0 && hasC("magicien", cls52G() ? 3 : 6));
+      /* types composés (« feu et radiant ») : une part de dés par type, chacune soumise aux résistances de la cible ; Embruns prismatiques : un type tiré pour chaque cible */
+      const tys = sp.t==="prismatique" ? null : sp.t.split(" et "), dP = tys && tys.length>1 ? sp.d.split("+") : null, multiT = !!(dP && dP.length===tys.length);
+      let dm, parts;
+      if(multiT){ const uP = sp.up ? sp.up.split("+") : []; parts = tys.map((ty, i)=>{ let x = upDice({...sp, d:dP[i], up:uP[i]||null}, slot); if(i===0 && EVOC.has(name) && hasC("magicien",10)) x += "+" + Math.max(0, h.mods.int); return {ty, r:roll(x)}; });
+        dm = {total:parts.reduce((a,p)=>a+p.r.total, 0), detail:parts.map(p=>`${p.r.detail} = ${p.r.total} ${p.ty}`).join(" ; ")}; }
+      else dm = roll(dice(sp.d));
+      const ab = svAb(name); t = `${name}, DD ${dc} (${ABN[ab]}) : ${dm.detail}${multiT ? "" : ` = ${dm.total} ${sp.t==="prismatique" ? "(type tiré pour chaque cible)" : sp.t}`}${sp.multi?aoeTxt(name, tg):""} :`; if(!tg.length) t += " aucun ennemi dans la zone.";
+      tg.forEach((e,i)=>{ const s = saveFoe(e, dc, intens && i===0, {ab, zone:!!sp.multi}); const cut = v => s.ok ? (half?Math.floor(v/2):0) : v, n = cut(dm.total); if(!s.ok && name==="Moquerie cruelle" && e.etat!=="mort") e.moque = true;
+        const ty = sp.t==="prismatique" ? ["feu","acide","foudre","poison","froid"][rand(5)] : sp.t;
+        t += `${sp.multi?"<br>":" "}${esc(e.nom)} sauvegarde ${s.v}${intens&&i===0?" (intensifié)":""} → ${s.ok?"réussie":"ratée"}, <b>${n}</b>${sp.t==="prismatique" ? " " + ty : ""}${!s.ok&&name==="Moquerie cruelle"?" (désavantage à sa prochaine attaque)":""}.`;
+        if(multiT) parts.forEach(p=>{ const v = cut(p.r.total); if(v) t += dmgToFoe(e, v, p.ty); }); else if(n) t += dmgToFoe(e, n, ty);
+        if(!s.ok && e.etat!=="mort"){ if(name==="Contamination" && n){ e.pvmax = Math.max(1, e.pvmax - n); e.pv = Math.min(e.pv, e.pvmax); t += ` Ses PV max baissent de ${n}.`; } t += secAdd(e, name, dc); } });
       break; }
     case "auto": { const e = targets(1)[0]; const dm = roll(dice(sp.d)); t = `${name} sur ${esc(e.nom)} : ${dm.detail} = <b>${dm.total}</b> ${sp.t}.` + dmgToFoe(e, dm.total, sp.t); break; }
     case "sommeil": { const dc = spellDC(name), zt = aoeTargets(name); t = `${name}, DD ${dc} (${ABN[svAb(name)]})${aoeTxt(name, zt)} :`; if(!zt.length) t += " aucun ennemi dans la zone.";
       zt.forEach((e,i)=>{ if(e.etat!=="ok") return; if(UNDEAD.test(e.nom) || /golem|[ée]l[ée]mentaire/i.test(e.nom)){ t += `<br>${esc(e.nom)} ne dort pas : aucun effet.`; return; }
         const s = saveFoe(e, dc, intens && i===0, {ab:"sag", zone:true}); if(!s.ok){ e.etat = "somnolent"; e.dc = dc; e.concBy = name; } t += `<br>${esc(e.nom)} ${s.v} → ${s.ok ? "résiste" : "<b>neutralisé, gagné par le sommeil</b>"}.`; }); break; }
-    case "etat": { const dc = spellDC(name); const tg = sp.multi ? aoeTargets(name) : targets(1); const ab = SVAB[name] || (sp.sav ? Object.keys(ABN).find(k=>ABN[k]===sp.sav) : "sag") || "sag"; t = `${name}, DD ${dc} (${ABN[ab]})${sp.multi?aoeTxt(name, tg):""} :`; if(!tg.length) t += " aucun ennemi dans la zone.";
+    case "etat": { const dc = spellDC(name); const tg = sp.multi ? aoeTargets(name) : sp.upT ? targets().slice(0, 1 + Math.max(0, slot - sp.niv)) : targets(1); const ab = SVAB[name] || (sp.sav ? Object.keys(ABN).find(k=>ABN[k]===sp.sav) : "sag") || "sag"; t = `${name}, DD ${dc} (${ABN[ab]})${sp.multi?aoeTxt(name, tg):""} :`; if(!tg.length) t += " aucun ennemi dans la zone.";
       tg.forEach((e,i)=>{ if(e.etat==="mort") return; const s = saveFoe(e, dc, intens && i===0, {ab, zone:!!sp.multi}); if(!s.ok && (e.etat==="ok" || e.etat==="endormi" || (e.etat==="fascine" && sp.etat==="paralyse") || (e.etat==="etourdi" && sp.etat==="paralyse"))){ e.etat = sp.etat; e.dc = dc; e.concBy = name; } t += `${sp.multi?"<br>":" "}${esc(e.nom)} ${s.v} → ${s.ok?"résiste":"<b>"+ETATN[sp.etat]+"</b>"}.`; }); break; }
     case "vamp": { const e = targets(1)[0]; const r = attackRoll(e, spellAtk(name), name, {melee:true}); t = r.txt; if(r.hit){ const d = dice(sp.d); const dm = roll(r.crit?critExpr(d):d); const hx = hexDmg(e, r.crit); const g = heal(Math.floor(dm.total/2)); t += `, ${dm.detail} = <b>${dm.total}</b> ${sp.t}${hx.txt}, tu regagnes <b>${g} PV</b>.` + dmgToFoe(e, dm.total, sp.t) + hexTo(e, hx); } else t += "."; break; }
     case "soin": { const m = (sp.nomod ? 0 : mAb) + (hasC("clerc", SUBL("clerc")) ? 2 + (slot||lv) : 0); const dm = roll(hasC("clerc",17) ? maxDice(dice(sp.d)) : dice(sp.d));
@@ -8629,8 +8708,9 @@ function castSpell(name, free){
       const g = heal(Math.max(1, dm.total+m)); t = `${name} : ${dm.detail} ${sg(m)} = <b>+${g} PV</b>.`; break; }
     case "aide": { const b0 = 5 + 5*Math.max(0, slot-2), b = Math.max(0, b0 - (G.aide||0)); G.aide = Math.max(G.aide||0, b0); G.pvmax += b; G.pv += b; t = `Aide : <b>+${b} PV maximum et actuels</b> jusqu'au prochain repos long.`; break; }
     case "buff": { G.buffs[sp.buff] = sp.buff==="gardiens" ? Math.max(3, slot||3) : true; t = sp.txt + (sp.buff==="gardiens" && slot>3 ? ` (${slot}d8 avec cet emplacement)` : ""); break; }
-    case "mot": { const e = targets(1)[0]; if(!e){ t = `${name} : aucune cible.`; break; } if(e.pv > sp.seuil){ t = `${name} sur ${esc(e.nom)} : ses ${e.pv} PV dépassent ${sp.seuil}, aucun effet.`; break; }
-      if(sp.etat==="mort") t = `${name} : <b>${esc(e.nom)} meurt sur le coup</b>.` + dmgToFoe(e, e.pv); else { e.etat = sp.etat; t = `${name} : <b>${esc(e.nom)} est ${ETATN[sp.etat]}</b>.`; } break; }
+    case "mot": { const e = targets(1)[0]; if(!e){ t = `${name} : aucune cible.`; break; }
+      if(e.pv > sp.seuil){ if(sp.sinon){ const dm = roll(sp.sinon); t = `${name} sur ${esc(e.nom)} : ses ${e.pv} PV dépassent ${sp.seuil} : ${dm.detail} = <b>${dm.total}</b> ${sp.t}.` + dmgToFoe(e, dm.total, sp.t); } else t = `${name} sur ${esc(e.nom)} : ses ${e.pv} PV dépassent ${sp.seuil}${sp.etat==="etourdi" ? " : il n'est pas étourdi, sa vitesse tombe à 0 jusqu'au début de ton prochain tour" : ", aucun effet"}.`; break; }
+      if(sp.etat==="mort") t = `${name} : <b>${esc(e.nom)} meurt sur le coup</b>.` + dmgToFoe(e, e.pv); else { e.etat = sp.etat; if(sp.etat==="etourdi"){ e.dc = spellDC(name); e.stunSv = 1; } t = `${name} : <b>${esc(e.nom)} est ${ETATN[sp.etat]}</b>${sp.etat==="etourdi" ? ` (sauvegarde de Constitution DD ${e.dc} à la fin de chacun de ses tours)` : ""}.`; } break; }
     case "temp": { const dm = roll(dice(sp.d)); G.pvtemp = Math.max(G.pvtemp, dm.total); t = `${name} : ${dm.detail} = <b>${dm.total} PV temporaires</b>.`; break; }
     case "malef": { const e = targets(1)[0]; G.buffs.malef = e.id; t = `Maléfice sur <b>${esc(e.nom)}</b> : +1d6 nécrotique à chacune de tes attaques qui la touche.`; break; }
     case "marque": { const e = targets(1)[0]; G.buffs.marque = e.id; t = `Marque du chasseur sur <b>${esc(e.nom)}</b> : +1d6 dégâts d'arme contre elle.`; break; }
@@ -8675,10 +8755,16 @@ function classAct(k){
       else if(hasC("clerc",5) && e.xp<=(hasC("clerc",17)?1100:hasC("clerc",14)?700:hasC("clerc",11)?450:hasC("clerc",8)?200:100)){ e.etat = "mort"; e.pv = 0; t += ` ${esc(e.nom)} ${sv} → <b>détruit</b>.`; } else { e.etat = "fui"; t += ` ${esc(e.nom)} ${sv} → <b>s'enfuit</b>.`; } }); lg(t); break; }
     case "embrase": { const r = R["Embrasement"]; if(!c||c.bon||!r||r.val<1) return; r.val--; c.bon = true; G.buffs.embrase = c.round; lg(`Embrasement : une braise s'allume sous ta peau (lumière vive sur 3 m) ; une fois par tour, <b>+${G.hero.maitrise} feu</b> sur une attaque ou un sort, pendant 1 minute.`); break; }
     case "atre": { const r = R["Chaleur de l'âtre"]; if((c&&c.act)||!r||r.val<1) return; if(G.pv>=G.pvmax){ toast("Tu es déjà en pleine forme."); return; } r.val--; const dm = roll("1d6+"+G.niveau); const g = heal(dm.total); if(c) c.act = true; lg(`Chaleur de l'âtre : ${dm.detail} = <b>+${g} PV</b>.`); break; }
-    case "sacree": { const r = R["Conduit divin"]; if(!c||c.act||!r||r.val<1) return; r.val--; c.act = true; G.buffs.sacree = true; lg(`Arme sacrée : <b>+${Math.max(1,h.mods.cha)}</b> à tes attaques pendant le combat.`); break; }
+    case "sacree": { const r = R["Conduit divin"]; if(!c||(!cls52G() && c.act)||!r||r.val<1||G.buffs.sacree) return; r.val--; if(!cls52G()) c.act = true; G.buffs.sacree = true; lg(`Arme sacrée : <b>+${Math.max(1,h.mods.cha)}</b> à tes attaques pendant le combat.`); break; }
     case "patiente": { const r = R["Ki"]; if(!c||c.bon||!r||r.val<1) return; r.val--; c.bon = true; G.buffs.esquive = true; lg("Défense patiente (1 ki) : les attaques contre toi ont le désavantage jusqu'à ton prochain tour."); break; }
     case "innee": { const r = R["Sorcellerie innée"]; if(!c||c.bon||!r||r.val<1||innateOn()) return; r.val--; c.bon = true; G.buffs.innee = c.round + 9; lg("Sorcellerie innée : pendant 1 minute, +1 au DD de tes sorts d'ensorceleur et avantage à leurs jets d'attaque."); break; }
-    case "dragon": { const r = R["Compagnon draconique"]; if(!c||c.act||!r||r.val<1||G.buffs.dragon) return; r.val--; c.act = true; const cn = concStart("Convocation de dragon"); G.buffs.dragon = true; lg((cn ? cn.trim() + " " : "") + "Compagnon draconique : tu convoques un esprit draconique (Convocation de dragon, niveau 5, concentration). Il déchire ta cible à la fin de chacun de tes tours."); break; }
+    case "nimbe": { const r = R["Nimbe sacré"]; if(!c||(cls52G() ? c.bon : c.act)||!r||r.val<1||G.buffs.nimbe) return; r.val--; if(cls52G()) c.bon = true; else c.act = true; G.buffs.nimbe = true; lg(`Nimbe sacré : ton aura s'emplit de lumière solaire ; chaque ennemi qui y commence son tour subit ${cls52G() ? Math.max(0, h.mods.cha) + h.maitrise : 10} dégâts radiants.`); break; }
+    case "enfers": { const r = R["Traversée des enfers"]; if(!c||!r||r.val<1||G.buffs.enfers) return; r.val--; G.buffs.enfers = true; lg("Traversée des enfers : ton prochain coup précipitera ta cible dans les plans inférieurs."); saveRender(); return; }
+    case "aideterre": { const r = R["Forme sauvage"]; if(!c||c.act||!r||r.val<1||!cls52G()||!hasC("druide",3)) return; r.val--; c.act = true; const dl = gclv("druide"), nd = dl>=14 ? 4 : dl>=10 ? 3 : 2, dc = 8 + h.maitrise + Math.max(0, h.mods.sag), zone = ["pt",3,"sphère de 3 m"], tg = aoeTargets("Aide de la terre", zone), dm = roll(nd+"d6");
+      let t = `Aide de la terre (une Forme sauvage), DD ${dc} (Constitution) : ${dm.detail} = ${dm.total} nécrotique${aoeTxt("Aide de la terre", tg, zone)} :`;
+      tg.forEach(e=>{ const sv = saveFoe(e, dc, false, {ab:"con", zone:true}), n = sv.ok ? Math.floor(dm.total/2) : dm.total; t += `<br>${esc(e.nom)} ${sv.v} → ${sv.ok ? "réussie" : "ratée"}, <b>${n}</b>.` + dmgToFoe(e, n, "nécrotique"); });
+      const hr = roll(nd+"d6"), g = heal(hr.total); t += `<br>La terre te rend ${hr.detail} = <b>+${g} PV</b>.`; lg(t); break; }
+    case "dragon": { const r = R["Compagnon draconique"]; if(!c||c.act||!r||r.val<1||G.buffs.dragon) return; r.val--; c.act = true; G.buffs.dragon = true; lg("Compagnon draconique : tu convoques un esprit draconique (Convocation de dragon, niveau 5, sans concentration, pour 1 minute). Il déchire ta cible à la fin de chacun de tes tours."); break; }
     case "sanctnat": { const r = R["Forme sauvage"]; if(!c||c.act||!r||r.val<1) return; r.val--; c.act = true; c.sanctNat = c.round + 10; lg(`Sanctuaire de la nature (une Forme sauvage) : arbres et lianes spectraux t'abritent pendant 1 minute, abri partiel : <b>CA ${curAC()}</b>.`); break; }
     case "astuce": { const r = R["Astuce magique"]; if(c||!r||r.val<1) return; let g = 0; for(const k in G.slots){ const s = G.slots[k]; if(!s.pmax) continue; const n = Math.min(cls52G() && hasC("occultiste",20) ? s.pmax : Math.ceil(s.pmax/2), s.pmax - s.p); if(n>0){ s.p += n; s.val += n; g += n; } } if(!g){ toast("Tes emplacements de pacte sont déjà pleins."); return; } r.val--; if(G.clock!=null) clockAdd(1); lg(`Astuce magique : une minute de rite te rend <b>${g} emplacement${g>1?"s":""} de pacte</b>.`); break; }
     case "vent": { const r = R["Ki"], fleet = c && c.bon && !c.fleet && cls52G() && hasC("moine",11); if(!c||(c.bon && !fleet)||!r||r.val<1) return; r.val--; if(fleet) c.fleet = true; else c.bon = true; c.ennemis.forEach(x=>{ if(x.contact) x.dist = 9; x.contact = false; }); lg("Pas du vent (1 ki) : tu te désengages et bondis hors de portée."); break; }
@@ -8730,8 +8816,10 @@ function enemyPhase0(list){
     aoeTargets("Esprits gardiens").forEach(e=>{ if(e.etat==="mort"||e.etat==="fui") return; const dm = roll(gd+"d8"); const sv = saveFoe(e, dc, false, {ab:"sag", zone:true}).v; const n = sv>=dc ? Math.floor(dm.total/2) : dm.total; t += `<br>${esc(e.nom)} ${sv} → <b>${n}</b>.` + dmgToFoe(e,n,"radiant"); });
     clog(t);
   }
-  (list||c.ennemis).forEach(e=>{
+  const turn = e=>{
     if(G.statut==="mort") return;
+    if(G.buffs.nimbe && active(e) && e.etat!=="fui" && (e.contact || foeD(e) <= (hasC("paladin",18) ? 9 : 3))){ const n = cls52G() ? Math.max(0, G.hero.mods.cha) + G.hero.maitrise : 10; clog(`Nimbe sacré : ${esc(e.nom)} commence son tour dans ta lumière, <b>${n}</b> radiant.` + dmgToFoe(e, n, "radiant")); if(!active(e)) return; }
+    if(e.etat==="etourdi" && e.stunSv){ const sv = saveFoe(e, e.dc||15, false, {ab:"con", zone:true}).v; if(sv>=(e.dc||15)){ e.etat = "ok"; delete e.stunSv; clog(`${esc(e.nom)}, étourdi, perd son tour ; à la fin de celui-ci, il se ressaisit (sauvegarde de Constitution ${sv}).`); } else clog(`${esc(e.nom)} reste étourdi (sauvegarde de Constitution ${sv}).`); return; }
     if(e.etat==="etourdi"){ clog(`${esc(e.nom)} est étourdi et ne peut pas agir.`); e.etat = "ok"; return; }
     if(e.etat==="somnolent"){ const sv = saveFoe(e, e.dc||13, false, {ab:"sag", zone:true}).v; if(sv>=(e.dc||13)){ e.etat = "ok"; clog(`${esc(e.nom)} lutte contre le sommeil et perd son tour ; à la fin de celui-ci, il se ressaisit (sauvegarde ${sv}).`); } else { e.etat = "endormi"; clog(`${esc(e.nom)} perd son tour et sombre dans le sommeil (sauvegarde ${sv}) : <b>inconscient</b>.`); } return; }
     if(e.etat==="paralyse"){ const sv = saveFoe(e, e.dc||13, false, {ab:"sag", zone:true}).v; if(sv>=(e.dc||13)){ e.etat = "ok"; clog(`${esc(e.nom)}, paralysé, perd son tour ; à la fin de celui-ci, il se libère (sauvegarde ${sv}).`); } else clog(`${esc(e.nom)} reste paralysé (sauvegarde ${sv}).`); return; }
@@ -8744,8 +8832,23 @@ function enemyPhase0(list){
     { const al = allyPick(); if(al){ allyHit(e, al); return; } }
     if(compFight() && G.statut==="ok" && Math.random() < compAggro()){ compHit(e); return; }
     foeStrike(e);
-  });
+  };
+  (list||c.ennemis).forEach(e=>{ turn(e); if(G.combat && G.statut!=="mort" && e.secs && e.secs.length) secEnd(e); });
 }
+/* Effets secondaires des sorts à sauvegarde (SRD 5.2) sur un ennemi qui la rate : gêne (désavantage à ses attaques), dégâts répétés ou différés, en fin de son tour */
+const SV_SEC = {"Tentacules noirs":{lab:"entravé par les tentacules", conc:1},
+  "Rayon de soleil":{lab:"aveuglé", tours:1}, "Éclat du soleil":{lab:"aveuglé", tours:10, rep:"con"},
+  "Ennemi subconscient":{lab:"effrayé", conc:1, rep:"sag", d:"5d10", t:"psychique"}, "Assassin imaginaire":{lab:"terrifié", conc:1, rep:"sag", d:"4d10", t:"psychique"},
+  "Débilité":{lab:"esprit brisé : ni sort ni action Magie", gene:0}, "Sphère vitriolique":{lab:"rongé par l'acide", fin:"5d4", t:"acide", gene:0}};
+function secAdd(e, name, dc){ const x = SV_SEC[name], c = G.combat; if(!x || !c || e.etat==="mort") return "";
+  e.secs = (e.secs||[]).filter(y=>y.n!==name).concat({...x, n:name, dc, until:x.tours ? c.round + x.tours : null}); return ` ${esc(e.nom)} est ${x.lab}.`; }
+function secEnd(e){ const c = G.combat; if(!c || e.etat==="mort"){ e.secs = []; return; } let t = "";
+  e.secs = e.secs.filter(x=>{ if(e.etat==="mort") return false;
+    if(x.fin){ const dm = roll(x.fin); t += ` ${x.n} : ${esc(e.nom)}, ${dm.detail} = <b>${dm.total}</b> ${x.t}.` + dmgToFoe(e, dm.total, x.t); return false; }
+    if(x.rep){ const sv = saveFoe(e, x.dc, false, {ab:x.rep, zone:true}); if(sv.ok){ t += ` ${esc(e.nom)} se libère : ${x.n} (sauvegarde ${sv.v}).`; return false; }
+      if(x.d){ const dm = roll(x.d); t += ` ${x.n} : ${esc(e.nom)}, ${dm.detail} = <b>${dm.total}</b> ${x.t}.` + dmgToFoe(e, dm.total, x.t); } }
+    return !(x.until!=null && c.round>=x.until); });
+  if(t) clog(t.trim()); }
 /* Attaque d'opportunité du héros (SRD 5.2) : quand un ennemi à son contact s'en éloigne, le héros peut y consacrer sa réaction, avec une arme de corps à corps tenue (ou une attaque de sa forme sauvage) */
 function oaWeapon(){ if(G.forme) return (G.forme.atk||[]).length ? 0 : -1; return (G.hero.attaques||[]).findIndex(a=>!a.offhand && atkHeld(a) && !/munitions/i.test(a.p||"") && !/fléchette/i.test(a.n)); }
 function heroOA(e){ const c = G.combat; if(!c || G.statut!=="ok" || heroIncap() || c.heroReac===c.round || !e.contact || !active(e)) return false;
@@ -8802,6 +8905,9 @@ function foeStrike(e, o={}){ const c = G.combat;
     if(e.portee==="distance" && e.contact && G.statut==="ok" && !heroIncap()) D.push("tir au contact");
     if(e.aterre && e.agrip) D.push("à terre, agrippé");
     if(e.sape!=null){ if(e.sape===c.round) D.push("sape"); delete e.sape; }
+    if(o.oa && hasC("rodeur",7) && (!cls52G() || choixOf("tact")==="Échapper à la horde")) D.push("échapper à la horde");
+    if(!o.oa && e.madR===c.round && cls52G() && hasC("rodeur",7) && choixOf("tact")==="Défense contre les attaques multiples") D.push("défense contre les attaques multiples");
+    { const sx = (e.secs||[]).find(x=>x.gene!==0); if(sx) D.push(sx.lab); }
     if(G.statut==="ok"){ ["aveugle","paralyse","petrifie","entrave","etourdi"].forEach(k=>{ if(hasE(k)) A.push("état " + ETATS[k][0]); }); if(hasE("aterre")) (e.portee!=="distance" ? A : D).push(e.portee!=="distance" ? "tu es à terre" : "tu es à terre, tir à distance"); if(hasE("invisible")) D.push("tu es invisible"); }
     if(hasC("roublard",18) && G.statut==="ok" && !heroIncap()) A.length = 0;
     const mode = modeOf(A, D), why = advWhy({A, D, mode});
@@ -8817,6 +8923,9 @@ function foeStrike(e, o={}){ const c = G.combat;
     if(hit){ const dm = roll(crit?critExpr(e.deg):e.deg); let n = dm.total, ud = ""; if(hasC("roublard",5) && c.heroReac!==c.round && G.statut==="ok" && !heroIncap()){ c.heroReac = c.round; n = Math.floor(n/2); ud = " (esquive instinctive : moitié)"; } t += `, ${dm.detail} = <b>${n}</b> ${esc(e.type)}${ud}.`; t += hurt(n, e.type, crit) + foeEtatHit(e); { const tr = G.res["Tonnerre de la tempête"]; if(tr && tr.val>0 && n>0 && G.statut==="ok" && e.pv>0 && c.heroReac!==c.round && !heroIncap()){ c.heroReac = c.round; tr.val--; const d = roll("1d8"); t += ` Tonnerre de la tempête : ${d.detail} = <b>${d.total}</b> tonnerre à ${esc(e.nom)}.` + dmgToFoe(e, d.total, "tonnerre"); } } }
     else t += ".";
     clog(t);
+    if(hit && cls52G() && hasC("rodeur",7) && choixOf("tact")==="Défense contre les attaques multiples") e.madR = c.round;
+    /* Représailles (Berserker, niveau 10 en 5.2, 14 en 5.1) : la créature au contact qui te blesse subit ta riposte, en réaction */
+    if(hit && !o.oa && e.contact && G.statut==="ok" && !heroIncap() && hasC("barbare", cls52G() ? 10 : 14) && c.heroReac!==c.round && active(e)){ const i = oaWeapon(); if(i>=0){ c.heroReac = c.round; clog("Représailles : tu ripostes."); weaponAttack(i, "oa", e); } }
 }
 /* ===== Alliés : notables qui accompagnent le héros (G.allies = [{nom, pv}]) et se battent à ses côtés ;
    à 0 PV ils tombent inconscients (jamais tués par la page) et se relèvent à 1 PV après le combat ===== */
@@ -9099,11 +9208,17 @@ function clsFull(id){ return gclv(id) >= CLSMAX; }
 function luDefCls(){ const mc = mcCls(); return !clsFull(G.cls) ? G.cls : mc && !clsFull(mc.id) ? mc.id : G.cls; }
 /* Sous-classe de chaque classe (SRD 5.1 : une par classe), acquise au niveau de classe indiqué */
 const SUBCL = {barbare:[3,"Voie du Berserker"], barde:[3,"Collège du Savoir"], clerc:[1,"Domaine de la Vie"], druide:[2,"Cercle de la Terre"], guerrier:[3,"Champion"], moine:[3,"Tradition de la Main ouverte"], paladin:[3,"Serment de Dévotion"], rodeur:[3,"Chasseur"], roublard:[3,"Voleur"], ensorceleur:[1,"Lignée draconique"], occultiste:[1,"Protecteur : le Fiélon"], magicien:[2,"École d'Évocation"]};
-/* Effets de la sous-classe acquis à ce niveau de classe : aptitudes de niveau 1 (CLASSES.feats) et suivantes (LVLF) dont le nom commence par celui de la sous-classe */
-function subEff(c, n, cl){ const k = norm(n.split(" : ")[0]), out = [];
-  clsFeats(c, G.build.cls52).forEach(([fn, fd])=>{ if(norm(fn).startsWith(k)) out.push(fn + " : " + fd); });
-  lvlF(c.id, G.build.cls52).forEach(([lv, fn, fd])=>{ if(lv<=cl && norm(fn).startsWith(k)) out.push(fn + " : " + fd); }); return out; }
-function subcls(){ const out = []; [cls(), mcCls()].forEach(c=>{ if(!c || !SUBCL[c.id]) return; const [lv, n] = SUBCL[c.id], cl = gclv(c.id); if(cl>=lv) out.push({cls:c.nom, nom:n, lv, ok:true, eff:subEff(c, n, cl)}); }); return out; }
+/* SRD 5.2 : toutes les sous-classes au niveau 3, sous leur nom 5.2 */
+const SUBCL52 = {barbare:[3,"Voie du Berserker"], barde:[3,"Collège du Savoir"], clerc:[3,"Domaine de la Vie"], druide:[3,"Cercle de la Terre"], guerrier:[3,"Champion"], moine:[3,"Guerrier de la main ouverte"], paladin:[3,"Serment de Dévotion"], rodeur:[3,"Chasseur"], roublard:[3,"Voleur"], ensorceleur:[3,"Sorcellerie draconique"], occultiste:[3,"Protecteur fiélon"], magicien:[3,"Évocateur"]};
+const subOf = (id, n52) => ((n52 ? SUBCL52 : SUBCL)[id]);
+/* Préfixes des aptitudes de chaque sous-classe : nom exact, ou suivi de « : » ou de « ( » */
+const SUBPFX = {barbare:["Voie du Berserker","Berserker"], barde:["Collège du Savoir"], clerc:["Domaine de la Vie","Disciple de la vie"], druide:["Cercle de la Terre"], guerrier:["Champion"], moine:["Tradition de la Main ouverte","Main ouverte"], paladin:["Serment de Dévotion","Dévotion"], rodeur:["Chasseur"], roublard:["Voleur"], ensorceleur:["Lignée draconique"], occultiste:["Protecteur : le Fiélon","Fiélon"], magicien:["École d'Évocation","Évocation"]};
+const subHas = (id, fn) => (SUBPFX[id]||[]).some(p=>{ const a = norm(fn), b = norm(p); return a===b || a.startsWith(b + " :") || a.startsWith(b + " ("); });
+/* Effets de la sous-classe acquis à ce niveau de classe : aptitudes de niveau 1 (CLASSES.feats) et suivantes (LVLF) portant un préfixe de la sous-classe */
+function subEff(c, n, cl, n52 = G.build.cls52){ const out = [];
+  clsFeats(c, n52).forEach(([fn, fd])=>{ if(subHas(c.id, fn)) out.push(fn + " : " + fd); });
+  lvlF(c.id, n52).forEach(([lv, fn, fd])=>{ if(lv<=cl && subHas(c.id, fn)) out.push(fn + " : " + fd); }); return out; }
+function subcls(){ const out = []; [cls(), mcCls()].forEach(c=>{ const sc = c && subOf(c.id, G.build.cls52); if(!sc) return; const [lv, n] = sc, cl = gclv(c.id); if(cl>=lv) out.push({cls:c.nom, nom:n, lv, ok:true, eff:subEff(c, n, cl)}); }); return out; }
 function hudLv(){ const mc = mcCls(), c = cls(); return `niv. ${G.niveau}/${MAXLVL} <small class="hudcl">${esc(c?c.nom:"")} ${gclv(G.cls)}/${CLSMAX}${mc ? ` · ${esc(mc.nom)} ${gclv(mc.id)}/${CLSMAX}` : ""}</small>`; }
 function luBuild(d){ const b = G.build, asi = {...(b.asi||{})}; for(const k in d.asi) asi[k] = (asi[k]||0) + d.asi[k];
   const ep = d.feat && featAb(d.feat) && d.epAb; if(ep) asi[d.epAb] = (asi[d.epAb]||0) + 1;
@@ -9653,7 +9768,7 @@ function cdSorts(k){
 /* combatDock : capacités de classe, de peuple et de faveur, rangées en action bonus (bon), action (act) et options à armer (tog), dans l'ordre d'affichage */
 function cdCapacites(k, bon, act, tog){
   const {c, h, L, R, B, beast, noAtk, AA} = k;
-  if(hasC("moine")){ bon.push(`<button type="button" class="btn sm" data-g="bon" data-v="ma" ${B||(!c.hit && !cls52G())?"disabled":""}>Mains nues</button>`); if(R["Ki"]){ bon.push(`<button type="button" class="btn sm" data-g="bon" data-v="deluge" ${B||(!c.hit && !cls52G())||R["Ki"].val<1?"disabled":""}>Déluge de coups (1 ki)</button>`); bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="patiente" ${B||R["Ki"].val<1?"disabled":""}>Défense patiente (1 ki)</button>`); bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="vent" ${(B && !(cls52G() && hasC("moine",11) && !c.fleet))||R["Ki"].val<1?"disabled":""}>Pas du vent (1 ki)</button>`); } if(hasC("moine",5)&&R["Ki"]) tog.push(optChip("stun","Frappe étourdissante (1 ki)",R["Ki"].val<1)); }
+  if(hasC("moine")){ bon.push(`<button type="button" class="btn sm" data-g="bon" data-v="ma" ${B||(!c.hit && !cls52G())?"disabled":""}>Mains nues</button>`); if(R["Ki"]){ bon.push(`<button type="button" class="btn sm" data-g="bon" data-v="deluge" ${B||(!c.hit && !cls52G())||R["Ki"].val<1?"disabled":""}>Déluge de coups (1 ki)</button>`); if(cls52G() && hasC("moine",3)) bon.push(`<button type="button" class="btn sm ghost" data-g="mo" title="Effet de la Technique de la main ouverte sur les coups du Déluge ; cliquer pour changer">Main ouverte : ${MAINOUV[G.mainOuv||"renverser"]}</button>`); bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="patiente" ${B||R["Ki"].val<1?"disabled":""}>Défense patiente (1 ki)</button>`); bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="vent" ${(B && !(cls52G() && hasC("moine",11) && !c.fleet))||R["Ki"].val<1?"disabled":""}>Pas du vent (1 ki)</button>`); } if(hasC("moine",5)&&R["Ki"]) tog.push(optChip("stun","Frappe étourdissante (1 ki)",R["Ki"].val<1)); }
   bon.push(...raceBtns(B));
   if(R["Rage"]) bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="rage" ${B||G.buffs.rage||R["Rage"].val<1?"disabled":""}>Rage (${R["Rage"].val})</button>`);
   if(!beast && h.attaques.some(a=>a.offhand && atkHeld(a))){ const oh = h.attaques.find(a=>a.offhand); bon.push(`<button type="button" class="btn sm" data-g="bon" data-v="offhand" ${(B&&!nickOk())||!c.hit||!c.light||c.offR===c.round?"disabled":""} title="Après une attaque avec une arme légère, frappe avec la seconde${nickOk()?" (coup double : sans action bonus)":""}">${esc(oh.n)}</button>`); }
@@ -9670,7 +9785,10 @@ function cdCapacites(k, bon, act, tog){
   if(R["Surcharge"]) tog.push(optChip("surch", R["Surcharge"].val>0 ? "Surcharge : dégâts maximaux" : "Surcharge : dégâts maximaux (elle te blesse)"));
   if(hasC("magicien",18)){ const m = G.build.mds||{}; if(!m[1] || !m[2]) tog.push(optChip("mds", `Maîtrise des sorts : ton prochain sort de niv. ${!m[1] && !m[2] ? "1 ou 2" : !m[1] ? "1" : "2"} devient maîtrisé`)); }
   if(R["Sorts de prédilection"] && (G.build.pred||[]).length<2) tog.push(optChip("pred", "Sorts de prédilection : ton prochain sort de niv. 3 en devient un", R["Sorts de prédilection"].val<1));
-  if(R["Compagnon draconique"]) act.push(`<button type="button" class="btn sm" data-g="ca" data-v="dragon" ${AA||R["Compagnon draconique"].val<1||G.buffs.dragon?"disabled":""} title="Convocation de dragon sans emplacement, concentration : deux griffes (1d6 + 9) contre ta cible à chaque fin de tour">Compagnon draconique</button>`);
+  if(R["Nimbe sacré"]) (cls52G() ? bon : act).push(`<button type="button" class="btn sm" data-g="ca" data-v="nimbe" ${(cls52G() ? B : AA)||R["Nimbe sacré"].val<1||G.buffs.nimbe?"disabled":""} title="Lumière solaire dans ton aura : dégâts radiants à chaque ennemi qui y commence son tour">Nimbe sacré</button>`);
+  if(R["Traversée des enfers"]) act.push(`<button type="button" class="btn sm" data-g="ca" data-v="enfers" ${R["Traversée des enfers"].val<1||G.buffs.enfers?"disabled":""} title="Arme ton prochain coup : la cible traverse les plans inférieurs (dégâts psychiques)">Traversée des enfers</button>`);
+  if(cls52G() && hasC("druide",3) && R["Forme sauvage"]) act.push(`<button type="button" class="btn sm" data-g="ca" data-v="aideterre" ${AA||R["Forme sauvage"].val<1?"disabled":""} title="Une Forme sauvage : sphère de 3 m, sauvegarde de Constitution, dégâts nécrotiques (moitié si réussie) ; tu regagnes autant de dés en PV">Aide de la terre</button>`);
+  if(R["Compagnon draconique"]) act.push(`<button type="button" class="btn sm" data-g="ca" data-v="dragon" ${AA||R["Compagnon draconique"].val<1||G.buffs.dragon?"disabled":""} title="Convocation de dragon sans emplacement ni concentration : deux griffes (1d6 + 9) contre ta cible à chaque fin de tour">Compagnon draconique</button>`);
   if(cls52G() && hasC("druide",14) && R["Forme sauvage"]) act.push(`<button type="button" class="btn sm" data-g="ca" data-v="sanctnat" ${AA||R["Forme sauvage"].val<1||c.sanctNat>c.round?"disabled":""} title="Dépense une Forme sauvage : abri partiel (+2 CA) pendant 1 minute">Sanctuaire de la nature</button>`);
   if(R["Rappel de sort"]) tog.push(optChip("recall", "Rappel de sort au prochain sort", R["Rappel de sort"].val<1));
   if(hasC("roublard")){ tog.push(optChip("sneak","Attaque sournoise possible",c.snk)); if(hasC("roublard",2)){ bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="cacher" ${B?"disabled":""}>Se cacher</button>`); bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="desengager" ${B?"disabled":""}>Se désengager</button>`); } }
@@ -9712,7 +9830,7 @@ function side(){
   let t = "", tA = `<h4>Caractéristiques</h4><div class="mini-ab">${AB.map(a=>`<div><small>${ABS[a]}</small><b>${sg(h.mods[a])}</b></div>`).join("")}</div>`;
   { const I = ageInfo(G.race, heroAge());
   }
-  tA += `<h4>Compétences maîtrisées</h4>${subcls().map(x=>`<div class="subcl" style="font-size:var(--fs-ui);margin:0 0 4px;cursor:help" title="${esc(x.eff.join(String.fromCharCode(10)))}"><b>${esc(x.nom)}</b> <small class="lede">${esc(x.cls)}</small></div>`).join("")}<div style="font-size:var(--fs-ui)">${h.competences.filter(c=>c.maitrise).map(c=>`${c.nom} ${sg(c.bonus)}${c.expertise?" ★":""}`).join(" · ")}</div>`;
+  tA += `<h4>Compétences maîtrisées</h4>${subcls().map(x=>`<div class="subcl" style="font-size:var(--fs-ui);margin:0 0 4px;cursor:help" title="${esc(x.eff.join(String.fromCharCode(10)))}"><b>${esc(x.nom)}</b> <small class="lede">${esc(x.cls)}</small></div>`).join("")}${CHOIX.filter(x=>x.ok()).map(x=>{ const v = choixVal(x), lib = ok && choixLibre(x); return `<div class="kv" style="font-size:var(--fs-ui)"><span>${esc(x.nom)}</span><b>${esc(v || "à choisir")}</b></div>${lib ? `<div class="chips" style="margin:0 0 4px">${x.opts.map(o=>`<button type="button" class="chip ${o===v?"sel":""}" data-g="choix" data-v="${esc(x.k+":"+o)}">${esc(o)}</button>`).join("")}</div>` : ""}`; }).join("")}<div style="font-size:var(--fs-ui)">${h.competences.filter(c=>c.maitrise).map(c=>`${c.nom} ${sg(c.bonus)}${c.expertise?" ★":""}`).join(" · ")}</div>`;
   const rs = Object.entries(G.res); t += `<h4>Ressources</h4>${rs.map(([k,r])=>`<div class="kv"><span>${esc(k)}</span><b>${r.val}/${r.max}</b></div>`).join("")}<div class="kv"><span>Dés de vie (d${cls().hd}${mcCls()&&mcCls().hd!==cls().hd?"/d"+mcCls().hd:""})</span><b>${G.dv}/${L}</b></div>`;
   const R = G.res, util = []; if(!G.combat) util.push(...raceBtns(!ok));
   if(R["Second souffle"]) util.push(`<button type="button" class="btn sm" data-g="ca" data-v="souffle2" ${!ok||R["Second souffle"].val<1||G.pv>=G.pvmax?"disabled":""}>Second souffle</button>`);
@@ -9732,7 +9850,7 @@ function side(){
     const used = G.used || {};
     const cantr = [...(h.sorts?h.sorts.mineurs:[]), ...((h.sorts_raciaux||[]).filter(x=>!x.res).map(x=>x.nom))].filter((v,i,a)=>a.indexOf(v)===i);
     const lv = (h.sorts?h.sorts.prepares:[]).filter((v,i,a)=>a.indexOf(v)===i);
-    const row = n => { const l = spLvl(n), noSlot = l && !pickSlot(l) && !recallOk(l) && !(n==="Marque du chasseur" && favOk()), k = used[n]||0;
+    const row = n => { const l = spLvl(n), noSlot = l && !pickSlot(l) && !recallOk(l) && !(n==="Marque du chasseur" && favOk()) && !freeCast(n, l), k = used[n]||0;
       const st = l ? (noSlot ? `<span class="sp-no">plus d'emplacement</span>` : `<span class="sp-ok">disponible</span>`) : `<span class="sp-ok">à volonté</span>`;
       return `<div class="sp-row ${noSlot?"off":""}"><div class="kv"><details class="sp-d" data-sk="sp:${esc(n)}"${sdOpen("sp:"+n, false)}><summary title="Afficher ou masquer la description"><b>${esc(n)}</b> <small>${st}${k?` · lancé ${k} fois depuis le dernier repos`:""}</small></summary><small class="sp-desc">${spText(n)}</small></details><button type="button" class="btn sm" data-g="cast" data-v="${esc(n)}" ${!ok||noSlot?"disabled":""}>Lancer</button></div></div>`; };
     t += `<h4>Sorts${h.sorts?` · DD ${h.sorts.dd}, att. ${sg(h.sorts.attaque)}`:""}</h4>`;
@@ -9764,6 +9882,7 @@ document.addEventListener("click", e=>{
   const a = el.dataset.g, v = el.dataset.v;
   if(/^(dom|act$)/.test(a) && G && domClick(a, v, el)) return;
   if(a==="gjump"){ gjump(v); return; }
+  if(a==="choix"){ if(G && choixSet(v)) saveRender(); return; }
   if(a==="setopen"){ if(G) setOpen(); return; }
   if(a==="setclose"){ const d = document.getElementById("set-dlg"); if(d) d.close(); return; }
   if(a==="savopen"){ if(G) savOpen(); return; }
@@ -9809,6 +9928,7 @@ document.addEventListener("click", e=>{
     case "atk": weaponAttack(+v); return;
     case "una": unarmedOpt(v); return;
     case "bon": bonusAttack(v); return;
+    case "mo": mainOuv(); saveRender(); return;
     case "cast": castSpell(v); return;
     case "breath": breath(v); return;
     case "mig52": if(!mig52Armed){ mig52Armed = true; grender(); return; } mig52Armed = false; migrer52(); return;

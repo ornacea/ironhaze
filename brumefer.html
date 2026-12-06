@@ -575,7 +575,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.35</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.36</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -991,6 +991,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.36","d":"2026-12-06","items":["Corrections et améliorations : la sauvegarde en ligne ne remplace plus une partie jouée par un héros en cours de création ; une partie absente de l'appareil est reprise depuis la version en ligne."]},
 {"v":"0.158.35","d":"2026-12-06","items":["Corrections et améliorations : un sort de soins peut viser un allié ou le compagnon, une réaction défensive du rôdeur suit mieux la règle, une ligne du journal précédent est rectifiée"]},
 {"v":"0.158.34","d":"2026-12-06","items":["Corrections et améliorations : documentation relue, mention de la SRD 5.2.1 complétée dans la licence et le README"]},
 {"v":"0.158.33","d":"2026-12-06","items":["Corrections et améliorations : le titre de fin de campagne annoncé dans la version précédente garantit bien le plus haut rang de prestige"]},
@@ -3588,7 +3589,7 @@ var slotDelArmed = false, slotDelT = null;
 function slotClear(){ if(busy || notesBusy || persoBusy){ toastBusy(); return; }
   if(!slotDelArmed){ slotDelArmed = true; slotsView(); clearTimeout(slotDelT); slotDelT = setTimeout(()=>{ slotDelArmed = false; slotsView(); }, 4000); return; }
   slotDelArmed = false; clearTimeout(slotDelT);
-  [KEY, GKEY, "brumefer.sum"].forEach(k=>LS.del(skey(k))); cloudFlush();
+  [KEY, GKEY, "brumefer.sum"].forEach(k=>LS.del(skey(k))); LS.set(clWipeKey(SLOT), "1"); cloudFlush();
   S = blankNew(); G = null; if(window.claude && window.claude.hot && window.claude.hot.data) window.claude.hot.data.S = null;
   uiReset();
   setView("forge"); render(); slotsView(); window.scrollTo({top:0}); toast(`Partie ${SLOT} effacée : charge une sauvegarde ou forge un nouveau héros.`); }
@@ -3643,34 +3644,47 @@ function clFail(e){ const c = e && e.code; CL.err = String((e && (e.message || e
   else if(c==="revoked" || c==="not_granted" || c==="capability_disabled" || c==="capability_removed"){ CL.on = false; clStatus(""); }
   else clStatus("err"); }
 async function clMeta(n){ const d = await clDoc("s"+n).get(); return d.exists ? d.data() : null; }
+/* Garde-fous : une partie jouée ne se perd jamais sans que le joueur l'ait demandé.
+   clHasGame : la version en ligne contient une partie (g écrit à chaque envoi ; avant : plusieurs morceaux, ou un résumé qui n'est pas « (en création) »).
+   clWipeKey : marque posée par « Vider la partie », seule façon d'envoyer un emplacement sans partie par-dessus une partie en ligne. */
+function clHasGame(m){ return !!m && (m.g!=null ? !!m.g : (m.n>1 || (!!m.s && !/\(en création\)\s*$/.test(m.s)))); }
+function clLocalGame(n){ return !!LS.get(skeyN(GKEY,n)); }
+function clWipeKey(n){ return "brumefer.cloud.vide.s"+n; }
 async function clPush(n, force){ if(CL.ro || CL.conf[n]) return;
+  const wipe = !!LS.get(clWipeKey(n)); force = force || wipe;
   const pay = clPay(n), h = clHash(pay), rec = clRec(n);
   if(rec && rec.h===h && !force) return;
   const m = await clMeta(n);
+  /* la partie manque ici (stockage du navigateur plein, page rechargée) mais existe en ligne : on la reprend, on ne l'écrase pas */
+  if(!force && clHasGame(m) && !clLocalGame(n)) return clApply(n, m);
   if(m && (!rec || m.v!==rec.v) && !force){ if(m.h===h){ clRecSet(n, {v:m.v, h}); return; } return clConflict(n, m); }
-  if(!m && clEmpty(pay)){ clRecSet(n, {v:"", h}); return; }
+  if(!m && clEmpty(pay)){ clRecSet(n, {v:"", h}); LS.del(clWipeKey(n)); return; }
   clStatus("sync");
   const e = await clEnc(pay), parts = [], v = Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   for(let i=0;i<e.b.length;i+=CL_CH) parts.push(e.b.slice(i, i+CL_CH));
   if(!parts.length) parts.push("");
   for(let i=0;i<parts.length;i++) await clDoc("s"+n+"c"+i).set({v, d:parts[i]});
-  await clDoc("s"+n).set({v, t:Date.now(), n:parts.length, z:e.z, s:JSON.parse(pay).s||"", h});
+  const po = JSON.parse(pay);
+  await clDoc("s"+n).set({v, t:Date.now(), n:parts.length, z:e.z, s:po.s||"", h, g:po.p ? 1 : 0});
   for(let i=parts.length;i<((m&&m.n)||0);i++){ try{ await clDoc("s"+n+"c"+i).delete(); }catch(err){} }
-  clRecSet(n, {v, h}); clStatus("ok"); }
+  clRecSet(n, {v, h}); LS.del(clWipeKey(n)); clStatus("ok"); }
 async function clPull(n){ if(CL.conf[n]) return;
+  if(LS.get(clWipeKey(n))) return clPush(n);
   const m = await clMeta(n), rec = clRec(n);
   if(!m || (rec && rec.v===m.v)) return clPush(n);
   const h = clHash(clPay(n));
   if(h===m.h){ clRecSet(n, {v:m.v, h}); return; }
+  if(clHasGame(m) && !clLocalGame(n)) return clApply(n, m);   /* un brouillon de création ne pèse pas face à une partie jouée */
   const local = rec ? h!==rec.h : !clEmpty(clPay(n));
-  if(local) return clConflict(n, m);
+  if(local || (!clHasGame(m) && clLocalGame(n))) return clConflict(n, m);   /* en ligne sans partie, partie ici : le joueur choisit */
   return clApply(n, m); }
-async function clApply(n, m){
+async function clApply(n, m, chosen){
   if(n===SLOT && (busy || notesBusy || persoBusy)) return;   /* le MJ répond : nouvel essai à la prochaine vérification */
   let b = ""; for(let i=0;i<m.n;i++){ const d = await clDoc("s"+n+"c"+i).get(), x = d.exists ? d.data() : null;
     if(!x || x.v!==m.v) return; b += x.d; }   /* envoi en cours ailleurs : on réessaiera */
   const o = JSON.parse(await clDec(b, m.z));
   if(n===SLOT && (busy || notesBusy || persoBusy)) return;   /* une action a commencé pendant le téléchargement : nouvel essai plus tard */
+  if(!o.p && clLocalGame(n) && !chosen) return clConflict(n, m);   /* jamais de partie locale supprimée sans le choix du joueur */
   [[KEY,o.c],[GKEY,o.p],["brumefer.sum",o.s]].forEach(([k,v])=>{ if(v) LS.set(skeyN(k,n), v); else LS.del(skeyN(k,n)); });
   clRecSet(n, {v:m.v, h:clHash(clPay(n))});
   if(n===SLOT){ S = blankNew(); try{ if(o.c) S = Object.assign(blank(), JSON.parse(o.c)); }catch(e){}
@@ -3690,7 +3704,7 @@ function clConfShow(){ let el = document.getElementById("cloud-conf"); const n =
     <div class="cloud-btns"><button type="button" class="btn" data-cl="here">Celle de cet appareil<br><small>${esc(here)}</small></button>
     <button type="button" class="btn primary" data-cl="cloud">Celle en ligne<br><small>${esc(m.s||"partie vide")} · ${esc(clWhen(m.t))}</small></button></div>`;
   el.onclick = ev=>{ const b = ev.target.closest("[data-cl]"); if(!b) return; const k = b.dataset.cl; delete CL.conf[n]; clConfShow();
-    clRun(()=> k==="here" ? clPush(n, true) : clApply(n, m)); }; }
+    clRun(()=> k==="here" ? clPush(n, true) : clApply(n, m, true)); }; }
 /* Déclencheurs */
 function cloudDirty(){ if(!CL || !CL.on) return; clearTimeout(CL.t); CL.t = setTimeout(()=>clRun(()=>clPush(SLOT)), 6000); }
 function cloudFlush(){ if(!CL || !CL.on) return; clearTimeout(CL.t); clRun(()=>clPush(SLOT)); }

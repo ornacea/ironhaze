@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.36 — 2026-12-06
+- Corrections et améliorations : la sauvegarde en ligne ne remplace plus une partie jouée par un héros en cours de création ; une partie absente de l'appareil est reprise depuis la version en ligne.
+
 ## 0.158.35 — 2026-12-06
 - Corrections et améliorations : un sort de soins peut viser un allié ou le compagnon, une réaction défensive du rôdeur suit mieux la règle, une ligne du journal précédent est rectifiée
 

@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.30 — 2026-12-06
+- Corrections et améliorations : un titre de haut niveau à compteur de victoires se gagne de nouveau, un adversaire manquant rejoint le bestiaire, les sanctuaires ne sont plus confondus avec d'autres lieux au nom proche
+
 ## 0.158.29 — 2026-12-06
 - Corrections et améliorations : Forme sauvage du druide alignée sur le SRD 5.2 (action bonus, points de vie temporaires) ; une seule résistance s'applique aux dégâts subis ; avantage aux attaques contre une cible aveuglée ou entravée ; ajustements de plusieurs aptitudes de l'occultiste et du druide.
 

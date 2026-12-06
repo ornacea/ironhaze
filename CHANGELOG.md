@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.33 — 2026-12-06
+- Corrections et améliorations : le titre de fin de campagne annoncé dans la version précédente garantit bien le plus haut rang de prestige
+
 ## 0.158.32 — 2026-12-06
 - Corrections et améliorations : un titre de fin de campagne garantit désormais le plus haut rang de prestige
 

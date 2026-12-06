@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.37 — 2026-12-06
+- Corrections et améliorations : les parties prennent quatre fois moins de place dans le navigateur, pour que les longues parties y tiennent ; une copie locale dépassée ne remplace plus la sauvegarde en ligne.
+
 ## 0.158.36 — 2026-12-06
 - Corrections et améliorations : la sauvegarde en ligne ne remplace plus une partie jouée par un héros en cours de création ; une partie absente de l'appareil est reprise depuis la version en ligne.
 

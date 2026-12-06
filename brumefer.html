@@ -575,7 +575,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.36</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.37</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -991,6 +991,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.37","d":"2026-12-06","items":["Corrections et améliorations : les parties prennent quatre fois moins de place dans le navigateur, pour que les longues parties y tiennent ; une copie locale dépassée ne remplace plus la sauvegarde en ligne."]},
 {"v":"0.158.36","d":"2026-12-06","items":["Corrections et améliorations : la sauvegarde en ligne ne remplace plus une partie jouée par un héros en cours de création ; une partie absente de l'appareil est reprise depuis la version en ligne."]},
 {"v":"0.158.35","d":"2026-12-06","items":["Corrections et améliorations : un sort de soins peut viser un allié ou le compagnon, une réaction défensive du rôdeur suit mieux la règle, une ligne du journal précédent est rectifiée"]},
 {"v":"0.158.34","d":"2026-12-06","items":["Corrections et améliorations : documentation relue, mention de la SRD 5.2.1 complétée dans la licence et le README"]},
@@ -1919,7 +1920,45 @@ const FLAWS = ["Je ne sais pas me taire quand j'ai raison.","L'or me fait oublie
 const STEPS = ["Peuple","Classe","Caractéristiques","Historique","Compétences","Équipement","Sorts","Identité","Fiche"];
 
 /* ===================== État ===================== */
-const LS = (()=>{ const m = {}; let warned = 0; return {get:k=>{ if(k in m) return m[k]; try{ return localStorage.getItem(k); }catch(e){ return null; } }, del:k=>{ delete m[k]; try{ localStorage.removeItem(k); }catch(e){} }, set:(k,v)=>{ m[k] = v; try{ localStorage.setItem(k, v); }catch(e){ if(!warned && e && /quota/i.test(e.name+" "+e.message)){ warned = 1; setTimeout(()=>{ try{ toast("Stockage du navigateur plein : la partie n'est plus sauvegardée. Copie ta sauvegarde ou libère un emplacement."); }catch(_){} }, 0); } } }}; })();
+/* Stockage compact : le navigateur n'accorde que quelques Mo à la page (5 Mo, soit 2,5 millions de caractères, pour les plus stricts),
+   et une longue partie dépasse le million de caractères. Les grandes valeurs sont donc écrites compressées (LZW, codes de 15 bits,
+   un caractère par code, sans perte) : une partie tient en quatre fois moins de place. Synchrone dans les deux sens, pour pouvoir
+   écrire quand la page se ferme et relire dès l'ouverture. lzPack("") = "" ; lzUnpack rend null si le texte n'est pas lisible. */
+const LZ_TAG = "~z1~", LZ_MIN = 20000, LZ_MAX = 32768;
+function lzPack(str){ const b = new TextEncoder().encode(String(str)); if(!b.length) return "";
+  const d = new Map(), out = new Uint16Array(b.length); let next = 256, w = b[0], n = 0;
+  for(let i=1;i<b.length;i++){ const c = b[i], k = w*256 + c, v = d.get(k);
+    if(v!==undefined) w = v; else { out[n++] = w + 32; if(next<LZ_MAX) d.set(k, next++); else { d.clear(); next = 256; } w = c; } }
+  out[n++] = w + 32;
+  let s = ""; for(let i=0;i<n;i+=0x4000) s += String.fromCharCode.apply(null, out.subarray(i, Math.min(n, i+0x4000))); return s; }
+function lzUnpack(s){ try{ s = String(s); if(!s.length) return "";
+  const pre = new Uint16Array(LZ_MAX), suf = new Uint8Array(LZ_MAX), fst = new Uint8Array(LZ_MAX), len = new Uint32Array(LZ_MAX);
+  for(let i=0;i<256;i++){ suf[i] = fst[i] = i; len[i] = 1; }
+  let cap = s.length*4 + 16, o = new Uint8Array(cap), p = 0, next = 256, prev = -1;
+  const put = code => { const L = len[code]; if(p + L > cap){ cap = Math.max(cap*2, p + L); const o2 = new Uint8Array(cap); o2.set(o.subarray(0, p)); o = o2; }
+    let q = p + L, c = code; while(c>=256){ o[--q] = suf[c]; c = pre[c]; } o[--q] = c; p += L; };
+  for(let i=0;i<s.length;i++){ const cur = s.charCodeAt(i) - 32; if(cur<0 || cur>=LZ_MAX) return null;
+    if(prev<0){ if(cur>=256) return null; put(cur); }
+    else if(next>=LZ_MAX){ next = 256; if(cur>=256) return null; put(cur); }
+    else { if(cur>next) return null;
+      pre[next] = prev; fst[next] = fst[prev]; len[next] = len[prev] + 1; suf[next] = cur===next ? fst[prev] : fst[cur]; next++; put(cur); }
+    prev = cur; }
+  return new TextDecoder("utf-8", {fatal:true}).decode(o.subarray(0, p)); }catch(e){ return null; } }
+/* LS : mémoire de la page (m), doublée dans le navigateur. Les grandes valeurs partent compressées, un instant plus tard
+   (ou à la fermeture de la page) pour ne pas ralentir le jeu. Un échec d'écriture laisse une marque « .echec » :
+   au prochain chargement, LS.stale(k) dit que la copie du navigateur est plus ancienne que la partie réellement jouée. */
+const LS = (()=>{ const m = {}, wait = {}, fresh = {}; let warned = 0, t = 0;
+  const rd = k => { try{ const v = localStorage.getItem(k); return v && v.startsWith(LZ_TAG) ? lzUnpack(v.slice(LZ_TAG.length)) : v; }catch(e){ return null; } };
+  const mark = k => k + ".echec";
+  const wr = (k, v) => { try{ let z = v; if(v.length>=LZ_MIN){ z = LZ_TAG + lzPack(v); if(z.length>=v.length) z = v; } localStorage.setItem(k, z); try{ if(localStorage.getItem(mark(k))) localStorage.removeItem(mark(k)); }catch(_){} }
+    catch(e){ try{ localStorage.setItem(mark(k), "1"); }catch(_){}
+      if(!warned && e && /quota/i.test(e.name+" "+e.message)){ warned = 1; setTimeout(()=>{ try{ toast("Stockage du navigateur plein : la partie n'est plus sauvegardée sur cet appareil. Télécharge ta sauvegarde ou vide un emplacement."); }catch(_){} }, 0); } } };
+  const flush = () => { clearTimeout(t); t = 0; for(const k of Object.keys(wait)){ delete wait[k]; if(k in m) wr(k, m[k]); } };
+  try{ window.addEventListener("pagehide", flush); document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden") flush(); }); }catch(e){}
+  return {get:k=>{ if(k in m) return m[k]; return rd(k); },
+    del:k=>{ delete m[k]; delete wait[k]; delete fresh[k]; try{ localStorage.removeItem(k); localStorage.removeItem(mark(k)); }catch(e){} },
+    set:(k,v)=>{ v = String(v); m[k] = v; fresh[k] = 1; if(v.length>=LZ_MIN){ wait[k] = 1; if(!t) t = setTimeout(flush, 250); } else { delete wait[k]; wr(k, v); } },
+    flush, stale:k=>{ if(fresh[k]) return false; try{ return !!localStorage.getItem(mark(k)); }catch(e){ return false; } }}; })();
 const NSLOTS = 5;
 let SLOT = 1; try{ const n = +LS.get("brumefer.slot"); SLOT = n>=1 && n<=NSLOTS ? Math.floor(n) : 1; }catch(e){}
 /* taille du texte : préférence de l'appareil (pas de la partie), appliquée à la racine ; tout le texte est en rem, il suit */
@@ -3650,13 +3689,15 @@ async function clMeta(n){ const d = await clDoc("s"+n).get(); return d.exists ? 
 function clHasGame(m){ return !!m && (m.g!=null ? !!m.g : (m.n>1 || (!!m.s && !/\(en création\)\s*$/.test(m.s)))); }
 function clLocalGame(n){ return !!LS.get(skeyN(GKEY,n)); }
 function clWipeKey(n){ return "brumefer.cloud.vide.s"+n; }
+/* Copie locale périmée : la dernière écriture de la partie dans le navigateur a échoué, la version en ligne est plus récente */
+function clStale(n){ return LS.stale(skeyN(GKEY,n)); }
 async function clPush(n, force){ if(CL.ro || CL.conf[n]) return;
   const wipe = !!LS.get(clWipeKey(n)); force = force || wipe;
   const pay = clPay(n), h = clHash(pay), rec = clRec(n);
   if(rec && rec.h===h && !force) return;
   const m = await clMeta(n);
   /* la partie manque ici (stockage du navigateur plein, page rechargée) mais existe en ligne : on la reprend, on ne l'écrase pas */
-  if(!force && clHasGame(m) && !clLocalGame(n)) return clApply(n, m);
+  if(!force && clHasGame(m) && (!clLocalGame(n) || clStale(n))) return clApply(n, m);
   if(m && (!rec || m.v!==rec.v) && !force){ if(m.h===h){ clRecSet(n, {v:m.v, h}); return; } return clConflict(n, m); }
   if(!m && clEmpty(pay)){ clRecSet(n, {v:"", h}); LS.del(clWipeKey(n)); return; }
   clStatus("sync");
@@ -3674,7 +3715,7 @@ async function clPull(n){ if(CL.conf[n]) return;
   if(!m || (rec && rec.v===m.v)) return clPush(n);
   const h = clHash(clPay(n));
   if(h===m.h){ clRecSet(n, {v:m.v, h}); return; }
-  if(clHasGame(m) && !clLocalGame(n)) return clApply(n, m);   /* un brouillon de création ne pèse pas face à une partie jouée */
+  if(clHasGame(m) && (!clLocalGame(n) || clStale(n))) return clApply(n, m);   /* ni un brouillon de création ni une copie périmée ne pèsent face à la partie en ligne */
   const local = rec ? h!==rec.h : !clEmpty(clPay(n));
   if(local || (!clHasGame(m) && clLocalGame(n))) return clConflict(n, m);   /* en ligne sans partie, partie ici : le joueur choisit */
   return clApply(n, m); }

@@ -574,7 +574,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.21</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.22</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -990,6 +990,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.22","d":"2026-12-06","items":["Corrections et améliorations : un rendez-vous fixé pour une nuit à cheval sur deux dates n'est plus considéré à tort comme une erreur de date."]},
 {"v":"0.158.21","d":"2026-12-05","items":["Corrections et améliorations : combat plus fidèle aux règles 5.2 (types de dégâts, limites par tour, actions bonus, réactions)"]},
 {"v":"0.158.20","d":"2026-12-05","items":["Corrections et améliorations : une bête apprivoisée au fil du récit devient bien ton compagnon et apparaît sur la fiche."]},
 {"v":"0.158.19","d":"2026-12-05","items":["Corrections et améliorations : montée de niveau plus juste (points de vie, seconde classe, annulation), effets temporaires qui prennent fin avec le combat, jets contre la mort conformes aux règles"]},
@@ -6505,9 +6506,12 @@ function genreRule(short){ const g = heroGenre(); if(!g) return "";
     "Non-binaire": [`${n} est non-binaire. Utilise le pronom « iel » et des accords neutres ou épicènes (« tu es à bout de forces », « cette personne », « l'aventurier·e »).`, "neutre (iel)"] }[g];
   if(!R) return "";
   return short ? `Rappel : accords au ${R[1]} pour le héros.` : `GENRE DU HÉROS : ${R[0]} Un autre genre plus haut est une erreur, à ne pas reproduire.`; }
+/* Nuit à cheval sur deux dates : la date change à minuit, mais « la nuit du 11 au 12 » couvre le soir du 11 et les heures d'après minuit du 12 */
+function nuitDu(h){ const o = calOrd(); if(o==null || h==null) return ""; const a = h>=20 ? o : h<6 ? o-1 : null; if(a==null) return "";
+  return ` ; c'est la nuit du ${calStr(a)} au ${calStr(a+1)} : un rendez-vous fixé « dans la nuit du ${calStr(a)} au ${calStr(a+1)} » tombe maintenant`; }
 function tempsTxt(){ if(!G.temps) return "à fixer"; calInit(); const t = G.temps, sa = calSaison(), age = t.metAt!=null && G.clock!=null ? G.clock - t.metAt : 0;
   const hh = G.clock!=null ? hm(G.clock) : t.heure, mo = moment(hourOf(hh||"")), lum = ({nuit:"il fait nuit", aube:"le jour se lève", matin:"il fait jour : la nuit est finie, une attente « jusqu'à l'aube » est terminée et le récit montre la lumière du matin", midi:"il fait grand jour", aprem:"il fait jour", soir:"le jour baisse"})[mo.k];
-  return `${t.date||"date ?"}${sa ? " ("+sa+")" : ""}, vers ${hh||"?"}${lum ? " (" + mo.t.toLowerCase() + " : " + lum + ")" : ""}, météo : ${t.meteo||"à fixer"}${age >= 360 ? ` (inchangée depuis ${durTxt(age)} : fais-la évoluer de façon plausible)` : ""}`; }
+  return `${t.date||"date ?"}${sa ? " ("+sa+")" : ""}, vers ${hh||"?"}${lum ? " (" + mo.t.toLowerCase() + " : " + lum + ")" : ""}${nuitDu(hourOf(hh||""))}, météo : ${t.meteo||"à fixer"}${age >= 360 ? ` (inchangée depuis ${durTxt(age)} : fais-la évoluer de façon plausible)` : ""}`; }
 function buildLean(action, extra){ const h = G.hero, last = lastMJ().slice(-700), F = faitsSel(action, 4, 4, [action, G.lieu, G.combat ? G.combat.ennemis.map(e=>e.nom).join(" ") : "", last.slice(-400)].join(" "));
   return `Tu es le maître du jeu d'une partie de jeu de rôle en solo (5e édition), dark fantasy${audKey()==="adulte" ? " pour adultes" : audKey()==="ado" ? " pour adolescents" : ", version pour enfants"}, en français, au présent, à la 2e personne (tu). La page lance tous les dés et applique toutes les règles : raconte fidèlement les résultats mécaniques fournis, sans en inventer ni en modifier aucun. Violence âpre et concrète, sans complaisance gore. Ne décide pas à la place du héros au-delà de son action.
 ${genreRule()}
@@ -6856,6 +6860,7 @@ function coherenceNeed(narr, meta){ const N = notesG(), t = " "+nk(narr)+" ", ou
 function stripFlips(m){ const N = notesG(); if(m && m.notes && Array.isArray(m.notes.pnj)) m.notes.pnj.forEach(x=>{ const o = N.pnj[nk(x && x.nom)]; if(o && o.statut && x && x.statut && CRIT_ST.test(norm(o.statut)) && !CRIT_ST.test(norm(x.statut))) delete x.statut; }); }
 async function fixNarr(sample, action, narr, probleme, signal, tier){
   const p = `Tu corriges la narration d'une partie de jeu de rôle (dark fantasy, en français, présent, 2e personne) qui contredit le scénario : ${probleme}
+TEMPS (tenu par la page, fait foi) : ${G.temps ? tempsTxt() : "(non fixé)"}
 FAITS ÉTABLIS : ${(G.faits||[]).join(" | ")||"(aucun)"}
 OBJECTIFS ACTIFS :
 ${objBrief()}
@@ -6875,6 +6880,7 @@ async function checkCoherence(sample, action, narr, meta, signal, why){
   const p = `Tu es le gardien de la continuité d'une partie de jeu de rôle (dark fantasy, en français). Vérifie si la NOUVELLE RÉPONSE du maître du jeu contredit ce qui est établi.
 QUÊTE : ${G.quete}
 LIEU AVANT CETTE RÉPONSE : ${G.lieu}
+TEMPS (tenu par la page, fait foi) : ${G.temps ? tempsTxt() : "(non fixé)"}
 FAITS ÉTABLIS${(G.faits||[]).length>FC.length?" (ceux qui touchent la scène ; les autres n'ont pas de lien avec elle)":""} :
 ${FC.map(f=>"- "+f).join("\n")||"- (aucun)"}
 OBJECTIFS ACTIFS :
@@ -6889,7 +6895,7 @@ NOUVELLE RÉPONSE DU MJ :
 """${narr.slice(0,4000)}"""
 Mises à jour annoncées par le MJ : lieu ${m.lieu||"inchangé"} ; quête ${m.quete||"inchangée"} ; faits ${m.faits?JSON.stringify(m.faits):"aucun changement"} ; PNJ ${m.notes&&m.notes.pnj?JSON.stringify(m.notes.pnj):"aucun changement"}.
 ${why && why.length ? "POINTS À VÉRIFIER EN PRIORITÉ : "+why.join(" ; ")+"\n" : ""}
-Est-ce une incohérence ? Oui si : un PNJ disparu, enlevé, captif, mort ou parti réapparaît ou agit comme si de rien n'était sans que l'histoire l'ait montré ; un objectif de quête se résout hors champ ; un lieu, un objet, une blessure, une relation, une heure ou un événement récent est contredit ou oublié ; un PNJ ignore ce qu'il sait ou sait ce qu'il ignore. Ce N'EST PAS une incohérence : un changement raconté explicitement à l'écran comme conséquence de l'action du héros, un rebondissement présenté comme une surprise, une précision nouvelle qui ne contredit rien.
+Est-ce une incohérence ? Oui si : un PNJ disparu, enlevé, captif, mort ou parti réapparaît ou agit comme si de rien n'était sans que l'histoire l'ait montré ; un objectif de quête se résout hors champ ; un lieu, un objet, une blessure, une relation, une heure ou un événement récent est contredit ou oublié ; un PNJ ignore ce qu'il sait ou sait ce qu'il ignore. Ce N'EST PAS une incohérence : un rendez-vous honoré au jour et à l'heure convenus selon le TEMPS ci-dessus (la date change à minuit : « la nuit du 11 au 12 » couvre le soir du 11 et les heures d'après minuit du 12) ; un changement raconté explicitement à l'écran comme conséquence de l'action du héros, un rebondissement présenté comme une surprise, une précision nouvelle qui ne contredit rien.
 Réponds UNIQUEMENT avec un objet JSON : {"ok":true} ou {"ok":false,"probleme":"la contradiction précise et ce qui doit rester vrai, en une ou deux phrases","narration":"la NOUVELLE RÉPONSE réécrite en changeant le moins possible (retire ou remplace seulement ce qui contredit ; garde le style, la longueur et la fin ouverte)","choix":[]} ("choix" : de nouvelles suggestions {"action","alignement"} seulement si les précédentes reposaient sur la contradiction).`;
   try{ return await sample.json(p, {cache:false, tag:"coherence", modelTier:"quick", signal}); }catch(e){ return null; } }
 /* ===== Question au MJ (hors jeu) : l'histoire n'avance pas ; le MJ répond selon ce que le héros sait, et corrige une incohérence avérée ===== */

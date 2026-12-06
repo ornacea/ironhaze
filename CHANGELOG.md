@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.31 — 2026-12-06
+- Corrections et améliorations : une nuit de repos sous un toit, en ville, apaise toujours l'esprit comme prévu ; un bouton permet de donner congé à un allié qui t'accompagne
+
 ## 0.158.30 — 2026-12-06
 - Corrections et améliorations : un titre de haut niveau à compteur de victoires se gagne de nouveau, un adversaire manquant rejoint le bestiaire, les sanctuaires ne sont plus confondus avec d'autres lieux au nom proche
 

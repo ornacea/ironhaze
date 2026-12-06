@@ -575,7 +575,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.30</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.31</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -991,6 +991,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.31","d":"2026-12-06","items":["Corrections et améliorations : une nuit de repos sous un toit, en ville, apaise toujours l'esprit comme prévu ; un bouton permet de donner congé à un allié qui t'accompagne"]},
 {"v":"0.158.30","d":"2026-12-06","items":["Corrections et améliorations : un titre de haut niveau à compteur de victoires se gagne de nouveau, un adversaire manquant rejoint le bestiaire, les sanctuaires ne sont plus confondus avec d'autres lieux au nom proche"]},
 {"v":"0.158.29","d":"2026-12-06","items":["Corrections et améliorations : Forme sauvage du druide alignée sur le SRD 5.2 (action bonus, points de vie temporaires) ; une seule résistance s'applique aux dégâts subis ; avantage aux attaques contre une cible aveuglée ou entravée ; ajustements de plusieurs aptitudes de l'occultiste et du druide."]},
 {"v":"0.158.28","d":"2026-12-06","items":["Corrections et améliorations : six aptitudes de sous-classe des hauts niveaux prennent effet en jeu (magicien, barbare, moine, clerc, barde, rôdeur), avec de nouvelles actions de combat et un choix de sorts à la montée de niveau du magicien."]},
@@ -5228,6 +5229,7 @@ const FIX_JOUEUR = [{id:"vorn-ruben", hero:"Vornadar", fuse:[[/colporteu/, "Rube
   mj:"La « fillette de craie de l'arche » des Sapins-Noirs était déjà Aélis Taillefer (Menue-Craie) : après avoir choisi de rester avec la bande de Snik, elle a quitté la tour de guet, rappelée par la voix d'en bas, et Vornadar l'a retrouvée à Kar-Durim ; il n'y a pas d'autre fillette de craie, et la lanterne consacrée de Dunra est restée à la tour, auprès de Snik. « La gardienne de la porte » de Kar-Durim n'est pas un pris de la Brume : c'est une âme liée par Sevrane, une morte d'un autre temps, étrangère à Brumefer comme à Haut-Givre, que la nécromancienne a attachée par un fil de brume à la porte à spirale pour qu'elle chante aux morts et accorde les gardes nains. Elle n'a ni famille vivante ni nom à retrouver au registre ; elle ne se délivre pas par un nom : on la libère en la laissant reposer (prière à la Dame des Cendres, cendre bénite, ou la mort de Sevrane qui défait ses fils). Ce qu'elle a dit de Sevrane, de la lanterne jumelle et de la salle ronde reste vrai."},
 {id:"vorn-dunra-allie", hero:"Vornadar", allie:["Dunra Brasefer"], pnj:[["Dunra Brasefer", null, "accompagne Vornadar et se bat à ses côtés", null]]},
 {id:"vorn-hadric", hero:"Vornadar", si:/ach[eè]ve le colosse/i, mort:["Hadric Brelle"]},
+{id:"vorn-allies-lanterne", hero:"Vornadar", si:/Joss Daubert<\/b> t'accompagne/, quitte:["Ida Lorne","Joss Daubert"], empAbri:"tes nuits à la Lanterne Sourde étaient à l'abri de la brume"},
 {id:"vorn-ilan", hero:"Vornadar", ident:[["Ilan Corbel","Inconnu de la rue des Chandeliers"]], sauve:["Ilan Corbel"]},
   {id:"vorn-fours", hero:"Vornadar", ident:[], feu:["Fours de brique noire"]},
   {id:"vorn-fours-stable", hero:"Vornadar", ident:[], etat:[["Fours de brique noire", 2]]},
@@ -5265,6 +5267,7 @@ function fixJoueur(){ if(!G || !G.hero || !G.notes || !G.notes.pnj) return; cons
     (f.horsPris||[]).forEach(n=>{ G.prisHors = G.prisHors || {}; G.prisHors[nk(n)] = 1; if(G.prisInv) delete G.prisInv[nk(n)]; });
     (f.accomplir||[]).forEach(([t, diff])=>{ const o = objG().find(z=>z && z.e==="actif" && nk(z.t)===nk(t)); if(o) objClose(o, "fait", null, diff); });
     (f.retirer||[]).forEach(n=>{ const i = (G.inv||[]).findIndex(x=>nk(x)===nk(n)); if(i>=0){ G.inv.splice(i, 1); logJ("sys", "Retiré : " + esc(n) + " (détruit dans le creuset de Dunra)."); } });
+    if(f.empAbri && G.emp && G.emp.v > 0){ const v0 = G.emp.v; G.emp.v = 0; empDown(G.emp, null); logJ("sys", `🌫️ Correctif : ${esc(f.empAbri)} (Emprise ${String(v0).replace(".", ",")} → 0/10).`); }
     if(f.memoire){ G.memoire = f.memoire; }
     if(f.fait){ G.faits = G.faits || []; if(!G.faits.includes(f.fait)) G.faits.push(f.fait); }
     if(f.lieu){ const L = (N.lieux||{})[nk(f.lieu[0])]; if(L && L.info) L.info = L.info.replace(f.lieu[1], f.lieu[2]); }
@@ -5273,7 +5276,7 @@ function fixJoueur(){ if(!G || !G.hero || !G.notes || !G.notes.pnj) return; cons
     (f.carnet||[]).forEach(([n, info])=>{ const o = N.pnj[nk(n)]; if(o && (!o.info || /corroy|hamo|cosette/i.test(o.info))) o.info = info; });
     (f.sauve||[]).forEach(n=>prisSet(n, "sauve", "rendu à son nom"));
     (f.hag||[]).forEach(n=>{ const x = prisHGG()[nk(n)]; if(x && x.e==="pris") x.hag = 1; });
-    (f.pnj||[]).forEach(([n, rel, st, info])=>{ pnjSync(); const k = nk(n), o = N.pnj[k] || {nom:n, t:Date.now()}; o.nom = n; if(rel) o.rel = rel; if(st) o.statut = st; if(info) o.info = info; N.pnj[k] = o; markNew(N, "p:"+k); }); (f.mort||[]).forEach(n=>prisSet(n, "mort", "achevé par le héros")); (f.allie||[]).forEach(n=>allyAdd(n)); (f.feu||[]).forEach(l=>sanctFeu(l, true, "feu entretenu dans les fours du bail"));
+    (f.pnj||[]).forEach(([n, rel, st, info])=>{ pnjSync(); const k = nk(n), o = N.pnj[k] || {nom:n, t:Date.now()}; o.nom = n; if(rel) o.rel = rel; if(st) o.statut = st; if(info) o.info = info; N.pnj[k] = o; markNew(N, "p:"+k); }); (f.mort||[]).forEach(n=>prisSet(n, "mort", "achevé par le héros")); (f.allie||[]).forEach(n=>allyAdd(n)); (f.quitte||[]).forEach(n=>allyDel(n, "rentré chez lui")); (f.feu||[]).forEach(l=>sanctFeu(l, true, "feu entretenu dans les fours du bail"));
     (f.etat||[]).forEach(([n, e])=>{ const d = doms().find(x=>nk(x.nom)===nk(n)); if(d && d.etat < e){ d.etat = e; logJ("sys", `🏰 <b>${esc(d.nom)}</b> : ${DOM_ETAT[e]}.`); } });
     if(f.titre && !titres().some(x=>nk(x.n)===nk(f.titre.n))){ titres().push(Object.assign({d:gDate()||""}, f.titre)); logJ("sys", `👑 Titre inscrit : <b>${esc(f.titre.n)}</b>, conféré par ${esc(f.titre.src)}.`); }
     if(f.majBail){ const s = FIX_JOUEUR.find(x=>x.dom && nk(x.dom.nom)===nk(f.majBail)), d = doms().find(x=>nk(x.nom)===nk(f.majBail)); if(s && d && d.bail) d.bail.conds = s.dom.bail.conds; }
@@ -9002,6 +9005,9 @@ function allyPick(){ const A = allyActive(); if(!A.length || G.statut!=="ok") re
 function allyCards(){ const A = allyList(); if(!A.length || !G.combat) return ""; return A.map(a=>{ const st = allySt(a); return `<div class="comp-c">${gi("allies")} <b>${esc(a.nom)}</b> ${a.pv}/${st.pv} PV · CA ${st.ca} · <small>${a.pv<=0 ? "hors de combat" : allyFight(a) ? "attaque ta cible à la fin de ton tour" : "ne combat pas"}</small></div>`; }).join(""); }
 function allyAfter(){ allyList().forEach(a=>{ if(a.pv<=0){ a.pv = 1; logJ("sys", `${esc(a.nom)} reprend connaissance (1 PV).`); } delete a.soin; }); }
 function allyRest(kind){ allyList().forEach(a=>{ const m = allySt(a).pv; a.pv = kind==="long" ? m : Math.min(m, Math.max(0, a.pv) + Math.ceil(m/4)); }); }
+/* hors combat : la liste des alliés, avec de quoi les congédier quand le MJ a oublié de signaler leur départ */
+function allyView(){ const A = allyList(); if(!A.length || G.combat) return ""; const ok = !busy && G.statut==="ok" && !G.test;
+  return `<h4>Alliés</h4>` + A.map(a=>{ const st = allySt(a); return `<div class="kv"><span>${gi("allies")} ${esc(a.nom)} <small>${a.pv}/${st.pv} PV · CA ${st.ca}</small></span><button type="button" class="btn sm ghost" data-g="allyquit" data-v="${esc(a.nom)}" ${ok ? "" : "disabled"} title="Il ne t'accompagne plus : il rentre chez lui et ne se bat plus à tes côtés">Congédier</button></div>`; }).join(""); }
 function allyBrief(){ const A = allyList(); return (A.length ? ` ALLIÉS DU HÉROS (notables qui l'accompagnent ; la page gère leurs actes en combat, ne les mets jamais dans "ennemis") : ${A.map(a=>{ const st = allySt(a); return `${a.nom} (${a.pv}/${st.pv} PV)`; }).join(", ")}.` : "")
   + ` Quand un notable de Brumefer (FICHES DES PNJ) part avec le héros, l'escorte ou se bat avec lui, mets "allies":{"rejoint":["nom exact"]} ; quand il s'en sépare (reste en arrière, rentre chez lui, se brouille), "allies":{"quitte":["nom exact"]}.`; }
 /* ===== Emprise : corrosion psychique de la Brume (jauge 0-10 du héros et de ses alliés, sur le modèle de la fatigue du compagnon) =====
@@ -9111,7 +9117,8 @@ function empTick(c0){ if(!empOn() || G.clock==null || c0==null) return; const E 
   const ra = empRate({}); if(ra) allyList().forEach(a=>{ if(a.pv>0) empAddAlly(a, h*ra, ""); }); }
 /* repos : à l'abri, la Brume desserre son étreinte ; dans la brume sans feu ni garde, elle mord */
 /* au repos, seule la brume signalée par le MJ compte : un repos long accordé hors camp est un abri (auberge, maison) ; un camp reste à découvert */
-function empDensRest(camp){ if(!G || !empLive() || empSanct()) return "nulle"; if(G.brume && EMP_DENS[G.brume]!=null) return empDens();
+function empDensRest(camp){ if(!G || !empLive() || empSanct()) return "nulle"; if(!camp && G.terrain==="ville") return "nulle";   /* en ville, on dort sous un toit (auberge, maison) : la brume du dehors n'y entre pas, quoi qu'ait signalé le MJ dans la rue */
+  if(G.brume && EMP_DENS[G.brume]!=null) return empDens();
   return camp ? (G.terrain==="profond" ? "dense" : "legere") : "nulle"; }
 function empRest(kind, camp){ if(!empOn()) return; const dn = empDensRest(camp), E = empG();
   const elfe = (G.race==="elfe" || G.race==="demi-elfe") && empLant();
@@ -9899,6 +9906,7 @@ function side(){
   if(!G.build.cls52 && !G.combat) util.push(`<button type="button" class="btn sm ${mig52Armed?"primary":""}" data-g="mig52" ${!ok?"disabled":""} title="Ta fiche passe aux classes SRD 5.2. Ce changement est définitif.">${mig52Armed ? "Confirmer : passer aux classes 5.2" : "Passer aux classes 5.2"}</button>`);
   if(util.length) t += `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${util.join("")}</div>`;
   t += `<p class="lede res-note"><b>Repos</b> : quand l'endroit est sûr, le maître du jeu ajoute le repos court ou long aux choix de réponse. Tu peux aussi le demander en écrivant ton action.</p>`;
+  t += allyView();
   t += empView();
   t += compView();
   if(h.sorts || (h.sorts_raciaux||[]).length){
@@ -9951,6 +9959,7 @@ document.addEventListener("click", e=>{
   if(a==="slotdel"){ slotClear(); return; }
   if(!G) return;
   if(a.startsWith("lu-")){ if(G.lu) luClick(a, el); return; }
+  if(a==="allyquit"){ if(busy || G.combat) return; if(allyDel(v, "tu lui as donné congé")) saveRender(); return; }
   if(a.startsWith("emp")){ empClick(a, v); return; }
   if(a.startsWith("shop")){ if(el.dataset.self && e.target!==el) return; shopClick(a, el); return; }
   if(a==="hudmore"){ hudOpen = !hudOpen; grender(); const b = document.querySelector("#game .hud-more"); if(b) b.focus({preventScroll:true}); return; }

@@ -574,7 +574,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.22</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.23</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -990,6 +990,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.23","d":"2026-12-06","items":["Corrections et améliorations : l'heure après un repos long ou court est de nouveau juste."]},
 {"v":"0.158.22","d":"2026-12-06","items":["Corrections et améliorations : un rendez-vous fixé pour une nuit à cheval sur deux dates n'est plus considéré à tort comme une erreur de date."]},
 {"v":"0.158.21","d":"2026-12-05","items":["Corrections et améliorations : combat plus fidèle aux règles 5.2 (types de dégâts, limites par tour, actions bonus, réactions)"]},
 {"v":"0.158.20","d":"2026-12-05","items":["Corrections et améliorations : une bête apprivoisée au fil du récit devient bien ton compagnon et apparaît sur la fiche."]},
@@ -7698,7 +7699,8 @@ function metaTemps(m, said){
     if(m.temps.heure) t.heure = String(m.temps.heure).slice(0,80); if(!G.cal && m.temps.date) t.date = String(m.temps.date).slice(0,80); G.temps = t;
     if(m.temps.heure && !(m.repos==="court"||m.repos==="long") && clockSet(m.temps.heure, said, narr)===false && date0) G.temps.date = date0;
     if(G.clock!=null) G.temps.heure = hm(G.clock);
-    if(m.temps.date && !(+m.temps.ellipse_jours>=1)) calSync(String(m.temps.date), cue, hourOf(m.temps.heure||""));
+    /* repos accordé par le MJ : c'est rest() qui avance l'horloge (+8 h ou +1 h) ; sauter d'abord à la date et à l'heure du réveil compterait la nuit deux fois. Si le repos est refusé, metaSuite applique la date ensuite. */
+    if(m.temps.date && !(+m.temps.ellipse_jours>=1) && !(m.repos==="court"||m.repos==="long")) calSync(String(m.temps.date), cue, hourOf(m.temps.heure||""));
     if(G.cal) calRefresh(); else if(m.temps.date) calSync(String(m.temps.date), cue);
     if(G.cal) calRefresh(); if(G.clock!=null) G.temps.heure = hm(G.clock); if(G.temps.meteo && G.temps.metAt==null) G.temps.metAt = G.clock;
     { const ej = Math.min(3650, Math.floor(+m.temps.ellipse_jours||0)); if(ej>=1){ clockAdd(ej*1440); { const h = hourOf(m.temps.heure||""); if(h!=null){ G.clock = calDay()*1440 + Math.round(h*60); G.temps.heure = hm(G.clock); } } if(m.temps.meteo) G.temps.metAt = G.clock; if(!G.cal && m.temps.date) G.temps.date = String(m.temps.date).slice(0,80); if(G.compagnon) G.compagnon.mange = G.clock;
@@ -7752,7 +7754,8 @@ function metaInventaire(m, ef, said){
 function metaSuite(m, said, ef, reposOk0, foodOut){
   if(+ef.xp){ const cap = 100*G.niveau, x = Math.round(+ef.xp); if(x>cap) logJ("sys", `XP accordée par le MJ plafonnée à ${cap} (au lieu de ${x}).`); gainXP(Math.min(cap, x)); }
   if(m.repos==="court"||m.repos==="long"){ const why = G.combat ? "un combat est en cours" : G.statut!=="ok" ? "le héros n'est pas en état" : !reposOk0.concat(G.reposOk||[]).includes(m.repos) ? "l'endroit ne le permet pas" : restBlock(m.repos);
-    if(why) logJ("sys", `Repos ${m.repos} impossible : ${why}.`); else rest(m.repos); }
+    if(why){ logJ("sys", `Repos ${m.repos} impossible : ${why}.`); try{ const t = m.temps; if(t && typeof t==="object" && G.cal && !(+t.ellipse_jours>=1)){ if(t.heure) clockSet(t.heure, said, m._narr); if(t.date) calSync(String(t.date), true, hourOf(t.heure||"")); calRefresh(); if(G.clock!=null) G.temps.heure = hm(G.clock); } }catch(e){ console.error(e); } }
+    else rest(m.repos); }
   if(m.fin_combat && G.combat){ try{ prisCombat(G.combat.ennemis); tcKills(G.combat.ennemis); }catch(e){} const xp = G.combat.ennemis.filter(e=>!active(e)).reduce((t,e)=>t+(+e.xp||0),0); G.combat = null; clearCombatBuffs(); logJ("sys","Le combat prend fin."); if(xp) gainXP(xp); }
   if(m.test && m.test.nom && G.statut==="ok"){
     if(justTested && nk(justTested)===nk(m.test.nom)) logJ("sys", `Pas de nouvelle tentative de ${esc(m.test.nom)} dans la foulée : le résultat du jet est acquis.`);

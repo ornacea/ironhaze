@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.23 — 2026-12-06
+- Corrections et améliorations : l'heure après un repos long ou court est de nouveau juste.
+
 ## 0.158.22 — 2026-12-06
 - Corrections et améliorations : un rendez-vous fixé pour une nuit à cheval sur deux dates n'est plus considéré à tort comme une erreur de date.
 

@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.24 — 2026-12-06
+- Corrections et améliorations : la fin de la campagne a désormais son écran d'épilogue et un bilan au journal, et chaque choix final a sa propre suite.
+
 ## 0.158.23 — 2026-12-06
 - Corrections et améliorations : l'heure après un repos long ou court est de nouveau juste.
 

@@ -575,7 +575,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.24</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.25</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -991,6 +991,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.25","d":"2026-12-06","items":["Corrections et améliorations : chaque sauvegarde porte un numéro de format, et une sauvegarde venue d'une version plus récente du jeu est refusée au lieu d'abîmer ta partie."]},
 {"v":"0.158.24","d":"2026-12-06","items":["Corrections et améliorations : la fin de la campagne a désormais son écran d'épilogue et un bilan au journal, et chaque choix final a sa propre suite."]},
 {"v":"0.158.23","d":"2026-12-06","items":["Corrections et améliorations : l'heure après un repos long ou court est de nouveau juste."]},
 {"v":"0.158.22","d":"2026-12-06","items":["Corrections et améliorations : un rendez-vous fixé pour une nuit à cheval sur deux dates n'est plus considéré à tort comme une erreur de date."]},
@@ -3475,6 +3476,7 @@ document.addEventListener("click",e=>{
     case "herodl": { const ch = character(); saveFile(`brumefer-heros-${fileSlug(ch.nom||S.name||"heros")}.txt`, `BRUMEFER · HÉROS · ${ch.nom||S.name||"?"} · ${ch.classe||""} · ${new Date().toLocaleString("fr-FR")}\nFichier de héros de « Ironhaze's Curse ». Charge-le depuis la Forge (Fichier du héros) ou dans un emplacement libre. Ne modifie pas la ligne ci-dessous.\n`+JSON.stringify(ch)); return; }
     case "enter": window.enterGame && window.enterGame(el); return;
     case "loadsave": { if(busy || notesBusy){ toastBusy(); return; } const o = el._data || null;
+      if(o && o.hero && Array.isArray(o.journal) && saveTooNew(o)){ toast(saveNewMsg(o)); return; }
       if(o && o.hero && Array.isArray(o.journal)){ jSan(o); G = o; busy = false; uiReset(); try{ migrate(); }catch(err){ console.error(err); } gsave(); slotSum(); setView("jeu"); grender(); toast(`Partie de ${G.hero.nom||"ton héros"} chargée dans l'emplacement ${SLOT}.`); return; }
       const st = o && (o._creation || o); if(st && typeof st==="object" && "race" in st){ S = Object.assign(blank(), st); S.step = reach(); toast("Héros chargé dans la forge : entre à Brumefer pour commencer."); break; }
       toast("Ce fichier n'est ni une sauvegarde ni un héros de Brumefer."); return; }
@@ -3809,6 +3811,20 @@ function refreshGear(){ if(!G || !G.hero || !G.build) return; try{ const h = her
 }
 /* Recalages faits à chaque chargement, dans l'ordre. Chacun est idempotent ; une étape qui échoue est signalée
    dans la console sans empêcher les suivantes (dans une étape, une erreur arrête la suite de cette étape seulement). */
+/* ===== Format des sauvegardes, gelé pour la 1.0 (voir SAUVEGARDES.md) =====
+   SAVE_V : numéro du format, écrit dans chaque partie (G.v). Une sauvegarde d'un format plus récent que la page est refusée au chargement.
+   MIG_V : changements de format, joués une seule fois et dans l'ordre quand G.v est inférieur à leur numéro ; tout nouveau changement
+   de format ajoute une entrée ici et relève SAVE_V. MIGRATIONS : réparations idempotentes, rejouées à chaque chargement.
+   Après la 1.0, plus de FIX_JOUEUR : une correction passe par MIG_V ou MIGRATIONS, pour toutes les parties. */
+const SAVE_V = 3;
+const MIG_V = [
+  [3, "format 1.0 : numéro de format écrit dans la partie", () => {}],
+];
+function saveTooNew(o){ return !!o && +o.v > SAVE_V; }
+const saveNewMsg = o => `Cette sauvegarde vient d'une version plus récente du jeu (format ${+o.v}, cette page lit jusqu'au format ${SAVE_V}) : recharge la page pour obtenir la dernière version, puis charge-la de nouveau.`;
+function migV(){ const v0 = +G.v || 0; if(v0 > SAVE_V) return;
+  for(const [n, nom, f] of MIG_V){ if(v0 >= n) continue; try{ f(); }catch(e){ console.error("Format " + n + " « " + nom + " » :", e); } }
+  G.v = SAVE_V; }
 const MIGRATIONS = [
   ["maîtrises d'armes", () => { if(G.hero && G.build && !G.hero.maitrises_armes) refreshGear(); }],
   ["joueur, domaines et pris", () => { fixJoueur(); try{ doms().forEach(d=>domNivSync(d)); }catch(e){ console.error(e); } prisG(); prisObjSync(); }],
@@ -3824,7 +3840,7 @@ const MIGRATIONS = [
   ["équipement", () => refreshGear()],
   ["carnet, PNJ et atlas", () => { notesG(); pnjSync(); prisCarnetFuse(); pnjSync(); atlReorph(); atlSync(); }],
 ];
-function migrate(){ if(!G) return; migrate0();
+function migrate(){ if(!G) return; migrate0(); migV();
   for(const [nom, f] of MIGRATIONS){ try{ f(); }catch(e){ console.error("Migration « " + nom + " » :", e); } } }
 function migrate0(){
   if(!G) return;
@@ -5108,7 +5124,8 @@ function prisBrief(){ const P = Object.values(prisG()), n = prisCount(), L = e =
     + (!prisReste() ? ` SANCTUAIRES DE LA DAME DES CENDRES : ${sanctOn().map(x=>x.nom).join(", ")} ; la Brume ne tient plus personne. Si un feu béni est allumé ou s'éteint, signale-le dans "pris":{"feu":{"allume":[{"lieu","dependances":[]}],"eteint":[lieu]}}.`
       : !rel ? ` Sanctuaires de la Dame des Cendres, feu béni et format "pris" : détaillés dès que la scène touche la Brume ; si un habitant est délivré, meurt ou est mis à l'abri, signale-le dans "pris":{"sauve":[],"mort":[],"libere":[],"garde":[]}.` : ` SANCTUAIRES DE LA DAME DES CENDRES (zones sûres, tracées sur la carte du héros) : ${sanctOn().map(x=>x.nom + (x.perm ? " (toujours, que Mirelle y soit ou non)" : " (feu béni de Mirelle, tant qu'il est entretenu)") + (()=>{ const Z = sanctLieux(x).filter(n=>nk(n)!==nk(x.nom)); return Z.length ? ", zone : " + Z.join(", ") : ""; })()).join(" ; ")}. Le pouvoir couvre tout le bâtiment et ses dépendances (pour un domaine du héros : ce que son bail, son contrat et ses extensions lui rattachent, c'est-à-dire exactement la « zone » donnée ci-dessus ; un bâtiment rattaché plus tard l'est par "domaine_extension") : la Brume n'y prend personne, même quelqu'un resté seul, et n'attaque JAMAIS un sanctuaire : aucun pris, aucune émanation ni aucun Veilleur lié n'y entre pour frapper ; un combat contre la Brume ne s'y déclenche jamais (seul un pris qui vient s'y faire libérer y entre). Un pris (vivant) qui s'y présente peut y être libéré par la prière et la litanie : signale-le dans "pris.sauve". Seule ${pretresse() || "la prêtresse du Temple, quand il en aura une,"} allume un feu béni ; s'il n'est plus entretenu, il s'éteint.`
     + ` Signale dans "pris" : {"feu":{"allume":[{"lieu":"lieu où Mirelle allume un feu béni","dependances":["dépendances du bâtiment"]}],"eteint":[lieu dont le feu béni n'est plus entretenu]},"sauve":[vrai nom du pris que le héros délivre et rend à son nom],"mort":[pris vivant qui meurt, ou que le héros achève : un pris vivant abattu dans un combat de la page est déjà compté mort par la page ; signale ici celui qui meurt ou que le héros achève hors d'un combat de la page],"libere":[mort revenu abattu hors du combat de la page],"garde":[habitant mis à l'abri ou sous bonne garde],"seul":[habitant laissé seul],"annonce":true (la première fois que le récit révèle au héros que la Brume a pris des habitants)}. L'objectif « ${PRIS_OBJ} » est tenu par la page : ne l'ajoute pas, ne l'accomplis pas, ne l'abandonne pas.`); }
-/* Corrections demandées par le joueur pour une partie précise (appliquées une seule fois, si le carnet contient le nom de Brume) */
+/* Corrections demandées par le joueur pour une partie précise (appliquées une seule fois, si le carnet contient le nom de Brume).
+   Liste close à la 1.0 (test format_sauvegarde) : ensuite, toute correction passe par MIG_V ou MIGRATIONS. */
 const FIX_JOUEUR = [{id:"vorn-ruben", hero:"Vornadar", fuse:[[/colporteu/, "Ruben Tilde"]]},
  {id:"vorn-doux", hero:"Vornadar", ident:[["Clément Aubry","Le Doux"]],
   pnj:[["Clément Aubry", "neutre", "mort sous l'emprise de la Brume ; repose dans un caveau", "fournier du Fournil, époux d'Annette Aubry, homme paisible pris par les Veilleurs sous le nom de « Le Doux » ; tombé au combat après avoir parlé du cercle où Corvin menait les mineurs, identifié, il repose désormais dans un caveau"]],
@@ -6345,7 +6362,7 @@ window.enterGame = function(btn){
   const ch = character(); const build = JSON.parse(JSON.stringify(Object.assign({}, S, {lvl:1, step:8})));
   const res = {}; ch.ressources.forEach(r=>res[r.nom] = {max:r.max, val:r.max, recup:r.recup});
   const slots = {}; if(ch.sorts) for(const k in ch.sorts.emplacements) slots[k] = {max:ch.sorts.emplacements[k], val:ch.sorts.emplacements[k]};
-  G = {v:2, alignCM:true, payFix:true, lvl1Fixed:true, m1553:1, mVerd:1, build, build0:JSON.parse(JSON.stringify(build)), hero:ch, cls:S.cls, race:S.race, niveau:1, xp:0, pv:ch.pv.max, pvmax:ch.pv.max, pvtemp:0, dv:1, ca:ch.ca,
+  G = {v:SAVE_V, alignCM:true, payFix:true, lvl1Fixed:true, m1553:1, mVerd:1, build, build0:JSON.parse(JSON.stringify(build)), hero:ch, cls:S.cls, race:S.race, niveau:1, xp:0, pv:ch.pv.max, pvmax:ch.pv.max, pvtemp:0, dv:1, ca:ch.ca,
        res, slots, inv:[...ch.equipement, "Potion de soins"], cu:ch.cu, buffs:{}, used:{}, mort:{s:0,f:0}, statut:"ok",
        lieu:"La route de Brumefer", quete:"Rejoindre Brumefer", memoire:"", journal:[], hist:[], test:null, combat:null, choix:[], reposOk:[], tier:"quick", fin:false};
   try{ refreshGear(); }catch(e){ console.error(e); }   /* armure et bouclier marqués « portés » dès la première scène */
@@ -9849,7 +9866,7 @@ document.addEventListener("click", e=>{
     case "enc": G.enc = v==="off" || v==="strict" ? v : "std"; logJ("sys", `Poids et encombrement : ${v==="off" ? "désactivés" : v==="strict" ? "variante stricte du SRD" : "règle standard"}.`); saveRender(); return;
     case "public": if(AUD[v] && G.public!==v){ G.public = v; logJ("sys", `Narration adaptée à un public : ${AUD[v].l.toLowerCase()}.`); saveRender(); } return;
     case "exp": { const h = G.hero||{}; saveFile(`brumefer-${fileSlug(h.nom||"partie")}-niv${G.niveau||1}-${new Date().toISOString().slice(0,10)}.txt`, `BRUMEFER · SAUVEGARDE · ${h.nom||"?"} · ${h.classe||""} niveau ${G.niveau||1} · ${G.lieu||""} · ${new Date().toLocaleString("fr-FR")}\nSauvegarde de « Ironhaze's Curse ». Charge-la depuis Sauvegarde (Charger un fichier .txt) ou dans un emplacement libre. Ne modifie pas la ligne ci-dessous.\n`+JSON.stringify(Object.assign({}, G, {snaps:undefined}))); return; }
-    case "imp": { if(busy || notesBusy){ toastBusy(); return; } try{ const o = el._data; if(!o||!o.hero||!Array.isArray(o.journal)) throw 0; jSan(o); G = o; uiReset(); migrate(); saveRender(); toast("Partie chargée."); }catch(err){ toast("Ce fichier n'est pas une sauvegarde de Brumefer."); } return; }
+    case "imp": { if(busy || notesBusy){ toastBusy(); return; } const o0 = el._data; if(o0 && o0.hero && Array.isArray(o0.journal) && saveTooNew(o0)){ toast(saveNewMsg(o0)); return; } try{ const o = el._data; if(!o||!o.hero||!Array.isArray(o.journal)) throw 0; jSan(o); G = o; uiReset(); migrate(); saveRender(); toast("Partie chargée."); }catch(err){ toast("Ce fichier n'est pas une sauvegarde de Brumefer."); } return; }
     case "lrload": { if(busy){ toastBusy(); return; } if(!lrRestore()) toast("Aucun repos long enregistré."); return; }
     case "retry": { if(busy){ toastBusy(); return; } S = Object.assign(blank(), JSON.parse(JSON.stringify(G.build0 || G.build)), {lvl:undefined, asi:undefined, hpRolls:undefined, style2:undefined, invoc:undefined, pacte:undefined, meta:undefined, sk3:undefined, ex3:undefined, pgc:undefined, feats:undefined}); resetLvl1Spells(); persist(); G.fin = false; G.statut = "ok"; const btn = document.createElement("button"); newArmed = true; window.enterGame(btn); return; }
   }

@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.25 — 2026-12-06
+- Corrections et améliorations : chaque sauvegarde porte un numéro de format, et une sauvegarde venue d'une version plus récente du jeu est refusée au lieu d'abîmer ta partie.
+
 ## 0.158.24 — 2026-12-06
 - Corrections et améliorations : la fin de la campagne a désormais son écran d'épilogue et un bilan au journal, et chaque choix final a sa propre suite.
 

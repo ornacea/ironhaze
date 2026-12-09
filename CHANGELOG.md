@@ -3,7 +3,7 @@
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
 ## 0.158.39 — 2026-12-09
-- Améliorations : création du héros, combat, magie, inventaire et équipement.
+- Corrections et améliorations : multiclassage possible dès le passage au niveau 2 ; manifestations de la règle 5.2 pour l'occultiste, avec leurs effets visibles sur la fiche, les sorts et les attaques ; avant un jet d'influence, les sorts utiles peuvent être lancés, l'emplacement étant dépensé quelle que soit l'issue du jet.
 
 ## 0.158.38 — 2026-12-09
 - Corrections et améliorations : demandes au maître du jeu plus courtes sur les tours ordinaires ; une réponse mal formée du maître du jeu ne laisse plus la partie à moitié mise à jour ; le tableau de consommation détaille la taille de chaque partie de la demande.

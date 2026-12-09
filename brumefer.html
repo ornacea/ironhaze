@@ -575,7 +575,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.39</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.40</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -991,6 +991,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.40","d":"2026-12-09","items":["Corrections et améliorations : manifestations de l'occultiste (règle 5.2) complétées : Frappe occulte en combat, Enseignement des Premiers-Nés (un don d'origine), deux sorts rituels pour le Pacte du grimoire, Respiration aquatique une fois par repos long avec Présent des profondeurs."]},
 {"v":"0.158.39","d":"2026-12-09","items":["Corrections et améliorations : multiclassage possible dès le passage au niveau 2 ; manifestations de la règle 5.2 pour l'occultiste, avec leurs effets visibles sur la fiche, les sorts et les attaques ; avant un jet d'influence, les sorts utiles peuvent être lancés, l'emplacement étant dépensé quelle que soit l'issue du jet."]},
 {"v":"0.158.38","d":"2026-12-09","items":["Corrections et améliorations : demandes au maître du jeu plus courtes sur les tours ordinaires ; une réponse mal formée du maître du jeu ne laisse plus la partie à moitié mise à jour ; le tableau de consommation détaille la taille de chaque partie de la demande."]},
 {"v":"0.158.37","d":"2026-12-06","items":["Corrections et améliorations : les parties prennent quatre fois moins de place dans le navigateur, pour que les longues parties y tiennent ; une copie locale dépassée ne remplace plus la sauvegarde en ligne."]},
@@ -2096,8 +2097,10 @@ function bgFeat(sk){ sk = (sk||[]).slice(0,2); if(sk.length<2) return null; cons
   if(["Perception","Discrétion","Survie","Investigation","Acrobaties"].some(has)) return "Vigilant"; return "Doué"; }
 const featBase = f => String(f||"").replace(/ \(.*\)$/, "");
 const featList = f => (String(f||"").match(/^Initié à la magie \((\w+)\)$/)||[])[1] || null;
-function origFeats(){ if(!S.bg52) return []; const o = []; const f = bgFeat(bgSkills()); if(f) o.push(f);
+function origFeatsBase(){ if(!S.bg52) return []; const o = []; const f = bgFeat(bgSkills()); if(f) o.push(f);
   if(S.race==="humain" && S.hfeat && (S.hfeat!==f || S.hfeat==="Doué")) o.push(S.hfeat); return o; }
+/* dons d'origine : historique, Polyvalent de l'humain, Enseignement des Premiers-Nés (manifestation 5.2, une par don) */
+function origFeats(){ return origFeatsBase().concat(S.cls52 ? premFeats(S.invoc) : []); }
 function miOf(l){ S.mi = S.mi || {}; const m = S.mi[l] = S.mi[l] || {c:[], s:null, ab:MI_LISTS[l][1]}; return m; }
 function miOpts(l){ const ca = CAST[l]; return {c:ca.l0.filter(s=>SP[s] && spLvl(s)===0), s:ca.l1.filter(s=>SP[s] && spLvl(s)===1)}; }
 function miAuto(l){ const m = miOf(l), o = miOpts(l); m.c = m.c.filter(x=>o.c.includes(x) && !spellTaken(x, 0, l)); if(m.s && spellTaken(m.s, 1, l)) m.s = null; while(m.c.length<2){ const x = pick(o.c.filter(y=>!m.c.includes(y) && !spellTaken(y, 0, l))); if(!x) break; m.c.push(x); } if(!o.s.includes(m.s)) m.s = pick(o.s.filter(y=>!spellTaken(y, 1, l))) || pick(o.s); }
@@ -2334,7 +2337,7 @@ function attacks(){
       if(I.includes("Lame assoiffée") && Lo>=5) notes.push(S.cls52 && I.includes("Lame dévorante") && Lo>=12 ? "trois attaques (Lame dévorante)" : "deux attaques (Lame assoiffée)");
       if(I.includes("Buveuse de vie") && Lo>=9) notes.push("+1d6 nécrotique une fois par tour (Buveuse de vie)");
       if(I.includes("Buveur de vie") && Lo>=12) notes.push(`+${Math.max(1, M("cha"))} nécrotique (Buveur de vie)`);
-      if(I.includes("Frappe occulte") && Lo>=5) notes.push("emplacement de pacte : +1d8 force par niveau d'emplacement +1d8, cible à terre (Frappe occulte, pas encore appliquée par la page en combat)"); }
+      if(I.includes("Frappe occulte") && Lo>=5) notes.push("emplacement de pacte : +1d8 force par niveau d'emplacement +1d8, cible à terre (Frappe occulte, une fois par tour : option à cocher en combat)"); }
     out.push({n:w.n,hit,dmg:die+(dmgB?" "+sg(dmgB):""),t:w.t,p:w.p,notes,ab,id:w.id,mast:ms});
     const vm = /polyvalente \((\d+d\d+)\)/.exec(w.p||""); if(vm && !w.rng){ const d2 = M(ab)+(w.mb||0), nt = (pr?[]:["non maîtrisée"]).concat(sts.includes("Arme à deux mains")?["Arme à deux mains"]:[]);
       if(ms) nt.push("maîtrise : "+WM_TXT[ms][0]);
@@ -3210,7 +3213,11 @@ function lvlF(id, n52){ const L = LVLF[id] || []; if(!n52) return L; const d = L
 const INVOC = DATA("invoc");
 const INVMIN = {"Lame assoiffée":[5,"Lame"],"Uni aux ombres":[5],"Signe de mauvais augure":[5],"Mot terrifiant":[7],"Sculpteur de chair":[7],"Saut d'outre-monde":[9],"Murmures de la tombe":[9],"Buveur de vie":[12,"Lame"],"Chaînes de Carcéri":[15,"Chaîne"],"Vision de sorcière":[15],"Maître des formes multiples":[15],"Visions des royaumes lointains":[15]};
 /* Manifestations occultes de la SRD 5.2.1 (noms de la version française), pour les héros 5.2 ; les héros 5.1 gardent INVOC.
-   Les trois pactes sont des manifestations en 5.2, choisis à part (PACTES). Enseignement des Premiers-Nés (un don d'origine) n'est pas proposé. */
+   Les trois pactes sont des manifestations en 5.2, choisis à part (PACTES). Enseignement des Premiers-Nés : voir PREM. */
+/* Enseignement des Premiers-Nés (SRD 5.2.1, niveau 2, répétable) : une manifestation par don d'origine, « Enseignement des Premiers-Nés : <don> ».
+   Doué n'est pas proposé : ses trois compétences se choisissent à la création seulement. Les sorts d'Initié à la magie sont tirés au choix de la page. */
+const PREM = "Enseignement des Premiers-Nés", PREM_DONS = ["Vigilant","Attaquant sauvage","Initié à la magie (clerc)","Initié à la magie (druide)","Initié à la magie (magicien)"];
+const premFeats = inv => (inv||[]).filter(k=>k.startsWith(PREM + " : ")).map(k=>k.slice(PREM.length + 3));
 const INVOC52 = {
   "Armure d'ombres":"Armure de mage sur toi, à volonté, sans emplacement.",
   "Esprit occulte":"Avantage aux sauvegardes de Constitution pour maintenir ta concentration.",
@@ -3240,8 +3247,10 @@ const INVOC52 = {
 const INVMIN52 = {"Décharge déchirante":[2],"Décharge répulsive":[2],"Lance occulte":[2],"Mille visages":[2],"Saut d'outre-monde":[2],"Vigueur fiélonne":[2],"Vision du diable":[2],"Visions embrumées":[2],
   "Frappe occulte":[5,"Lame"],"Lame assoiffée":[5,"Lame"],"Engagement du maître des chaînes":[5,"Chaîne"],"Maître des formes":[5],"Maître des ombres":[5],"Pas aérien":[5],"Perception transférée":[5],"Présent des profondeurs":[5],
   "Murmures de la tombe":[7],"Buveuse de vie":[9,"Lame"],"Présent des sauveurs":[9,"Grimoire"],"Royaumes lointains":[9],"Lame dévorante":[12,null,"Lame assoiffée"],"Vision sorcière":[15]};
+PREM_DONS.forEach(f=>{ INVOC52[PREM + " : " + f] = "Un don d'origine : " + f + ". " + (ORIG_FEATS[featBase(f)]||""); INVMIN52[PREM + " : " + f] = [2]; });
 const invTab = b => b && b.cls52 ? INVOC52 : INVOC;
-const invOk = (k, L, pacte, b, pris) => { const m = (b && b.cls52 ? INVMIN52 : INVMIN)[k]; return !m || (L>=m[0] && (!m[1] || m[1]===pacte) && (!m[2] || (pris||[]).includes(m[2]))); };
+const invOk = (k, L, pacte, b, pris) => { const m = (b && b.cls52 ? INVMIN52 : INVMIN)[k];
+  if(k.startsWith(PREM + " : ") && b){ const f = k.slice(PREM.length + 3), own = withS(b, origFeatsBase).concat(premFeats((pris||[]).filter(x=>x!==k))); if(own.includes(f)) return false; } return !m || (L>=m[0] && (!m[1] || m[1]===pacte) && (!m[2] || (pris||[]).includes(m[2]))); };
 const invTxt = k => INVOC52[k] || INVOC[k] || "";
 /* héros 5.2 créés avant la liste 5.2 : les manifestations renommées prennent leur nom 5.2 ; les autres restent telles quelles */
 const INV_RENOM52 = {"Armure des ombres":"Armure d'ombres","Masque des mille visages":"Mille visages","Visions brumeuses":"Visions embrumées","Uni aux ombres":"Maître des ombres","Maître des formes multiples":"Maître des formes","Visions des royaumes lointains":"Royaumes lointains","Vision de sorcière":"Vision sorcière","Buveur de vie":"Buveuse de vie"};
@@ -3268,11 +3277,13 @@ const PACTES = {"Lame":"Tu fais apparaître une arme de pacte magique dont tu as
 const METAM = {"Sort accéléré":"2 points : un sort qui prend une action se lance en action bonus.","Sort intensifié":"3 points : une cible a le désavantage à sa sauvegarde contre ton sort.","Sort jumeau":"Points égaux au niveau du sort : un sort à cible unique vise une seconde cible.","Sort prudent":"1 point : des créatures de ton choix réussissent leur sauvegarde.","Sort distant":"1 point : portée doublée.","Sort étendu":"1 point : durée doublée.","Sort subtil":"1 point : sans geste ni parole."};
 const PSTYLES = {paladin:["Défense","Duel","Arme à deux mains"], rodeur:["Archerie","Défense","Duel","Combat à deux armes"]};
 
+/* sorts rituels du 1er niveau, toutes listes (Codex des Ombres, Pacte du grimoire 5.2) */
+const RITUELS1 = () => Object.keys(SP).filter(n=>SP[n][0]===1 && /\(rituel/.test(SP[n][1]||""));
 function casterLv(id, L, n52){ return ["barde","clerc","druide","ensorceleur","magicien"].includes(id) ? L : (id==="paladin"||id==="rodeur") ? (n52 ? Math.ceil(L/2) : Math.floor(L/2)) : 0; }
 function spellBlock(c, sc, L){
   const c2 = MC(), L1 = clv(c.id), L2 = c2 ? S.mc.lvl : 0;
   const P1 = SPROG(c.id, L1, sc, S.cls52 && S), P2 = c2 ? SPROG(c2.id, L2, sc, S.cls52 && S) : null; if(!P1 && !P2) return null;
-  const part = (id, P, Lc, o) => { if(!P) return null; const fixed = alwaysPrep(id, Lc, S.cls52); const connus = [...(o.spells||[]), ...(id==="occultiste" ? (S.arc||[]).filter(n=>SP[n]) : [])].filter(n=>!fixed.includes(n));
+  const part = (id, P, Lc, o) => { if(!P) return null; const fixed = alwaysPrep(id, Lc, S.cls52); const connus = [...(o.spells||[]), ...(id==="occultiste" ? (S.arc||[]).filter(n=>SP[n]) : []), ...(id==="occultiste" && S.cls52 && S.pacte==="Grimoire" ? (S.pgr||[]).filter(n=>SP[n]) : [])].filter((n,i,a)=>!fixed.includes(n) && a.indexOf(n)===i);
     return {fixed, mineurs:[...(o.cantrips||[]), ...(id==="occultiste" ? (S.pgc||[]) : [])], connus, prep:[...new Set([...fixed, ...(id==="magicien" ? (o.prep||[]) : connus)])]}; };
   const A = part(c.id, P1, L1, S), B = c2 ? part(c2.id, P2, L2, S.mc) : null;
   let slots = {}; const add = o => { for(const k in o) slots[k] = (slots[k]||0) + o[k]; };
@@ -3318,13 +3329,15 @@ function character(){
   (S.feats||[]).forEach(n=>{ if(FEATS[n]){ const a = (S.epAb||{})[n]; feats.push({nom:"Don : "+n, texte:FEATS[n] + (a ? " Choisi : +1 en "+ABN[a]+"." : ""), source:"Don"}); } else if(EPIC[n]){ const a = (S.epAb||{})[n]; feats.push({nom:n, texte:EPIC[n].t + (a ? " +1 en "+ABN[a]+"." : ""), source:"Faveur épique"}); } });
   if(S.asi && Object.keys(S.asi).length) feats.push({nom:"Amélioration de caractéristique",texte:Object.entries(S.asi).filter(x=>x[1]).map(([k,v])=>ABN[k]+" +"+v).join(", "),source:c.nom});
   feats.push({nom:"Historique : "+b.nom,texte:b.desc+" Maîtrises : "+bgSkills().concat(bgTools()).join(", ")+"."+(S.bg52 && bgSplit() ? " Bonus de caractéristiques : "+bgBonusTxt()+"." : bgAbil(bgSkills()) ? " Caractéristiques d'historique (règle 5.2) : "+bgAbilTxt(bgSkills())+"." : ""),source:b.nom});
-  origFeats().forEach(f=>{ const l = featList(f), m = l && miOf(l); feats.push({nom:"Don d'origine : "+f, texte:ORIG_FEATS[featBase(f)] + (m ? ` Sorts mineurs : ${m.c.join(", ")} ; sort de niveau 1 : ${m.s} (${ABN[m.ab].toLowerCase()}).` : ""), source:b.nom}); });
+  { const bo = origFeatsBase(); origFeats().forEach(f=>{ const l = featList(f), m = l && miOf(l); feats.push({nom:"Don d'origine : "+f, texte:ORIG_FEATS[featBase(f)] + (m ? ` Sorts mineurs : ${m.c.join(", ")} ; sort de niveau 1 : ${m.s} (${ABN[m.ab].toLowerCase()}).` : ""), source:bo.includes(f) ? b.nom : PREM}); }); }
   const pk=kit();
   const spells = spellBlock(c, sc, L);
   if(spells && spells.mythiques && spells.mythiques.length) feats.push({nom:"Magie mythique", texte:"Niveau 40 : un emplacement de sort de niveau 10, récupéré après un repos long. Il sert à lancer un sort mythique (" + spells.mythiques.join(", ") + ") ou un sort ordinaire au niveau 10.", source:"Niveaux épiques"});
   const extraCantrips=[]; if(S.bg52) raceSpells52(extraCantrips); if(S.rc && !S.bg52) extraCantrips.push({nom:S.rc,carac:"int"}); if(r.id==="tieffelin" && !S.bg52){ extraCantrips.push({nom:"Thaumaturgie",carac:"cha"}); if((S.lvl||1)>=3) extraCantrips.push({nom:"Représailles infernales",carac:"cha",res:"Représailles infernales (tieffelin)"}); if((S.lvl||1)>=5) extraCantrips.push({nom:"Ténèbres",carac:"cha",res:"Ténèbres (tieffelin)"}); } if(r.id==="ardent" && !S.bg52) extraCantrips.push({nom:"Lumière",carac:"sag"});
   if(c.id==="occultiste" || (c2 && c2.id==="occultiste")) (S.invoc||[]).forEach(k=>{ const n = INV_SORTS[k]; if(n && SP[n] && !extraCantrips.some(x=>x.nom===n)) extraCantrips.push({nom:n, carac:"cha", src:"Manifestation : "+k}); });
   origFeats().forEach(f=>{ const l = featList(f); if(!l) return; const m = miOf(l), src = "Initié à la magie ("+l+")"; m.c.forEach(n=>{ if(!extraCantrips.some(x=>x.nom===n)) extraCantrips.push({nom:n, carac:m.ab, src}); }); if(m.s) extraCantrips.push({nom:m.s, carac:m.ab, res:src, src}); });
+  /* Présent des profondeurs (5.2) : Respiration aquatique une fois par repos long, sans emplacement */
+  if(S.cls52 && (S.invoc||[]).includes("Présent des profondeurs") && clv("occultiste")>=5) extraCantrips.push({nom:"Respiration aquatique", carac:"cha", res:"Présent des profondeurs", src:"Manifestation : Présent des profondeurs"});
   if(r.id==="drow" && !S.bg52){ extraCantrips.push({nom:"Lumières dansantes",carac:"cha"}); if((S.lvl||1)>=3) extraCantrips.push({nom:"Lueurs féeriques",carac:"cha",res:"Lueurs féeriques (drow)"}); if((S.lvl||1)>=5) extraCantrips.push({nom:"Ténèbres",carac:"cha",res:"Ténèbres (drow)"}); }
   const mkL = clv("moine"), mkV = mkL>=18 ? 9 : mkL>=14 ? 7.5 : mkL>=10 ? 6 : mkL>=6 ? 4.5 : mkL>=2 ? 3 : 0;
   let vit = r.vit + (clv("barbare")>=5 && !/^(Harnois|Clibanion|Broigne|Cotte de mailles)/.test(ai.how) ? 3 : 0) + (/^(Sans armure|Défense sans armure|Résilience draconique)$/.test(ai.how) ? mkV : 0);
@@ -3354,6 +3367,7 @@ function resources(c,sc){
   if(cl.includes("occultiste")) (S.arc||[]).filter(n=>SP[n] && spLvl(n)>=6).forEach(n=>o.push({nom:"Arcanum : " + n, max:1, recup:"long"}));
   if(mythOf(c.id, clv(c.id), MC() ? S.mc.cls : null, MC() ? clv(S.mc.cls) : 0).length) o.push({nom:"Magie mythique", max:1, recup:"long"});
   origFeats().forEach(f=>{ const l = featList(f); if(l) o.push({nom:"Initié à la magie ("+l+")",max:1,recup:"long"}); });
+  if(S.cls52 && (S.invoc||[]).includes("Présent des profondeurs") && clv("occultiste")>=5) o.push({nom:"Présent des profondeurs",max:1,recup:"long"});
   if((S.feats||[]).includes("Faveur du destin")) o.push({nom:"Faveur du destin",max:1,recup:"court"});
   if((S.feats||[]).includes("Faveur de rappel de sort")) o.push({nom:"Rappel de sort",max:1,recup:"long"});
   if(S.bg52) raceRes52(o);
@@ -3654,7 +3668,7 @@ window.claude?.hot?.snapshot?.(()=>({S, G, SLOT}));
 let VIEW = G ? "jeu" : "forge";
 let SAMPLE = null, sampleState = "attente";
 let hudOpen = false, busy = false, ctl = null, liveText = "", sel = [], advMode = "normal", newArmed = false, castLvl = 0;
-const OPT0 = {interv:false, mds:false, pred:false, surch:false, sneak:false, smite:false, stun:false, accel:false, intens:false, reckless:false, cing:false, recall:false, soinAl:false, reacKeep:false};
+const OPT0 = {interv:false, mds:false, pred:false, surch:false, sneak:false, smite:false, fOcc:false, stun:false, accel:false, intens:false, reckless:false, cing:false, recall:false, soinAl:false, reacKeep:false};
 let opt = {...OPT0};
 /* Niveaux épiques : deux classes au plus, 20 niveaux chacune, niveau global 40. XP_LVL[n-1] = XP du niveau n :
    SRD jusqu'au 20 (355 000), puis +50 000 par niveau jusqu'au 30 (855 000), puis +75 000 jusqu'au 40 (1 605 000) */
@@ -8833,6 +8847,13 @@ function weaponAttack(i, kind, oaT){
     else if(hasC("roublard") && opt.sneak && !c.snk && /finesse|munitions/i.test(a.p||"")){ const nd = Math.ceil(gclv("roublard")/2);
       if(cls52G() && hasC("roublard",5)) ruse = ["rPoison","rTerre","rRetrait"].filter(k=>opt[k]).slice(0, Math.min(hasC("roublard",11) ? 2 : 1, nd-1));
       extras.push([(nd - ruse.length)+"d6","attaque sournoise" + (ruse.length ? ", " + ruse.length + "d6 pour la frappe rusée" : "")]); c.snk = true; opt.sneak = false; ruse.forEach(k=>{ opt[k] = false; }); }
+    /* Frappe occulte (SRD 5.2.1) : une fois par tour, arme de pacte, un emplacement de pacte ; pas un sort, donc pas la limite d'un emplacement de sort par tour */
+    let fOccP = false;
+    if(opt.fOcc && !beast && a.n==="Lame de pacte" && hasInv("Frappe occulte") && hasC("occultiste",5)){ const k = enfersSlot();
+      if(c.fOccT) t += " (frappe occulte : déjà utilisée ce tour)";
+      else if(k){ const st = c.slotT; useSlot(k); c.slotT = st; c.fOccT = true; extras.push([(1+k)+"d8","frappe occulte, force, emplacement de pacte niv. "+k,"force"]);
+        fOccP = !e.aterre && !GARG.test(e.nom); }
+      opt.fOcc = false; }
     if(hasC("paladin",2) && opt.smite && melee && !beast && !oa && cls52G() && (c.bon || c.slotT)){ t += c.bon ? " (châtiment divin : action bonus déjà utilisée)" : " (châtiment divin : un seul emplacement de sort par tour)"; opt.smite = false; }
     if(hasC("paladin",2) && opt.smite && melee && !beast && !oa){ const k = pickSlot(1); if(k){ useSlot(k); if(cls52G()){ c.bon = true; c.spellBon = true; } const n = (cls52G() ? 1+k : Math.min(5, 1+k)) + (UNDEAD.test(e.nom) || /diable|demon|démon|diablotin|succube|incube|fielon|fiélon|imp\b/i.test(e.nom) ? 1 : 0); extras.push([n+"d8","châtiment divin, radiant, emplacement niv. "+k,"radiant"]); if(cls52G() && hasC("paladin",15)){ c.couvert = c.round; t += ` (châtiment de protection : abri partiel, CA ${curAC()} jusqu'à ton prochain tour)`; } } opt.smite = false; }
     { const g = !beast && giantOnHit(), gr = g && G.res[g]; if(g && opt.giant && gr && gr.val>0 && c.giantR!==c.round){ gr.val--; c.giantR = c.round; opt.giant = false;
@@ -8847,6 +8868,7 @@ function weaponAttack(i, kind, oaT){
     extras.forEach(([x,l,ty])=>{ const rr = roll(r.crit && /d/.test(x) ? critExpr(x) : x); if(ty && norm(ty)!==norm(a.t||"")) typed[ty] = (typed[ty]||0) + rr.total; else tot += rr.total; dt += ` + ${rr.detail.replace(/^\+ /,"")} (${l})`; });
     t += `, dégâts ${dt} = <b>${tot}</b> ${a.t}${Object.keys(typed).map(ty=>` + <b>${typed[ty]}</b> ${ty}`).join("")}.` + dmgToFoe(e, tot, a.t) + Object.keys(typed).map(ty=>dmgToFoe(e, typed[ty], ty)).join("");
     if(markHit && cls52G() && hasC("rodeur",11) && c.proieR!==c.round){ const o2 = c.ennemis.find(x=>x!==e && active(x)); if(o2){ c.proieR = c.round; const pr = roll(hasC("rodeur",20) ? "1d10" : "1d6"); t += ` Proie supérieure : ${esc(o2.nom)} subit <b>${pr.total}</b> force.` + dmgToFoe(o2, pr.total, "force"); } }
+    if(fOccP && e.etat!=="mort"){ e.aterre = true; t += ` Frappe occulte : <b>${esc(e.nom)} tombe à terre</b>.`; }
     if(brut && e.etat!=="mort"){ e.contact = false; e.dist = Math.max(e.dist||1.5, 1.5) + 4.5; t += ` Frappe brutale : <b>${esc(e.nom)} est repoussé de 4,5 m</b>.`; }
     if(ruse.length){ const dc = 8 + h.maitrise + h.mods.dex;
       if(ruse.includes("rPoison") && e.etat!=="mort"){ const sv = saveFoe(e, dc, false, {ab:"con", zone:true}); if(!sv.ok){ e.empoi = c.round + 9; t += ` Frappe rusée : ${sv.v} contre DD ${dc}, <b>${esc(e.nom)} est empoisonné</b> (désavantage à ses attaques, 1 minute).`; } else t += ` Frappe rusée : ${esc(e.nom)} résiste au poison (${sv.v}).`; }
@@ -9050,6 +9072,8 @@ function wildShape(i){
   if(c){ clog(t); afterPlayer(); } else { logJ("de", t); gsave(); mj(`Je prends la forme d'un ${f.nom.toLowerCase()} grâce à ma Forme sauvage.`, `Je prends la forme d'un ${f.nom.toLowerCase()}.`); }
 }
 /* Traversée des enfers 5.2 : sans utilisation restante, un emplacement de pacte la réarme */
+/* créatures de taille Gigantesque (la page ne stocke pas la taille des adversaires) */
+const GARG = /tarasque|kraken|dragon (ancien|venerable|vénérable)|ver pourpre|roc|gigantesque|colosse/i;
 function enfersSlot(){ if(!cls52G()) return 0; return +(Object.keys(G.slots||{}).find(k=>G.slots[k].p>0 && G.slots[k].val>0) || 0); }
 function classAct(k){
   const c = G.combat, h = G.hero, L = G.niveau, R = G.res;
@@ -9136,7 +9160,7 @@ function endCombatWin(){
 /* Effets « une fois par tour » (attaque sournoise, tueur de colosses, frappe divine, frénésie, embrasement, attaquant sauvage,
    enchaînement, proie supérieure, frappe étourdissante, emplacement de sort) : rendus au début de chaque tour, le sien comme celui des ennemis
    (une attaque d'opportunité au tour d'un ennemi peut porter une attaque sournoise) */
-function turnFresh(c){ c.snk = false; c.colos = false; c.fdiv = false; c.frenz = false; c.radUsed = false; c.savR = null; c.giantR = null; c.cleaveR = null; c.proieR = null; c.stunT = false; c.slotT = false; c.buveT = false; }
+function turnFresh(c){ c.snk = false; c.colos = false; c.fdiv = false; c.frenz = false; c.radUsed = false; c.savR = null; c.giantR = null; c.cleaveR = null; c.proieR = null; c.stunT = false; c.slotT = false; c.buveT = false; c.fOccT = false; }
 /* Tour des ennemis : marqué pour que hurt sache si le héros tombe pendant son propre tour (pas de jet contre la mort avant le suivant) */
 function enemyPhase(list){ if(G.combat){ G.combat.foeTurn = true; turnFresh(G.combat); } try{ return enemyPhase0(list); } finally { if(G.combat) G.combat.foeTurn = false; } }
 function enemyPhase0(list){
@@ -9520,7 +9544,7 @@ function freeAction(txt){
 function luOpen(mode, cl){
   const b = G.build;
   G.lu = {mode:mode||null, to:mode==="prep" ? G.niveau : G.niveau+1, hp:null, invoc:[...(b.invoc||[])], pacte:b.pacte||null, meta:[...(b.meta||[])],
-          sk3:[...(b.sk3||[])], ex3:[...(b.ex3||[])], asi:{}, feat:null, pgc:[...(b.pgc||[])], arc:[...(b.arc||[])]};
+          sk3:[...(b.sk3||[])], ex3:[...(b.ex3||[])], asi:{}, feat:null, pgc:[...(b.pgc||[])], pgr:[...(b.pgr||[])], arc:[...(b.arc||[])]};
   luSetCls(G.lu, cl || (mode==="prep" ? G.cls : luDefCls()));
   saveRender(); window.scrollTo({top:0});
 }
@@ -9604,6 +9628,7 @@ function luErrors(d, N){
   if(P){
     if(P.c && d.cantrips.length<P.c) e.push("Choisis tes sorts mineurs.");
     if(d.pacte==="Grimoire" && d.pgc.length<3) e.push("Choisis les trois sorts mineurs de ton grimoire.");
+    if(d.pacte==="Grimoire" && G.build.cls52 && d.pgr.length<2) e.push("Choisis les deux sorts rituels de ton grimoire.");
     const pool = luPool(d, P);
     if(!(P.mode==="grimoire" && d.mode==="prep") && d.spells.length<Math.min(P.n, pool.length)) e.push(P.mode==="prepares" ? "Choisis tes sorts préparés." : "Choisis tes nouveaux sorts.");
     if(P.mode==="grimoire" && d.prep.length<Math.min(P.p, d.spells.filter(n=>spLvl(n)<=P.maxLvl).length)) e.push("Prépare tes sorts du jour.");
@@ -9615,7 +9640,7 @@ function luTrim(d, N){ { const sp = N.sav ? savPool(d) : []; d.sav = (d.sav||[])
   d.cantrips = d.cantrips.slice(0, P.c); const pool = luPool(d, P);
   d.spells = d.spells.filter(n=>pool.includes(n)).slice(0, P.n);
   if(P.mode==="grimoire") d.prep = d.prep.filter(n=>d.spells.includes(n) && spLvl(n)<=P.maxLvl).slice(0, P.p); else d.prep = [];
-  if(d.pacte!=="Grimoire") d.pgc = [];
+  if(d.pacte!=="Grimoire"){ d.pgc = []; d.pgr = []; }
   d.invoc = d.invoc.slice(0, N.invoc || d.invoc.length);
 }
 function luClick(a, el){
@@ -9641,6 +9666,7 @@ function luClick(a, el){
     case "lu-ex": toggle(d.ex3, v, N.ex3); break;
     case "lu-c": toggle(d.cantrips, v, P?P.c:0); break;
     case "lu-g": toggle(d.pgc, v, 3); break;
+    case "lu-gr": toggle(d.pgr, v, 2); break;
     case "lu-s": { const was = d.spells.includes(v); toggle(d.spells, v, P?P.n:0); if(!was && bardForeign(d) > bardSecrets(luClsLvl(d), G.build.cls52)){ d.spells = d.spells.filter(x=>x!==v); toast(`Secrets magiques : au plus ${bardSecrets(luClsLvl(d), G.build.cls52)} sorts hors de la liste du barde.`); } break; }
     case "lu-p": toggle(d.prep, v, P?P.p:0); break;
     case "lu-cancel": G.lu = null; break;
@@ -9651,7 +9677,8 @@ function luClick(a, el){
 function luApply(){
   const d = G.lu, b = G.build;
   if(!d.mode){ try{ const sc = snapCopy(); if(sc){ sc.lu = null; snapPush(sc); } }catch(e){ console.error(e); } G.hpRoll = null;
-    const nb = luBuild(d); const wasMc = !!(b.mc && b.mc.cls); b.lvl = d.to; b.hpRolls = b.hpRolls || {}; b.hpRolls[d.to] = d.hp; b.invoc = d.invoc; b.pacte = d.pacte; b.meta = d.meta; b.sk3 = d.sk3; b.ex3 = d.ex3; b.arc = d.arc||[];
+    const nb = luBuild(d); const wasMc = !!(b.mc && b.mc.cls); b.lvl = d.to; b.hpRolls = b.hpRolls || {}; b.hpRolls[d.to] = d.hp; b.invoc = d.invoc; b.pacte = d.pacte; b.meta = d.meta;
+    if(b.cls52) premFeats(b.invoc).forEach(f=>{ const l = featList(f); if(l && !(b.mi && b.mi[l] && b.mi[l].s)){ const sS = S; S = b; try{ miAuto(l); } finally { S = sS; } } }); b.sk3 = d.sk3; b.ex3 = d.ex3; b.arc = d.arc||[];
     if(d.cls===G.cls) b.style2 = d.style2;
     else { b.mc = nb.mc; b.lvlCls = nb.lvlCls; if(d.style2){ if(b.mc.cls==="guerrier" && b.mc.lvl===(b.cls52 ? 7 : 10) && b.mc.style && b.mc.style!==d.style2) b.mc.style2 = d.style2; else b.mc.style = d.style2; } if(d.mcSk.length) b.mc.sk = d.mcSk; if(d.mcEx.length) b.mc.ex = d.mcEx; if(d.enemy) b.mc.enemy = d.enemy; if(d.terrain) b.mc.terrain = d.terrain;
       if(!wasMc) logJ("sys", `<b>Multiclassage</b> : ${esc(G.hero.nom)} devient aussi ${esc(CLASSES.find(c=>c.id===d.cls).nom.toLowerCase())}.`); }
@@ -9662,7 +9689,7 @@ function luApply(){
   }
   if(d.cls===G.cls){ b.cantrips = d.cantrips; b.spells = d.spells; b.prep = d.prep; } else if(b.mc && b.mc.cls===d.cls){ b.mc.cantrips = d.cantrips; b.mc.spells = d.spells; b.mc.prep = d.prep; }
   if(!d.mode && (d.sav||[]).length){ const o = d.cls===G.cls ? b : (b.mc && b.mc.cls===d.cls ? b.mc : null); if(o){ o.spells = [...new Set((o.spells||[]).concat(d.sav))]; o.savN = (o.savN||0) + d.sav.length; logJ("sys", `Savant en évocation : <b>${d.sav.map(esc).join(", ")}</b> ajouté${d.sav.length>1?"s":""} à ton grimoire.`); } }
-  b.pgc = d.pgc;
+  b.pgc = d.pgc; b.pgr = G.build.cls52 ? d.pgr : [];
   const before = G.pvmax;
   syncHero(); G.lu = null;
   if(d.mode){ G.prepDone = Object.assign({}, G.prepDone, {[d.cls]:true}); const pc = [G.cls, mcCls() && mcCls().id].filter(x=>x && PREPC.includes(x)); if(pc.every(x=>G.prepDone[x])) G.canPrepare = false; logJ("sys","Sorts préparés mis à jour."); }
@@ -9710,7 +9737,8 @@ function luView(){
     const btn = (n, act, on, dis) => `<button type="button" class="spell ${on?"sel":""}" data-g="${act}" data-v="${esc(n)}" ${dis&&!on?"disabled":""}><b>${n}${spLvl(n)?` · niv. ${spLvl(n)}`:""}</b><span>${spText(n)}</span></button>`;
     x += `<div class="sub"><span class="lbl">Magie de ${esc(c.nom.toLowerCase())} (niveau ${L} de la classe)</span><p class="lede" style="margin:0">Sorts de ${esc(c.nom.toLowerCase())} jusqu'au niveau ${P.maxLvl}${mcCls()||luMcNew(d)?", lancés avec "+ABN[P.ab]:""}.</p></div>`;
     if(P.c && !(d.mode && d.cantrips.length>=P.c)) x += `<div class="sub"><span class="lbl">Sorts mineurs <span class="counter ${d.cantrips.length===P.c?"ok":""}">${d.cantrips.length}/${P.c}</span></span><div class="spells">${lists[0].map(n=>btn(n,"lu-c",d.cantrips.includes(n),d.cantrips.length>=P.c)).join("")}</div></div>`;
-    if(d.pacte==="Grimoire" && id==="occultiste"){ const all = [...new Set(Object.values(CAST).flatMap(v=>v.l0))].filter(n=>!d.cantrips.includes(n)); x += `<div class="sub"><span class="lbl">Livre des ombres : sorts mineurs de toute classe <span class="counter ${d.pgc.length===3?"ok":""}">${d.pgc.length}/3</span></span><div class="spells">${all.map(n=>btn(n,"lu-g",d.pgc.includes(n),d.pgc.length>=3)).join("")}</div></div>`; }
+    if(d.pacte==="Grimoire" && id==="occultiste"){ const all = [...new Set(Object.values(CAST).flatMap(v=>v.l0))].filter(n=>!d.cantrips.includes(n)); x += `<div class="sub"><span class="lbl">Livre des ombres : sorts mineurs de toute classe <span class="counter ${d.pgc.length===3?"ok":""}">${d.pgc.length}/3</span></span><div class="spells">${all.map(n=>btn(n,"lu-g",d.pgc.includes(n),d.pgc.length>=3)).join("")}</div></div>`;
+      if(G.build.cls52) x += `<div class="sub"><span class="lbl">Codex des Ombres : sorts rituels du 1er niveau de toute classe <span class="counter ${d.pgr.length===2?"ok":""}">${d.pgr.length}/2</span></span><div class="spells">${RITUELS1().map(n=>btn(n,"lu-gr",d.pgr.includes(n),d.pgr.length>=2)).join("")}</div></div>`; }
     if(!(P.mode==="grimoire" && d.mode==="prep")){
       const pool = luPool(d, P);
       const lbl = P.mode==="connus" ? "Sorts connus" : P.mode==="grimoire" ? "Grimoire" : "Sorts préparés";
@@ -10140,6 +10168,7 @@ function cdCapacites(k, bon, act, tog){
   if(R["Rappel de sort"]) tog.push(optChip("recall", "Rappel de sort au prochain sort", R["Rappel de sort"].val<1));
   if(hasC("roublard")){ tog.push(optChip("sneak","Attaque sournoise possible",c.snk)); if(hasC("roublard",2)){ bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="cacher" ${B?"disabled":""}>Se cacher</button>`); bon.push(`<button type="button" class="btn sm" data-g="ca" data-v="desengager" ${B?"disabled":""}>Se désengager</button>`); } }
   if(hasC("paladin",2)) tog.push(optChip("smite","Châtiment divin au prochain coup",!pickSlot(1)));
+  if(hasInv("Frappe occulte") && hasC("occultiste",5) && (G.hero.attaques||[]).some(a=>a.n==="Lame de pacte")) tog.push(optChip("fOcc","Frappe occulte au prochain coup de la Lame de pacte",!enfersSlot() || !!(G.combat && G.combat.fOccT)));
   (G.hero.sorts_raciaux||[]).filter(x=>x.res && R[x.res]).forEach(x=>act.push(`<button type="button" class="btn sm" data-g="drowsp" data-v="${esc(x.nom)}" ${AA||R[x.res].val<1?"disabled":""}>${esc(x.nom)} (${R[x.res].val}/${R[x.res].max||1})</button>`));
   if(R["Plénitude du corps"]) (cls52G() ? bon : act).push(`<button type="button" class="btn sm" data-g="ca" data-v="plenitude" ${(cls52G() ? B : AA)||R["Plénitude du corps"].val<1||G.pv>=G.pvmax?"disabled":""}>Plénitude du corps (+${3*gclv("moine")} PV)</button>`);
   if(R["Chaleur de l'âtre"]) act.push(`<button type="button" class="btn sm" data-g="ca" data-v="atre" ${AA||R["Chaleur de l'âtre"].val<1||G.pv>=G.pvmax?"disabled":""}>Chaleur de l'âtre (+1d6+${G.niveau} PV)</button>`);
@@ -10338,7 +10367,7 @@ document.addEventListener("click", e=>{
     case "exp": { const h = G.hero||{}; saveFile(`brumefer-${fileSlug(h.nom||"partie")}-niv${G.niveau||1}-${new Date().toISOString().slice(0,10)}.txt`, `BRUMEFER · SAUVEGARDE · ${h.nom||"?"} · ${h.classe||""} niveau ${G.niveau||1} · ${G.lieu||""} · ${new Date().toLocaleString("fr-FR")}\nSauvegarde de « Ironhaze's Curse ». Charge-la depuis Sauvegarde (Charger un fichier .txt) ou dans un emplacement libre. Ne modifie pas la ligne ci-dessous.\n`+JSON.stringify(Object.assign({}, G, {snaps:undefined}))); return; }
     case "imp": { if(busy || notesBusy){ toastBusy(); return; } const o0 = el._data; if(o0 && o0.hero && Array.isArray(o0.journal) && saveTooNew(o0)){ toast(saveNewMsg(o0)); return; } try{ const o = el._data; if(!o||!o.hero||!Array.isArray(o.journal)) throw 0; jSan(o); G = o; uiReset(); migrate(); saveRender(); toast("Partie chargée."); }catch(err){ toast("Ce fichier n'est pas une sauvegarde de Brumefer."); } return; }
     case "lrload": { if(busy){ toastBusy(); return; } if(!lrRestore()) toast("Aucun repos long enregistré."); return; }
-    case "retry": { if(busy){ toastBusy(); return; } S = Object.assign(blank(), JSON.parse(JSON.stringify(G.build0 || G.build)), {lvl:undefined, asi:undefined, hpRolls:undefined, style2:undefined, invoc:undefined, pacte:undefined, meta:undefined, sk3:undefined, ex3:undefined, pgc:undefined, feats:undefined}); resetLvl1Spells(); persist(); G.fin = false; G.statut = "ok"; const btn = document.createElement("button"); newArmed = true; window.enterGame(btn); return; }
+    case "retry": { if(busy){ toastBusy(); return; } S = Object.assign(blank(), JSON.parse(JSON.stringify(G.build0 || G.build)), {lvl:undefined, asi:undefined, hpRolls:undefined, style2:undefined, invoc:undefined, pacte:undefined, meta:undefined, sk3:undefined, ex3:undefined, pgc:undefined, pgr:undefined, feats:undefined}); resetLvl1Spells(); persist(); G.fin = false; G.statut = "ok"; const btn = document.createElement("button"); newArmed = true; window.enterGame(btn); return; }
   }
 });
 document.addEventListener("change", e=>{

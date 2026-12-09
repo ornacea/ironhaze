@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.40 — 2026-12-09
+- Corrections et améliorations : manifestations de l'occultiste (règle 5.2) complétées : Frappe occulte en combat, Enseignement des Premiers-Nés (un don d'origine), deux sorts rituels pour le Pacte du grimoire, Respiration aquatique une fois par repos long avec Présent des profondeurs.
+
 ## 0.158.39 — 2026-12-09
 - Corrections et améliorations : multiclassage possible dès le passage au niveau 2 ; manifestations de la règle 5.2 pour l'occultiste, avec leurs effets visibles sur la fiche, les sorts et les attaques ; avant un jet d'influence, les sorts utiles peuvent être lancés, l'emplacement étant dépensé quelle que soit l'issue du jet.
 

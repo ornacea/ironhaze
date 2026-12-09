@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.39 — 2026-12-09
+- Améliorations : création du héros, combat, magie, inventaire et équipement.
+
 ## 0.158.38 — 2026-12-09
 - Corrections et améliorations : demandes au maître du jeu plus courtes sur les tours ordinaires ; une réponse mal formée du maître du jeu ne laisse plus la partie à moitié mise à jour ; le tableau de consommation détaille la taille de chaque partie de la demande.
 

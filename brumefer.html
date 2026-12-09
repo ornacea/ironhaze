@@ -575,7 +575,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.38</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.39</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -991,6 +991,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.39","d":"2026-12-09","items":["Améliorations : création du héros, combat, magie, inventaire et équipement."]},
 {"v":"0.158.38","d":"2026-12-09","items":["Corrections et améliorations : demandes au maître du jeu plus courtes sur les tours ordinaires ; une réponse mal formée du maître du jeu ne laisse plus la partie à moitié mise à jour ; le tableau de consommation détaille la taille de chaque partie de la demande."]},
 {"v":"0.158.37","d":"2026-12-06","items":["Corrections et améliorations : les parties prennent quatre fois moins de place dans le navigateur, pour que les longues parties y tiennent ; une copie locale dépassée ne remplace plus la sauvegarde en ligne."]},
 {"v":"0.158.36","d":"2026-12-06","items":["Corrections et améliorations : la sauvegarde en ligne ne remplace plus une partie jouée par un héros en cours de création ; une partie absente de l'appareil est reprise depuis la version en ligne."]},
@@ -2320,6 +2321,7 @@ function attacks(){
   ws.forEach(w=>{ if(seen.has(w.n)) return; seen.add(w.n);
     let ab = w.rng ? "dex" : (w.fin ? (M("dex")>=M("for")?"dex":"for") : "for");
     if(mk && monkW(w) && M("dex")>M("for")) ab="dex";
+    if(w.n==="Lame de pacte" && S.cls52 && M("cha")>M(ab)) ab = "cha";   /* Pacte de la lame 5.2 : Charisme pour l'attaque et les dégâts */
     const pr = k.mode==="pack" || !w.id || weaponProf(w.id);
     let hit=M(ab)+(pr?PROF:0)+(w.mb||0), dmgB=M(ab)+(w.mb||0), notes=pr?[]:["non maîtrisée"];
     if(sts.includes("Archerie") && w.rng){ hit+=2; notes.push("Archerie"); }
@@ -2327,6 +2329,12 @@ function attacks(){
     if(sts.includes("Arme à deux mains") && !w.rng && w.two) notes.push("Arme à deux mains");
     let die=w.d; if(md && monkW(w) && /^1d\d+$/.test(die||"") && +md.slice(2) > +String(die).slice(2)) die=md;
     const ms = wmOf(w.id); if(ms) notes.push("maîtrise : "+WM_TXT[ms][0]);
+    if(w.n==="Lame de pacte"){ const I = S.invoc||[], Lo = clv("occultiste");
+      if(S.cls52) notes.push("dégâts nécrotiques, psychiques ou radiants au choix");
+      if(I.includes("Lame assoiffée") && Lo>=5) notes.push(S.cls52 && I.includes("Lame dévorante") && Lo>=12 ? "trois attaques (Lame dévorante)" : "deux attaques (Lame assoiffée)");
+      if(I.includes("Buveuse de vie") && Lo>=9) notes.push("+1d6 nécrotique une fois par tour (Buveuse de vie)");
+      if(I.includes("Buveur de vie") && Lo>=12) notes.push(`+${Math.max(1, M("cha"))} nécrotique (Buveur de vie)`);
+      if(I.includes("Frappe occulte") && Lo>=5) notes.push("emplacement de pacte : +1d8 force par niveau d'emplacement +1d8, cible à terre (Frappe occulte, pas encore appliquée par la page en combat)"); }
     out.push({n:w.n,hit,dmg:die+(dmgB?" "+sg(dmgB):""),t:w.t,p:w.p,notes,ab,id:w.id,mast:ms});
     const vm = /polyvalente \((\d+d\d+)\)/.exec(w.p||""); if(vm && !w.rng){ const d2 = M(ab)+(w.mb||0), nt = (pr?[]:["non maîtrisée"]).concat(sts.includes("Arme à deux mains")?["Arme à deux mains"]:[]);
       if(ms) nt.push("maîtrise : "+WM_TXT[ms][0]);
@@ -2607,7 +2615,7 @@ function vClass(){
     if(c.id==="guerrier") h+=`<div class="sub"><span class="lbl">Style de combat</span><div class="chips">${STYLES.filter(SOLO_STYLES).map(s=>`<button type="button" class="chip ${S.style===s[0]?"sel":""}" data-act="style" data-v="${s[0]}" title="${esc(s[1])}">${s[0]}</button>`).join("")}</div>${S.style?`<p class="lede" style="margin:0">${STYLES.find(s=>s[0]===S.style)[1]}</p>`:""}</div>`;
     if(ordresOf(c.id) && S.cls52) h+=`<div class="sub"><span class="lbl">${c.id==="druide"?"Ordre primitif":"Ordre divin"}</span><div class="spells">${Object.entries(ordresOf(c.id)).map(([k,t])=>`<button type="button" class="spell ${S.ordre===k?"sel":""}" data-act="ordre" data-v="${k}"><b>${k}</b><span>${t}</span></button>`).join("")}</div></div>`;
     if(c.id==="occultiste" && S.cls52 && (S.lvl||1)===1){ const n = (S.invoc||[]).length + (S.pacte?1:0);
-      h+=`<div class="sub"><span class="lbl">Manifestation occulte ou pacte <span class="counter ${n===1?"ok":""}">${n}/1</span></span><div class="spells">${Object.entries(INVOC).filter(([k])=>invOk(k, 1, null)).map(([k,t])=>`<button type="button" class="spell ${(S.invoc||[]).includes(k)?"sel":""}" data-act="inv1" data-v="${esc(k)}"><b>${k}</b><span>${t}</span></button>`).join("")}${["Lame","Chaîne"].map(k=>`<button type="button" class="spell ${S.pacte===k?"sel":""}" data-act="pacte1" data-v="${k}"><b>${PACTE_NOM(k)}</b><span>${PACTES[k]}</span></button>`).join("")}</div></div>`; }
+      h+=`<div class="sub"><span class="lbl">Manifestation occulte ou pacte <span class="counter ${n===1?"ok":""}">${n}/1</span></span><div class="spells">${Object.entries(INVOC52).filter(([k])=>invOk(k, 1, null, S)).map(([k,t])=>`<button type="button" class="spell ${(S.invoc||[]).includes(k)?"sel":""}" data-act="inv1" data-v="${esc(k)}"><b>${k}</b><span>${t}</span></button>`).join("")}${["Lame","Chaîne"].map(k=>`<button type="button" class="spell ${S.pacte===k?"sel":""}" data-act="pacte1" data-v="${k}"><b>${PACTE_NOM(k)}</b><span>${PACTES[k]}</span></button>`).join("")}</div></div>`; }
     if(c.id==="rodeur" && !S.cls52) h+=`<div class="grid2"><div class="field"><label for="f-enemy">Ennemi juré</label><select id="f-enemy" data-act="enemy"><option value="">Choisir…</option>${ENEMIES.map(e=>`<option ${S.enemy===e?"selected":""}>${e}</option>`).join("")}</select></div><div class="field"><label for="f-terrain">Terrain de prédilection</label><select id="f-terrain" data-act="terrain"><option value="">Choisir…</option>${TERRAINS.map(e=>`<option ${S.terrain===e?"selected":""}>${e}</option>`).join("")}</select></div></div>`;
     h+=`</div>`;
   }
@@ -3201,7 +3209,61 @@ function clsFeats(c, n52){ return c ? (n52 && CF52[c.id] ? CF52[c.id] : c.feats)
 function lvlF(id, n52){ const L = LVLF[id] || []; if(!n52) return L; const d = LVLF52_DEL[id]; return L.filter(f=>!(d && d.test(f[1]))).concat(LVLF52_ADD[id]||[]).sort((a,b)=>a[0]-b[0]); }
 const INVOC = DATA("invoc");
 const INVMIN = {"Lame assoiffée":[5,"Lame"],"Uni aux ombres":[5],"Signe de mauvais augure":[5],"Mot terrifiant":[7],"Sculpteur de chair":[7],"Saut d'outre-monde":[9],"Murmures de la tombe":[9],"Buveur de vie":[12,"Lame"],"Chaînes de Carcéri":[15,"Chaîne"],"Vision de sorcière":[15],"Maître des formes multiples":[15],"Visions des royaumes lointains":[15]};
-const invOk = (k, L, pacte) => { const m = INVMIN[k]; return !m || (L>=m[0] && (!m[1] || m[1]===pacte)); };
+/* Manifestations occultes de la SRD 5.2.1 (noms de la version française), pour les héros 5.2 ; les héros 5.1 gardent INVOC.
+   Les trois pactes sont des manifestations en 5.2, choisis à part (PACTES). Enseignement des Premiers-Nés (un don d'origine) n'est pas proposé. */
+const INVOC52 = {
+  "Armure d'ombres":"Armure de mage sur toi, à volonté, sans emplacement.",
+  "Esprit occulte":"Avantage aux sauvegardes de Constitution pour maintenir ta concentration.",
+  "Décharge déchirante":"Ajoute ton Charisme aux dégâts de Décharge occulte (niveau 2).",
+  "Décharge répulsive":"Décharge occulte repousse de 3 m une créature de taille G ou moins qu'elle touche (niveau 2).",
+  "Lance occulte":"La portée de Décharge occulte augmente de 9 m par niveau d'occultiste (niveau 2).",
+  "Mille visages":"Déguisement à volonté, sans emplacement (niveau 2).",
+  "Saut d'outre-monde":"Saut sur toi, à volonté, sans emplacement (niveau 2).",
+  "Vigueur fiélonne":"Simulacre de vie sur toi, à volonté, sans emplacement ; les PV temporaires sont au maximum du dé (niveau 2).",
+  "Vision du diable":"Tu vois normalement dans la lumière faible et les ténèbres, même magiques, jusqu'à 36 m (niveau 2).",
+  "Visions embrumées":"Image silencieuse à volonté, sans emplacement (niveau 2).",
+  "Frappe occulte":"Une fois par tour, quand ton arme de pacte touche, dépense un emplacement de pacte : 1d8 dégâts de force de plus, +1d8 par niveau de l'emplacement, et la cible (taille TG ou moins) tombe à terre (niveau 5, pacte de la lame).",
+  "Lame assoiffée":"Deux attaques avec ton arme de pacte quand tu prends l'action Attaquer (niveau 5, pacte de la lame).",
+  "Engagement du maître des chaînes":"Ton familier gagne une vitesse de vol ou de nage de 12 m, attaque sur ton action bonus, inflige des dégâts radiants ou nécrotiques, utilise ton DD de sorts ; ta réaction lui donne la résistance à des dégâts (niveau 5, pacte de la chaîne).",
+  "Maître des formes":"Modification d'apparence à volonté, sans emplacement (niveau 5).",
+  "Maître des ombres":"Dans la lumière faible ou les ténèbres, Invisibilité sur toi, sans emplacement (niveau 5).",
+  "Pas aérien":"Lévitation sur toi, à volonté, sans emplacement (niveau 5).",
+  "Perception transférée":"Action bonus : tu touches une créature consentante et perçois par ses sens jusqu'à la fin de ton tour suivant, prolongeable (niveau 5).",
+  "Présent des profondeurs":"Tu respires sous l'eau et nages à ta vitesse ; Respiration aquatique une fois par repos long, sans emplacement (niveau 5).",
+  "Murmures de la tombe":"Communication avec les morts à volonté, sans emplacement (niveau 7).",
+  "Buveuse de vie":"Une fois par tour, quand ton arme de pacte touche : 1d6 dégâts nécrotiques de plus (niveau 9, pacte de la lame).",
+  "Présent des sauveurs":"Des alliés inscrits dans ton grimoire (autant que ton Charisme) tombent à 1 PV au lieu de 0, une fois par repos long (niveau 9, pacte du grimoire).",
+  "Royaumes lointains":"Œil magique à volonté, sans emplacement (niveau 9).",
+  "Lame dévorante":"Lame assoiffée donne deux attaques de plus au lieu d'une (niveau 12, Lame assoiffée).",
+  "Vision sorcière":"Vision lucide sur 9 m (niveau 15)."};
+/* prérequis 5.2 : [niveau d'occultiste, pacte, manifestation requise] */
+const INVMIN52 = {"Décharge déchirante":[2],"Décharge répulsive":[2],"Lance occulte":[2],"Mille visages":[2],"Saut d'outre-monde":[2],"Vigueur fiélonne":[2],"Vision du diable":[2],"Visions embrumées":[2],
+  "Frappe occulte":[5,"Lame"],"Lame assoiffée":[5,"Lame"],"Engagement du maître des chaînes":[5,"Chaîne"],"Maître des formes":[5],"Maître des ombres":[5],"Pas aérien":[5],"Perception transférée":[5],"Présent des profondeurs":[5],
+  "Murmures de la tombe":[7],"Buveuse de vie":[9,"Lame"],"Présent des sauveurs":[9,"Grimoire"],"Royaumes lointains":[9],"Lame dévorante":[12,null,"Lame assoiffée"],"Vision sorcière":[15]};
+const invTab = b => b && b.cls52 ? INVOC52 : INVOC;
+const invOk = (k, L, pacte, b, pris) => { const m = (b && b.cls52 ? INVMIN52 : INVMIN)[k]; return !m || (L>=m[0] && (!m[1] || m[1]===pacte) && (!m[2] || (pris||[]).includes(m[2]))); };
+const invTxt = k => INVOC52[k] || INVOC[k] || "";
+/* héros 5.2 créés avant la liste 5.2 : les manifestations renommées prennent leur nom 5.2 ; les autres restent telles quelles */
+const INV_RENOM52 = {"Armure des ombres":"Armure d'ombres","Masque des mille visages":"Mille visages","Visions brumeuses":"Visions embrumées","Uni aux ombres":"Maître des ombres","Maître des formes multiples":"Maître des formes","Visions des royaumes lointains":"Royaumes lointains","Vision de sorcière":"Vision sorcière","Buveur de vie":"Buveuse de vie"};
+function invMig52(){ const b = G.build; if(!b || !b.cls52 || !Array.isArray(b.invoc)) return; const n = [...new Set(b.invoc.map(k=>INV_RENOM52[k]||k))]; if(n.join("|")!==b.invoc.join("|")){ b.invoc = n; try{ syncHero(); }catch(e){} } }
+const hasInv = (...n) => ((G.build||{}).invoc||[]).some(x=>n.includes(x));
+/* Sorts lancés à volonté, sans emplacement, grâce à une manifestation (5.1 et 5.2) : listés sur la fiche avec les sorts mineurs */
+const INV_SORTS = {"Armure d'ombres":"Armure de mage","Armure des ombres":"Armure de mage","Vigueur fiélonne":"Simulacre de vie","Mille visages":"Déguisement","Masque des mille visages":"Déguisement",
+  "Visions embrumées":"Image silencieuse","Visions brumeuses":"Image silencieuse","Saut d'outre-monde":"Saut","Pas aérien":"Lévitation","Maître des formes":"Modification d'apparence","Maître des formes multiples":"Modification d'apparence",
+  "Maître des ombres":"Invisibilité","Murmures de la tombe":"Communication avec les morts","Royaumes lointains":"Œil magique","Visions des royaumes lointains":"Œil magique","Vision occulte":"Détection de la magie"};
+const invSort = n => ((G.build||{}).invoc||[]).some(k=>INV_SORTS[k]===n);
+/* Ce que les manifestations du héros changent à un sort : ajouté à sa description sur la fiche et dans la mémoire du MJ */
+function spMods(n){ if(n!=="Décharge occulte" || !G || !G.build || !G.hero) return ""; const o = [], cha = Math.max(0, ((G.hero.mods||{}).cha)||0);
+  if(hasInv("Décharge déchirante")) o.push(`+${cha} aux dégâts de chaque rayon (Charisme, Décharge déchirante)`);
+  if(hasInv("Décharge répulsive", "Décharge repoussante")) o.push(`un rayon qui touche repousse la cible de 3 m (${G.build.cls52 ? "Décharge répulsive, taille G ou moins" : "Décharge repoussante"})`);
+  if(hasInv("Lance occulte")) o.push(`portée ${G.build.cls52 ? frNum(36 + 9*gclv("occultiste")) : 90} m (Lance occulte)`);
+  return o.length ? " Manifestations : " + o.join(" ; ") + "." : ""; }
+function spTextHero(n){ return spText(n) + spMods(n); }
+function spTextPlainHero(n){ return spTextPlain(n) + spMods(n); }
+/* Pactes de la SRD 5.2.1 (des manifestations) : texte de la fiche des héros 5.2 */
+const PACTES52 = {"Lame":"Action bonus : tu fais apparaître une arme de corps à corps de ton choix, ou te lies à une arme magique. Tu la maîtrises, elle te sert de focaliseur, tu attaques et infliges ses dégâts avec ton Charisme, en dégâts nécrotiques, psychiques, radiants ou de son type.",
+  "Chaîne":"Tu connais Appel de familier et le lances sans emplacement (diablotin, pseudodragon, quasit, squelette, sphinx merveilleux, esprit follet ou serpent venimeux possibles) ; quand tu attaques, ton familier peut attaquer à la place d'une de tes attaques.",
+  "Grimoire":"Un Codex des Ombres, recréé à chaque repos : trois sorts mineurs et deux sorts rituels du 1er niveau de n'importe quelle liste, préparés tant que tu l'as sur toi ; il te sert de focaliseur."};
 const PACTES = {"Lame":"Tu fais apparaître une arme de pacte magique dont tu as la maîtrise.","Chaîne":"Un familier spécial (diablotin, pseudodragon, quasit ou sprite) t'accompagne et te sert d'éclaireur.","Grimoire":"Un livre des ombres te donne trois sorts mineurs de n'importe quelle classe."};
 const METAM = {"Sort accéléré":"2 points : un sort qui prend une action se lance en action bonus.","Sort intensifié":"3 points : une cible a le désavantage à sa sauvegarde contre ton sort.","Sort jumeau":"Points égaux au niveau du sort : un sort à cible unique vise une seconde cible.","Sort prudent":"1 point : des créatures de ton choix réussissent leur sauvegarde.","Sort distant":"1 point : portée doublée.","Sort étendu":"1 point : durée doublée.","Sort subtil":"1 point : sans geste ni parole."};
 const PSTYLES = {paladin:["Défense","Duel","Arme à deux mains"], rodeur:["Archerie","Défense","Duel","Combat à deux armes"]};
@@ -3248,10 +3310,10 @@ function character(){
   if(S.terrain) feats.push({nom:"Terrain de prédilection",texte:S.terrain,source:c.nom});
   if(S.mc && S.mc.enemy) feats.push({nom:"Ennemi juré",texte:S.mc.enemy,source:"Rôdeur"});
   if(S.mc && S.mc.terrain) feats.push({nom:"Terrain de prédilection",texte:S.mc.terrain,source:"Rôdeur"});
-  (S.invoc||[]).forEach(i=>feats.push({nom:"Manifestation : "+i,texte:INVOC[i]||"",source:c.nom}));
+  (S.invoc||[]).forEach(i=>feats.push({nom:"Manifestation : "+i,texte:invTxt(i),source:c.nom}));
   if(S.cls52 && S.ordre && clv("clerc") && ORDRES[S.ordre]) feats.push({nom:"Ordre divin : "+S.ordre, texte:ORDRES[S.ordre], source:"Clerc"});
   if(S.cls52 && S.ordre && clv("druide") && ORDRES_D[S.ordre]) feats.push({nom:"Ordre primitif : "+S.ordre, texte:ORDRES_D[S.ordre], source:"Druide"});
-  if(S.pacte) feats.push({nom:"Pacte "+(S.pacte==="Lame"?"de la lame":S.pacte==="Chaîne"?"de la chaîne":"du grimoire"),texte:PACTES[S.pacte],source:c.nom});
+  if(S.pacte) feats.push({nom:"Pacte "+(S.pacte==="Lame"?"de la lame":S.pacte==="Chaîne"?"de la chaîne":"du grimoire"),texte:(S.cls52 ? PACTES52 : PACTES)[S.pacte],source:c.nom});
   (S.meta||[]).forEach(m=>feats.push({nom:"Métamagie : "+m,texte:METAM[m]||"",source:c.nom}));
   (S.feats||[]).forEach(n=>{ if(FEATS[n]){ const a = (S.epAb||{})[n]; feats.push({nom:"Don : "+n, texte:FEATS[n] + (a ? " Choisi : +1 en "+ABN[a]+"." : ""), source:"Don"}); } else if(EPIC[n]){ const a = (S.epAb||{})[n]; feats.push({nom:n, texte:EPIC[n].t + (a ? " +1 en "+ABN[a]+"." : ""), source:"Faveur épique"}); } });
   if(S.asi && Object.keys(S.asi).length) feats.push({nom:"Amélioration de caractéristique",texte:Object.entries(S.asi).filter(x=>x[1]).map(([k,v])=>ABN[k]+" +"+v).join(", "),source:c.nom});
@@ -3261,6 +3323,7 @@ function character(){
   const spells = spellBlock(c, sc, L);
   if(spells && spells.mythiques && spells.mythiques.length) feats.push({nom:"Magie mythique", texte:"Niveau 40 : un emplacement de sort de niveau 10, récupéré après un repos long. Il sert à lancer un sort mythique (" + spells.mythiques.join(", ") + ") ou un sort ordinaire au niveau 10.", source:"Niveaux épiques"});
   const extraCantrips=[]; if(S.bg52) raceSpells52(extraCantrips); if(S.rc && !S.bg52) extraCantrips.push({nom:S.rc,carac:"int"}); if(r.id==="tieffelin" && !S.bg52){ extraCantrips.push({nom:"Thaumaturgie",carac:"cha"}); if((S.lvl||1)>=3) extraCantrips.push({nom:"Représailles infernales",carac:"cha",res:"Représailles infernales (tieffelin)"}); if((S.lvl||1)>=5) extraCantrips.push({nom:"Ténèbres",carac:"cha",res:"Ténèbres (tieffelin)"}); } if(r.id==="ardent" && !S.bg52) extraCantrips.push({nom:"Lumière",carac:"sag"});
+  if(c.id==="occultiste" || (c2 && c2.id==="occultiste")) (S.invoc||[]).forEach(k=>{ const n = INV_SORTS[k]; if(n && SP[n] && !extraCantrips.some(x=>x.nom===n)) extraCantrips.push({nom:n, carac:"cha", src:"Manifestation : "+k}); });
   origFeats().forEach(f=>{ const l = featList(f); if(!l) return; const m = miOf(l), src = "Initié à la magie ("+l+")"; m.c.forEach(n=>{ if(!extraCantrips.some(x=>x.nom===n)) extraCantrips.push({nom:n, carac:m.ab, src}); }); if(m.s) extraCantrips.push({nom:m.s, carac:m.ab, res:src, src}); });
   if(r.id==="drow" && !S.bg52){ extraCantrips.push({nom:"Lumières dansantes",carac:"cha"}); if((S.lvl||1)>=3) extraCantrips.push({nom:"Lueurs féeriques",carac:"cha",res:"Lueurs féeriques (drow)"}); if((S.lvl||1)>=5) extraCantrips.push({nom:"Ténèbres",carac:"cha",res:"Ténèbres (drow)"}); }
   const mkL = clv("moine"), mkV = mkL>=18 ? 9 : mkL>=14 ? 7.5 : mkL>=10 ? 6 : mkL>=6 ? 4.5 : mkL>=2 ? 3 : 0;
@@ -3276,7 +3339,7 @@ function character(){
     initiative:mod(sc.dex)+(jack?Math.floor(PROF/2):0)+(origFeats().includes("Vigilant")?PROF:0), vitesse_m:vit, dons_origine:origFeats(), taille:r.taille, vision_noir_m:r.vision,
     sauvegardes:Object.fromEntries(AB.map(a=>[a,mod(sc[a])+(svM.includes(a)?PROF:0)+aura])), sauvegardes_maitrisees:svM,
     competences:skills, perception_passive:10+skills.find(s=>s.nom==="Perception").bonus,
-    attaques:attacks(), maitrises_armes:wmList().map(id=>({id, arme:W[id].n, maitrise:WM_TXT[WMAST[id]][0]})), attaque_extra:clv("guerrier")>=20 ? 4 : clv("guerrier")>=11 ? 3 : (["barbare","guerrier","moine","paladin","rodeur"].some(id=>clv(id)>=5) || (S.pacte==="Lame" && (S.invoc||[]).includes("Lame assoiffée") && clv("occultiste")>=5)) ? 2 : 1,
+    attaques:attacks(), maitrises_armes:wmList().map(id=>({id, arme:W[id].n, maitrise:WM_TXT[WMAST[id]][0]})), attaque_extra:clv("guerrier")>=20 ? 4 : clv("guerrier")>=11 ? 3 : (["barbare","guerrier","moine","paladin","rodeur"].some(id=>clv(id)>=5) || (S.pacte==="Lame" && (S.invoc||[]).includes("Lame assoiffée") && clv("occultiste")>=5)) ? (S.cls52 && S.pacte==="Lame" && (S.invoc||[]).includes("Lame dévorante") && clv("occultiste")>=12 ? 3 : 2) : 1,
     capacites:feats, sorts:spells, sorts_raciaux:extraCantrips,
     maitrises:{armures:c.armures+(c2&&MC_PROF[c2.id].arm?" ; "+MC_PROF[c2.id].arm:""),armes:c.armes+(c2&&MC_PROF[c2.id].wpn?" ; "+MC_PROF[c2.id].wpn:""),autres:bgOutils().join(", ")}, langues:r.langues.replace(/une langue au choix/, S.rlang ? S.rlang.toLowerCase() : "une langue au choix") + (dracOn(c)?", draconique":"") + (c.id==="druide"?", druidique":"") + (bgLangs().length?", "+bgLangs().map(x=>x.toLowerCase()).join(", "):""),
     equipement:pk.equip, cu:pk.cu, po:Math.floor(pk.cu/CU_PO), equipement_mode:pk.mode,
@@ -3453,7 +3516,7 @@ function randomOnce(){
   if(c.id==="guerrier") S.style=pick(STYLES.filter(SOLO_STYLES))[0];
   if(c.id==="rodeur"){ S.enemy=pick(ENEMIES); S.terrain=pick(TERRAINS); }
   if(ordresOf(c.id) && S.cls52) S.ordre = pick(Object.keys(ordresOf(c.id)));
-  if(c.id==="occultiste" && S.cls52){ S.invoc = [pick(Object.keys(INVOC).filter(k=>invOk(k, 1, null)))]; S.pacte = null; }
+  if(c.id==="occultiste" && S.cls52){ S.invoc = [pick(Object.keys(INVOC52).filter(k=>invOk(k, 1, null, S)))]; S.pacte = null; }
   S.method="standard"; autoAssign();
   S.bg=null; bgDefaults(pick(BGS)); { const rs=R().skills; while(S.bgs.length<2) S.bgs.push(pick(SKN.filter(x=>!rs.includes(x)&&!S.bgs.includes(x)))); }
   /* le don d'origine de l'humain avant les compétences : Doué ajoute 3 compétences libres */
@@ -3915,6 +3978,7 @@ function migV(){ const v0 = +G.v || 0; if(v0 > SAVE_V) return;
   G.v = SAVE_V; }
 const MIGRATIONS = [
   ["maîtrises d'armes", () => { if(G.hero && G.build && !G.hero.maitrises_armes) refreshGear(); }],
+  ["manifestations 5.2", () => invMig52()],
   ["joueur, domaines et pris", () => { fixJoueur(); try{ doms().forEach(d=>domNivSync(d)); }catch(e){ console.error(e); } prisG(); prisObjSync(); }],
   ["objectifs", () => { objDedup(); objPurgeVague(); }],
   ["anciens compagnons", () => compPastMig()],
@@ -4181,8 +4245,8 @@ function hurt(n,type,crit){
   return note;
 }
 function concCheck(n){ if(!G.conc || n<=0) return ""; if(G.statut!=="ok") return endConc("tu perds connaissance");
-  const dc = Math.min(30, Math.max(10, Math.floor(n/2))), sb = checkBonus("sauvegarde","Constitution").b, d = d20("normal"), bl = G.buffs.beni ? roll("1d4").total : 0, tt = d.r + sb + bl;
-  return tt>=dc ? ` Concentration maintenue sur ${G.conc.nom} (Constitution ${tt} contre DD ${dc}).` : endConc(`Constitution ${tt} contre DD ${dc}`); }
+  const dc = Math.min(30, Math.max(10, Math.floor(n/2))), sb = checkBonus("sauvegarde","Constitution").b, d = d20(hasInv("Esprit occulte") ? "avantage" : "normal"), bl = G.buffs.beni ? roll("1d4").total : 0, tt = d.r + sb + bl;
+  return tt>=dc ? ` Concentration maintenue sur ${G.conc.nom} (Constitution ${tt}${d.ds.length>1 ? ` : d20 ${d.txt}` : ""} contre DD ${dc}).` : endConc(`Constitution ${tt}${d.ds.length>1 ? ` : d20 ${d.txt}` : ""} contre DD ${dc}`); }
 const CONC = {"Convocation de dragon":"dragon","Bénédiction":"beni","Bouclier de la foi":"foi","Arme spirituelle":"armeSpi","Sommeil":"@etat","Esprits gardiens":"gardiens","Hâte":"hate","Marque du chasseur":"marque","Maléfice":"malef","Immobilisation de personne":"@etat","Motif hypnotique":"@etat","Peur":"@etat","Immobilisation de monstre":"@etat","Bannissement":"@etat",
   /* sorts de zone 4 à 9 à concentration (SRD 5.2) : leurs dégâts sont infligés une fois, mais ils prennent la concentration */
   "Mur de feu":"@zone","Assassin imaginaire":"@zone","Tentacules noirs":"@zone","Brume mortelle":"@zone","Fléau d'insectes":"@zone","Rayon de soleil":"@zone","Barrière de lames":"@zone","Mur de glace":"@zone","Mur d'épines":"@zone","Boule de feu à explosion retardée":"@zone","Nuage incendiaire":"@zone","Ennemi subconscient":"@zone"};
@@ -5857,7 +5921,7 @@ function lakeDocs(){ if(lakeDocs._c && lakeDocs._g===G && Date.now()-lakeDocs._t
   (G.domEv||[]).forEach(e=>D.push({ty:"domaine", txt:`ÉVÉNEMENT DE DOMAINE${e.d?" ("+e.d+")":""} : ${String(e.t).replace(/<[^>]+>/g,"")}`}));
   invList(G.inv).forEach(x=>D.push({ty:"objet", txt:"OBJET porté par le héros : "+x}));
   (h.capacites||[]).forEach(c=>D.push({ty:"capacite", nm:nk(c.nom.replace(/^[^:]{2,12} : /,"")), txt:`CAPACITÉ ${c.nom}${c.source?" ("+c.source+")":""} : ${String(c.texte||"").slice(0,400)}`}));
-  [...new Set([...(h.sorts ? h.sorts.mineurs.concat(h.sorts.prepares) : []), ...(h.sorts_raciaux||[]).map(x=>x.nom)])].forEach(n=>{ if(SP[n]) D.push({ty:"sort", nm:nk(n), txt:`SORT ${n} (${SP[n][0] ? "niveau "+SP[n][0] : "mineur"}) : ${spTextPlain(n)}`}); });
+  [...new Set([...(h.sorts ? h.sorts.mineurs.concat(h.sorts.prepares) : []), ...(h.sorts_raciaux||[]).map(x=>x.nom)])].forEach(n=>{ if(SP[n]) D.push({ty:"sort", nm:nk(n), txt:`SORT ${n} (${SP[n][0] ? "niveau "+SP[n][0] : "mineur"}) : ${spTextPlainHero(n)}`}); });
   D.forEach(d=>d.k = lkToks(d.txt)); lakeStatic().forEach(d=>{ if(!d.k) d.k = lkToks(d.txt); D.push(d); });
   atlDocs().forEach(d=>{ const e = atlEtat(d.ak); D.push({ty:"atlas", k:d.k, txt:d.txt + (e ? " ; " + e : "")}); });
   lakeDocs._c = D; lakeDocs._g = G; lakeDocs._t = Date.now(); return D; }
@@ -8069,11 +8133,55 @@ function infApply(t, mt){ const inf = mt && mt.influence; if(!t || !inf || typeo
   const b = infBlocked(cible, demande); if(b){ logJ("sys", `${esc(cible)} a déjà refusé cette demande (« ${esc(b.demande)} ») : pas de nouvel essai avant ${infLeft(b)}. Tente une autre demande.`); return false; }
   const iv = infInt(cible, inf.int), att = ({amicale:"amicale", amical:"amicale", indifferente:"indifferente", indifferent:"indifferente", hostile:"hostile"})[norm(inf.attitude)] || "indifferente";
   t.dd = Math.max(15, iv); t.inf = {cible, demande, att, int:iv};
-  const A = t.mode==="avantage" ? [t.cause] : [], D = t.mode==="desavantage" ? [t.cause] : [];
-  if(att==="amicale") A.push(cible + " t'est favorable"); if(att==="hostile") D.push(cible + " t'est hostile");
-  t.mode = modeOf(A, D); const a = A.filter(Boolean).join(", "), d = D.filter(Boolean).join(", ");
-  t.cause = t.mode==="avantage" ? a : t.mode==="desavantage" ? d : (A.length && D.length ? `avantage (${a}) et désavantage (${d}) s'annulent` : "");
+  t.mA = t.mode==="avantage" ? [t.cause] : []; t.mD = t.mode==="desavantage" ? [t.cause] : [];
+  testMode(t);
   return true; }
+/* Avantage et désavantage d'un test : causes du MJ (t.mA, t.mD), attitude de la cible d'une influence, sorts lancés avant le jet (t.sA) */
+function testMode(t){ const A = [...(t.mA||[]), ...(t.sA||[])], D = [...(t.mD||[])];
+  if(t.inf){ if(t.inf.att==="amicale") A.push(t.inf.cible + (t.inf.charme ? " est charmé par toi" : " t'est favorable")); if(t.inf.att==="hostile") D.push(t.inf.cible + " t'est hostile"); }
+  t.mode = modeOf(A, D); const a = A.filter(Boolean).join(", "), d = D.filter(Boolean).join(", ");
+  t.cause = t.mode==="avantage" ? a : t.mode==="desavantage" ? d : (A.length && D.length ? `avantage (${a}) et désavantage (${d}) s'annulent` : ""); }
+
+/* Sorts lancés avant un test d'influence ou de compétence sociale (SRD 5.2.1) : l'emplacement est dépensé au lancer, quelle que soit l'issue du jet.
+   k : "de" (1d4 au test), "avant" (avantage), "charme" (la cible sauvegarde ; ratée, elle est charmée et amicale), "calme" (une cible hostile devient indifférente), "15" (le d20 vaut au moins 15).
+   cha : tests de Charisme seulement ; dres : Dressage seulement ; cible : il faut la cible d'une influence ; sv : sauvegarde de la cible ; hum : humanoïde (pas pour le Dressage) */
+const TEST_SORTS = {
+  "Assistance":{k:"de", conc:true, txt:"+1d4 au test (compétence choisie)"},
+  "Amélioration de caractéristique":{k:"avant", conc:true, txt:"avantage aux tests de la caractéristique"},
+  "Charme-personne":{k:"charme", cible:true, hum:true, sv:4, txt:"la cible (humanoïde) fait une sauvegarde de Sagesse ; ratée, elle est charmée et amicale : avantage"},
+  "Charme-monstre":{k:"charme", cible:true, sv:4, txt:"la cible fait une sauvegarde de Sagesse ; ratée, elle est charmée et amicale : avantage"},
+  "Amitié avec les animaux":{k:"charme", cible:true, dres:true, sv:4, txt:"la bête fait une sauvegarde de Sagesse ; ratée, elle est charmée : avantage"},
+  "Apaisement des émotions":{k:"calme", cible:true, hostile:true, hum:true, conc:true, sv:5, txt:"la cible hostile fait une sauvegarde de Charisme ; ratée, elle devient indifférente"},
+  "Bagou":{k:"15", cha:true, txt:"ton d20 vaut au moins 15 aux tests de Charisme"}};
+function testSortsOk(t){ if(!t || t.type==="sauvegarde" || !INF_SK.includes(norm(t.nom)) || G.combat) return [];
+  const dres = norm(t.nom)==="dressage", known = allSpells();
+  return Object.keys(TEST_SORTS).filter(n=>{ const o = TEST_SORTS[n]; if(!known.includes(n)) return false;
+    if(o.cha && dres) return false; if(o.dres && !dres) return false; if(o.hum && dres) return false;
+    if(o.cible && !t.inf) return false; if(o.hostile && !(t.inf && t.inf.att==="hostile")) return false; return true; }); }
+function testSortWhy(t, n){ const o = TEST_SORTS[n], lv = spLvl(n), done = (t.sorts||[]).map(x=>x.n);
+  if(done.includes(n)) return "déjà lancé pour ce test";
+  if(o.conc && (t.sorts||[]).some(x=>TEST_SORTS[x.n].conc)) return "un autre sort de concentration est déjà actif";
+  if(o.k==="charme" && t.inf && t.inf.charme) return "la cible est déjà charmée";
+  if(lv>=1 && !freeCast(n, lv) && !pickSlot(lv)) return "plus d'emplacement de niveau " + lv + " ou plus";
+  return ""; }
+function testSortCast(n){ const t = G.test; if(!t || busy || !testSortsOk(t).includes(n) || testSortWhy(t, n)) return;
+  const o = TEST_SORTS[n], lv = spLvl(n); let paid = "";
+  if(lv>=1){ const fx = freeCast(n, lv); if(fx){ fx.use(); paid = fx.lbl; } else { const k = pickSlot(lv); if(!k || !useSlot(k)) return; paid = "emplacement de niveau " + k; } }
+  if(o.conc && G.conc){ const e = endConc(n + " lancé"); if(e) logJ("sys", e.trim()); }
+  G.used = G.used || {}; G.used[n] = (G.used[n]||0) + 1;
+  let res = "";
+  if(o.k==="de"){ t.sDie = "1d4"; res = "+1d4 au jet"; }
+  else if(o.k==="avant"){ t.sA = (t.sA||[]).concat(n); res = "avantage au jet"; }
+  else if(o.k==="15"){ t.glib = true; res = "le d20 vaudra au moins 15"; }
+  else { const r = notFind(t.inf.cible); let m = 0; try{ if(r) m = mod(Math.round(notCarac(r, notLv(r))[o.sv])); }catch(e){} const dd = spellDC(n), sv = d20("normal"), tot = sv.r + m, okS = tot >= dd;
+    const svTxt = `${t.inf.cible} : sauvegarde de ${o.sv===4 ? "Sagesse" : "Charisme"} d20 (${sv.txt}) ${sg(m)} = ${tot} contre DD ${dd}`;
+    if(okS) res = svTxt + " → réussie, sans effet";
+    else if(o.k==="charme"){ t.inf.att = "amicale"; t.inf.charme = n; res = svTxt + " → ratée : charmé, amical envers toi"; }
+    else { t.inf.att = "indifferente"; t.inf.calme = true; res = svTxt + " → ratée : indifférent"; } }
+  t.sorts = (t.sorts||[]).concat({n, res, paid});
+  testMode(t);
+  logJ("de", `${esc(n)} lancé avant le jet de ${esc(t.nom)}${paid ? " (" + esc(paid) + " dépensé)" : ""} : ${esc(res)}.`);
+  saveRender(); }
 /* Cibles perdues (signalées par le MJ dans "hors_portee") : hors de portée pendant 24 h de jeu ; rappelées au MJ et retirées des choix qui les poursuivent */
 /* Blessure racontée : son désavantage ne dure qu'une scène (3 h de jeu au plus), même si le MJ continue de l'invoquer */
 const INJ_RE = /\b(chevill|genou|jambe|epaul|bras|poignet|main|cote|dos|tete|plaie|blessur|bless|tordu|foul|entors|coupur|douleur)/;
@@ -8092,6 +8200,14 @@ function infRule(){ const L = infRefus(); if(!L.length) return perdusRule();
 var justTested = null;
 const DD_ECH = [10,13,15,18,20,25];
 function ddSnap(v){ v = +v || 13; return DD_ECH.reduce((a,b)=>Math.abs(b-v) < Math.abs(a-v) ? b : a); }
+/* chances d'un test, sorts lancés compris (1d4 d'Assistance compté en moyenne, d20 d'au moins 15 avec Bagou) */
+function testChanceT(t, b){ if(!t.glib) return testChance(b + (t.sDie ? 2.5 : 0), t.dd, t.mode);
+  const need = t.dd - b - (t.sDie ? 2.5 : 0), p = need <= 15 ? 1 : Math.min(1, Math.max(0, (21 - Math.ceil(need)) / 20)); return t.mode==="avantage" ? 1-(1-p)*(1-p) : t.mode==="desavantage" ? p*p : p; }
+function testSortsView(t){ const L = testSortsOk(t); if(!L.length && !(t.sorts||[]).length) return "";
+  const done = (t.sorts||[]).map(x=>`<li><b>${esc(x.n)}</b> : ${esc(x.res)}${x.paid ? ` <small>(${esc(x.paid)})</small>` : ""}</li>`).join("");
+  const bt = L.filter(n=>!(t.sorts||[]).some(x=>x.n===n)).map(n=>{ const why = testSortWhy(t, n), lv = spLvl(n);
+    return `<button type="button" class="btn sm" data-g="testsp" data-v="${esc(n)}" ${why ? "disabled" : ""} title="${esc(TEST_SORTS[n].txt + (lv ? ` · emplacement de niveau ${lv} ou plus, dépensé quelle que soit l'issue du jet` : " · sort mineur") + (why ? " · " + why : ""))}">Lancer ${esc(n)}${lv ? ` <small>niv. ${lv}</small>` : ""}</button>`; }).join("");
+  return `<div class="test-sorts">${done ? `<ul class="traits">${done}</ul>` : ""}${bt ? `<p class="lede" style="margin:4px 0 2px">Un sort peut t'aider avant le jet${t.sorts && t.sorts.length ? "" : " (facultatif)"} :</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${bt}</div>` : ""}</div>`; }
 function testChance(b, dd, mode){ const need = Math.min(21, Math.max(1, dd - b)), p = Math.min(1, Math.max(0, (21-need)/20));
   return mode==="avantage" ? 1-(1-p)*(1-p) : mode==="desavantage" ? p*p : p; }
 function doTest(){
@@ -8101,6 +8217,8 @@ function doTest(){
   const mode = modeOf(tA, tD);
   let d = d20(mode), extra = 0, xtxt = "";
   if(G.buffs.beni && t.type==="sauvegarde"){ const r = roll("1d4"); extra = r.total; xtxt = ` + ${r.total} (bénédiction)`; }
+  if(t.sDie){ const r = roll(t.sDie); extra += r.total; xtxt += ` + ${r.total} (assistance)`; }
+  if(t.glib && d.r < 15) d = Object.assign({}, d, {txt:d.txt + " → 15, bagou", r:15});
   { const sk = /^comp/.test(norm(t.type)) && G.hero.competences.find(c=>norm(c.nom)===norm(t.nom)); if(sk && sk.maitrise && hasC("roublard", cls52G() ? 7 : 11) && d.r<10){ d = Object.assign({}, d, {txt:d.txt+" → 10, talent fiable", r:10}); } }
   if(d.r + b + extra < t.dd){ const ir = inspReroll(d, mode); if(ir) d = ir; }
   { const ind = G.res["Indomptable"]; if(t.type==="sauvegarde" && ind && ind.val>0 && d.r + b + extra < t.dd){ ind.val--; const d2 = d20(mode), il = gclv("guerrier"); logJ("de", `Indomptable : la sauvegarde ratée (${d.r}) est relancée, + ${il} (niveau de guerrier).`); d = d2; extra += il; xtxt += ` + ${il} (indomptable)`; } }
@@ -8113,7 +8231,8 @@ function doTest(){
   logJ("de", `${esc(label)} : d20 (${d.txt}) ${sg(b)}${xtxt}${fate} = <b>${tot}</b> contre DD ${t.dd} → <b>${ok?"réussite":"échec"}</b>${d.r===20?" (20 naturel)":d.r===1?" (1 naturel)":""}`);
   G.test = null; justTested = t.nom;
   if(t.inf && !ok){ infRefus().push({cible:t.inf.cible, demande:t.inf.demande, at:G.clock||0}); logJ("sys", `${esc(t.inf.cible)} refuse : pas de nouvel essai de cette demande avant 24 h.`); }
-  mj(`Résultat du test de ${label} (${t.raison||"action en cours"}) : ${tot} contre DD ${t.dd}, ${ok?"RÉUSSITE":"ÉCHEC"}${d.r===20?" éclatante":d.r===1?" cuisante":""}.${t.inf && !ok ? ` Influencer raté : ${t.inf.cible} refuse ; la même demande lui est impossible pendant 24 h.` : ""} Raconte la conséquence.`, null);
+  const spTxt = (t.sorts||[]).length ? ` Avant le jet, ${G.hero.nom} a lancé : ${t.sorts.map(x=>`${x.n} (${x.res})`).join(" ; ")}. Un sort de charme prend fin si le héros ou ses alliés blessent la cible ; à la fin du sort, elle sait qu'elle a été charmée.` : "";
+  mj(`Résultat du test de ${label} (${t.raison||"action en cours"})${spTxt} : ${tot} contre DD ${t.dd}, ${ok?"RÉUSSITE":"ÉCHEC"}${d.r===20?" éclatante":d.r===1?" cuisante":""}.${t.inf && !ok ? ` Influencer raté : ${t.inf.cible} refuse ; la même demande lui est impossible pendant 24 h.` : ""} Raconte la conséquence.`, null);
 }
 function deathSave(){
   const champ = cls52G() && hasC("guerrier",18), md = champ ? "avantage" : "normal"; /* Champion 5.2, Défier la mort : avantage, et 18 à 20 comptent comme 20 */
@@ -8703,6 +8822,7 @@ function weaponAttack(i, kind, oaT){
     if(hasC("clerc", cls52G() ? 7 : 8) && !beast && !c.fdiv){ extras.push([hasC("clerc",14)?"2d8":"1d8","frappe divine, radiant","radiant"]); c.fdiv = true; }
     if(hasC("paladin",11) && melee && !beast) extras.push(["1d8", cls52G() ? "frappes radieuses" : "châtiment divin amélioré, radiant", "radiant"]);
     if(!beast && a.n==="Lame de pacte" && (G.build.invoc||[]).includes("Buveur de vie") && hasC("occultiste",12)) extras.push([String(Math.max(1,h.mods.cha)),"buveur de vie, nécrotique","nécrotique"]);
+    if(!beast && a.n==="Lame de pacte" && hasInv("Buveuse de vie") && hasC("occultiste",9) && !c.buveT){ extras.push(["1d6","buveuse de vie, nécrotique","nécrotique"]); c.buveT = true; }
     if(G.buffs.faveur && !beast) extras.push(["1d4","faveur divine, radiant","radiant"]);
     if(brut) extras.push([hasC("barbare",17) ? "2d10" : "1d10","frappe brutale"]);
     const markHit = G.buffs.marque===e.id; if(markHit) extras.push([cls52G() && hasC("rodeur",20) ? "1d10" : "1d6", cls52G() ? "marque du chasseur, force" : "marque du chasseur", cls52G() ? "force" : null]);
@@ -8799,6 +8919,7 @@ function hexDmg(e, crit){ let n = 0, txt = ""; const by = {};
 const LONG_CAST = {"Prière de guérison":10};
 /* Sorts lancés sans emplacement par une aptitude : Intervention divine (clerc 10, 5.2), Maîtrise des sorts (magicien 18), Sorts de prédilection (magicien 20) */
 function freeCast(name, lv){ const R = G.res, b = G.build || {};
+  if(invSort(name)) return {lbl:"Manifestation occulte", use(){}};
   { const A = R["Arcanum : " + name]; if(lv>=6 && A && A.val>0) return {lbl:"Arcanum mystique", use(){ A.val--; }}; }
   { const M = R["Magie mythique"]; if(lv===10 && M && M.val>0 && MYTH[name]) return {lbl:"Magie mythique", use(){ M.val--; }}; }
   if(opt.interv && cls52G() && hasC("clerc",10) && lv<=5 && R["Intervention divine"] && R["Intervention divine"].val>0) return {lbl:"Intervention divine", use(){ R["Intervention divine"].val--; opt.interv = false; }};
@@ -8862,7 +8983,7 @@ function castSpell(name, free){
       const tg = targets().slice(0, beams); for(let i=0;i<beams;i++){ const e = tg.filter(x=>x.etat!=="mort")[i % Math.max(1,tg.filter(x=>x.etat!=="mort").length)] || targets(1)[0]; if(!e) break;
         const r = attackRoll(e, spellAtk(name), name, {melee:/Poigne|Infliger|Toucher|Contact glacial/.test(name), innee:innateOn(name)}); t += (t?"<br>":"") + r.txt;
         if(r.hit){ let d = name==="Décharge occulte" ? "1d10" : dice(sp.d); if(name==="Décharge occulte" && (G.build.invoc||[]).includes("Décharge déchirante")) d += "+"+Math.max(0,h.mods.cha); const dm = roll(r.crit?critExpr(d):d); const hx = hexDmg(e, r.crit);
-          const ty = name==="Éruption ensorcelée" ? burstType(e) : name==="Orbe chromatique" ? burstType(e, ORB_T) : sp.t; if(name==="Éruption ensorcelée") burstMore(dm, Math.max(0, h.mods[spellAb(name)])); if(name==="Éclair traçant") e.trace = true; if(name==="Contact glacial" && G.combat) e.nosoin = G.combat.round + 1; t += `, ${dm.detail} = <b>${dm.total}</b> ${ty}${hx.txt}${name==="Éclair traçant"?" (prochaine attaque contre elle avec avantage)":name==="Volute étoilée"?" (elle luit faiblement et ne peut pas être invisible jusqu'à la fin de ton prochain tour)":""}.` + dmgToFoe(e, dm.total, ty) + hexTo(e, hx); } else if(lv===0 && sp.d && cls52G() && hasC("magicien",3)){ const dm = roll(name==="Décharge occulte" ? "1d10" : dice(sp.d)), n = Math.floor(dm.total/2), ty = name==="Éruption ensorcelée" ? burstType(e) : name==="Orbe chromatique" ? burstType(e, ORB_T) : sp.t; t += `, Sorts mineurs puissants : moitié, <b>${n}</b> ${ty}.` + dmgToFoe(e, n, ty); } else if(name==="Flèche acide"){ const dm = roll(dice(sp.d)), n = Math.floor(dm.total/2); t += `, moitié : <b>${n}</b> acide.` + dmgToFoe(e, n, "acide"); } else t += "."; }
+          const ty = name==="Éruption ensorcelée" ? burstType(e) : name==="Orbe chromatique" ? burstType(e, ORB_T) : sp.t; if(name==="Éruption ensorcelée") burstMore(dm, Math.max(0, h.mods[spellAb(name)])); if(name==="Éclair traçant") e.trace = true; if(name==="Contact glacial" && G.combat) e.nosoin = G.combat.round + 1; t += `, ${dm.detail} = <b>${dm.total}</b> ${ty}${hx.txt}${name==="Éclair traçant"?" (prochaine attaque contre elle avec avantage)":name==="Volute étoilée"?" (elle luit faiblement et ne peut pas être invisible jusqu'à la fin de ton prochain tour)":""}.` + dmgToFoe(e, dm.total, ty) + hexTo(e, hx) + (name==="Décharge occulte" && hasInv("Décharge répulsive", "Décharge repoussante") && e.pv>0 && e.etat!=="mort" ? (e.dist = foeD(e) + 3, e.contact = false, ` Décharge répulsive : <b>${esc(e.nom)} est repoussé de 3 m</b>.`) : ""); } else if(lv===0 && sp.d && cls52G() && hasC("magicien",3)){ const dm = roll(name==="Décharge occulte" ? "1d10" : dice(sp.d)), n = Math.floor(dm.total/2), ty = name==="Éruption ensorcelée" ? burstType(e) : name==="Orbe chromatique" ? burstType(e, ORB_T) : sp.t; t += `, Sorts mineurs puissants : moitié, <b>${n}</b> ${ty}.` + dmgToFoe(e, n, ty); } else if(name==="Flèche acide"){ const dm = roll(dice(sp.d)), n = Math.floor(dm.total/2); t += `, moitié : <b>${n}</b> acide.` + dmgToFoe(e, n, "acide"); } else t += "."; }
       break; }
     case "multiatt": {
       const n = sp.n + Math.max(0, slot - sp.niv); const tg = targets().slice(0, n);
@@ -8987,7 +9108,7 @@ function classAct(k){
     case "eloigner": { if(!c||c.moved||!engaged()||heroStuck()) return; c.moved = true; lg(leaveMelee()); if(G.statut==="mort"){ gsave(); setTimeout(endGame,0); return; } break; }
     case "recul": { if(!c||c.act||heroStuck()) return; c.act = true; c.atkLeft = 0; c.ennemis.forEach(x=>{ if(x.contact) x.dist = 9; x.contact=false; }); lg("Tu te désengages et prends tes distances : plus d'ennemi à ton contact pour l'instant."); break; }
     case "revert": { if(!G.forme) return; if(c){ if(c.bon) return; c.bon = true; } G.forme = null; lg("Tu reprends ta forme normale."); break; }
-    case "ombres": { G.buffs.mage = true; lg("Armure des ombres : Armure de mage active (CA 13 + DEX)."); break; }
+    case "ombres": { G.buffs.mage = true; lg((hasInv("Armure d'ombres") ? "Armure d'ombres" : "Armure des ombres") + " : Armure de mage active (CA 13 + DEX)."); break; }
     default: return;
   }
   if(c) afterPlayer(); else { saveRender(); }
@@ -9015,7 +9136,7 @@ function endCombatWin(){
 /* Effets « une fois par tour » (attaque sournoise, tueur de colosses, frappe divine, frénésie, embrasement, attaquant sauvage,
    enchaînement, proie supérieure, frappe étourdissante, emplacement de sort) : rendus au début de chaque tour, le sien comme celui des ennemis
    (une attaque d'opportunité au tour d'un ennemi peut porter une attaque sournoise) */
-function turnFresh(c){ c.snk = false; c.colos = false; c.fdiv = false; c.frenz = false; c.radUsed = false; c.savR = null; c.giantR = null; c.cleaveR = null; c.proieR = null; c.stunT = false; c.slotT = false; }
+function turnFresh(c){ c.snk = false; c.colos = false; c.fdiv = false; c.frenz = false; c.radUsed = false; c.savR = null; c.giantR = null; c.cleaveR = null; c.proieR = null; c.stunT = false; c.slotT = false; c.buveT = false; }
 /* Tour des ennemis : marqué pour que hurt sache si le héros tombe pendant son propre tour (pas de jet contre la mort avant le suivant) */
 function enemyPhase(list){ if(G.combat){ G.combat.foeTurn = true; turnFresh(G.combat); } try{ return enemyPhase0(list); } finally { if(G.combat) G.combat.foeTurn = false; } }
 function enemyPhase0(list){
@@ -9413,8 +9534,8 @@ function luHpKept(d){ const k = G.hpRoll; return k && k.to===d.to && k.by && k.b
 function luMcStyleX(d){ return !d.mode && d.cls==="guerrier" && d.cls!==G.cls && !luMcNew(d) && luClsLvl(d)===(G.build.cls52 ? 7 : 10); }
 function luClsLvl(d){ return Math.min(CLSMAX, gclv(d.cls) + (d.mode ? 0 : 1)); }
 function luMcNew(d){ return !d.mode && d.cls!==G.cls && !(G.build.mc && G.build.mc.cls===d.cls); }
-/* Multiclassage proposé seulement une fois le niveau 5 atteint (passage au niveau 6 ou plus) */
-const MC_MIN = 5;
+/* Multiclassage proposé dès le passage au niveau 2 (SRD 5.2) */
+const MC_MIN = 1;
 function mcOpen(){ return (G.niveau||1) >= MC_MIN; }
 function mcChoices(){ const b = G.build, sc = G.hero.carac; if(b.mc && b.mc.cls) return []; if(!mcOpen()) return [];
   const epic = gclv(G.cls) >= CLSMAX; return CLASSES.filter(c=>c.id!==G.cls).map(c=>({c, ok:epic || (mcOk(G.cls, sc) && mcOk(c.id, sc))})); }
@@ -9476,7 +9597,7 @@ function luErrors(d, N){
   if(bardForeign(d) > bardSecrets(luClsLvl(d), G.build.cls52)) e.push(`Secrets magiques : au plus ${bardSecrets(luClsLvl(d), G.build.cls52)} sorts pris hors de la liste du barde.`);
   if(N.sk3 && d.sk3.length<N.sk3) e.push(N.sk3>1 ? "Choisis trois compétences." : "Choisis une compétence.");
   if(N.ex3 && d.ex3.length<N.ex3) e.push(N.ex3 - (G.build.ex3||[]).length > 1 ? "Choisis deux expertises." : "Choisis une expertise.");
-  if(N.invoc && d.invoc.some(k=>!invOk(k, luClsLvl(d), d.pacte))) e.push("Une manifestation choisie n'est pas accessible (niveau ou pacte).");
+  if(N.invoc && d.invoc.some(k=>!invOk(k, luClsLvl(d), d.pacte, G.build, d.invoc))) e.push("Une manifestation choisie n'est pas accessible (niveau ou pacte).");
   if(N.mcSk && d.mcSk.length<N.mcSk) e.push("Choisis la compétence gagnée par le multiclassage.");
   if(N.mcEx && d.mcEx.length<N.mcEx) e.push("Choisis deux expertises de roublard.");
   const P = N.sp;
@@ -9546,7 +9667,7 @@ function luApply(){
   syncHero(); G.lu = null;
   if(d.mode){ G.prepDone = Object.assign({}, G.prepDone, {[d.cls]:true}); const pc = [G.cls, mcCls() && mcCls().id].filter(x=>x && PREPC.includes(x)); if(pc.every(x=>G.prepDone[x])) G.canPrepare = false; logJ("sys","Sorts préparés mis à jour."); }
   else { G.lvlPending = G.niveau<MAXLVL && G.xp>=XP_LVL[G.niveau]; logJ("sys",`<b>Niveau ${G.niveau} !</b> PV max ${before} → ${G.pvmax}. Bonus de maîtrise +${G.hero.maitrise}.`);
-    if(G.niveau===MC_MIN && !mcCls()) try{ if(mcChoices().some(x=>x.ok)){ G.mcHint = true; logJ("sys","Le <b>multiclassage</b> devient possible dès le prochain passage de niveau (au choix dans la fenêtre de montée de niveau, et repoussable)."); } }catch(e){} }
+    }
   saveRender();
 }
 function luView(){
@@ -9560,7 +9681,6 @@ function luView(){
     if(clsFull(G.cls) && !mc) x += `<p class="lede" style="margin:6px 0 2px"><b>Niveaux épiques.</b> Ta classe principale est au niveau 20 : pour continuer, choisis ta seconde classe (sans prérequis au-delà du niveau 20). Tu ne pourras plus en changer.</p>`;
     if(ch.length){ const okN = ch.filter(x=>x.ok).length;
       x += `<p class="lede" style="margin:6px 0 2px">${okN ? `<b>Multiclassage possible.</b> Prends ce niveau dans une nouvelle classe, ou garde ta classe et décide au prochain niveau : l'offre reste ouverte.` : `Multiclassage : ${mcOk(G.cls, G.hero.carac) ? "aucune autre classe accessible pour l'instant" : `il faut d'abord ${mcReqTxt(G.cls)} pour quitter ta classe`}.`}</p><div class="chips">${ch.map(x=>chip(x.c.id, (x.ok?"+ ":"")+esc(x.c.nom), !x.ok, x.ok ? "Gagne : "+mcProfTxt(x.c.id) : "Prérequis : "+mcReqTxt(x.c.id))).join("")}</div>`; }
-    if(!ch.length && !mc && !mcOpen()) x += `<p class="lede" style="margin:6px 0 2px">Multiclassage : possible à partir du passage au niveau ${MC_MIN+1}, une fois le niveau ${MC_MIN} atteint.</p>`;
     if(luMcNew(d)) x += `<p class="lede" style="margin:6px 0 0">Nouvelle classe : ${esc(c.nom)} niveau 1. Maîtrises gagnées : ${esc(mcProfTxt(id))}. Capacités : ${clsFeats(c, G.build.cls52).map(f=>esc(f[0])).join(", ")}.</p>`;
     x += `</div>`;
     const con = mod(luScores(d).con), per = (G.race==="nain"?1:0)+(c.draconic ? (G.build.cls52 ? (luClsLvl(d)===3 ? 3 : luClsLvl(d)>3 ? 1 : 0) : 1) : 0), avg = Math.floor(c.hd/2)+1;
@@ -9577,7 +9697,7 @@ function luView(){
       x += `<div class="sub"><span class="lbl">Amélioration ou don</span><p class="lede" style="margin:0">Au niveau ${L} de ${esc(c.nom.toLowerCase())}, tu choisis une amélioration de caractéristique ou un don.${N.epic ? " La règle 5.2 y ajoute les <b>faveurs épiques</b> : un pouvoir et +1 dans une caractéristique, jusqu'à 30." : ""}</p><div class="chips"><button type="button" class="chip ${!d.feat?"sel":""}" data-g="lu-feat" data-v="asi">Amélioration de caractéristique</button>${Object.keys(FEATS).filter(n=>!had.includes(n)).map(n=>`<button type="button" class="chip ${d.feat===n?"sel":""}" data-g="lu-feat" data-v="${esc(n)}" title="${esc(FEATS[n])}">Don : ${esc(n)}</button>`).join("")}${N.epic ? Object.keys(EPIC).filter(n=>!had.includes(n)).map(n=>`<button type="button" class="chip ${d.feat===n?"sel":""}" data-g="lu-feat" data-v="${esc(n)}" title="${esc(EPIC[n].t)}">${esc(n)}</button>`).join("") : ""}</div>${d.feat?`<small class="lede">${esc(FEATS[d.feat] || (EPIC[d.feat]||{}).t || "")}${d.feat==="Ambidextre"?" La page prend tes meilleures armes de corps à corps à une main, ou celles choisies à la création si tu les portes encore.":""}</small>`:""}</div>`;
       if(featAb(d.feat)){ const s0 = luScores(Object.assign({}, d, {epAb:null})), cap = EPIC[d.feat] ? 30 : 20; x += `<div class="sub"><span class="lbl">${EPIC[d.feat] ? "Faveur épique" : "Don"} : +1 <span class="counter ${d.epAb?"ok":""}">${d.epAb?1:0}/1</span></span><p class="lede" style="margin:0">Jusqu'à ${cap}.</p><div class="chips">${featAb(d.feat).map(a=>`<button type="button" class="chip ${d.epAb===a?"sel":""}" data-g="lu-epab" data-v="${a}" ${s0[a]>=cap?"disabled":""}>${ABN[a]} ${s0[a]} → ${s0[a]+1}</button>`).join("")}</div></div>`; }
       if(!d.feat) x += `<div class="sub"><span class="lbl">Amélioration de caractéristique <span class="counter ${tot===2?"ok":""}">${tot}/2</span></span><p class="lede" style="margin:0">+2 à une caractéristique ou +1 à deux (20 maximum).</p><div class="mini-ab">${AB.map(a=>`<div><small>${ABS[a]}</small><b>${sc[a]}</b><span class="pb" style="justify-content:center"><button type="button" data-g="lu-asi" data-v="${a}" data-d="-1" aria-label="Retirer">−</button><button type="button" data-g="lu-asi" data-v="${a}" data-d="1" aria-label="Ajouter">+</button></span></div>`).join("")}</div></div>`; }
-    if(N.invoc) x += `<div class="sub"><span class="lbl">Manifestations occultes <span class="counter ${d.invoc.length===N.invoc?"ok":""}">${d.invoc.length}/${N.invoc}</span></span><div class="spells">${Object.entries(INVOC).filter(([k])=>invOk(k, L, d.pacte) || d.invoc.includes(k)).map(([k,t])=>`<button type="button" class="spell ${d.invoc.includes(k)?"sel":""}" data-g="lu-inv" data-v="${esc(k)}"><b>${k}</b><span>${t}</span></button>`).join("")}</div></div>`;
+    if(N.invoc) x += `<div class="sub"><span class="lbl">Manifestations occultes <span class="counter ${d.invoc.length===N.invoc?"ok":""}">${d.invoc.length}/${N.invoc}</span></span><div class="spells">${Object.entries(Object.assign({}, invTab(G.build), Object.fromEntries(d.invoc.map(k=>[k, invTxt(k)])))).filter(([k])=>invOk(k, L, d.pacte, G.build, d.invoc) || d.invoc.includes(k)).map(([k,t])=>`<button type="button" class="spell ${d.invoc.includes(k)?"sel":""}" data-g="lu-inv" data-v="${esc(k)}"><b>${k}</b><span>${t}</span></button>`).join("")}</div></div>`;
     if(N.pacte) x += `<div class="sub"><span class="lbl">Faveur de pacte${G.build.cls52 ? " (facultative : elle compte comme une manifestation)" : ""}</span><div class="spells">${Object.entries(PACTES).map(([k,t])=>`<button type="button" class="spell ${d.pacte===k?"sel":""}" data-g="lu-pacte" data-v="${k}"><b>Pacte ${k==="Lame"?"de la lame":k==="Chaîne"?"de la chaîne":"du grimoire"}</b><span>${t}</span></button>`).join("")}</div></div>`;
     if(N.arc){ const al = SPL("occultiste")[N.arc]||[]; x += `<div class="sub"><span class="lbl">Arcanum mystique : un sort de niveau ${N.arc}</span><p class="lede" style="margin:0">Lancé une fois par repos long, sans emplacement de pacte.</p><div class="spells">${al.map(n=>`<button type="button" class="spell ${(d.arc||[]).includes(n)?"sel":""}" data-g="lu-arc" data-v="${esc(n)}"><b>${n} · niv. ${N.arc}</b><span>${spText(n)}</span></button>`).join("")}</div></div>`; }
     if(N.sav){ const sl = [...new Set([...(d.sav||[]), ...savPool(d)])]; x += `<div class="sub"><span class="lbl">Savant en évocation <span class="counter ${(d.sav||[]).length===N.sav?"ok":""}">${(d.sav||[]).length}/${N.sav}</span></span><p class="lede" style="margin:0">Sorts d'évocation ajoutés gratuitement à ton grimoire, en plus des autres (facultatif).</p><div class="spells">${sl.map(n=>`<button type="button" class="spell ${(d.sav||[]).includes(n)?"sel":""}" data-g="lu-sav" data-v="${esc(n)}"><b>${n} · niv. ${spLvl(n)}</b><span>${spText(n)}</span></button>`).join("")}</div></div>`; }
@@ -9752,7 +9872,7 @@ function dock(){
   if(busy) return `<div class="row" style="justify-content:space-between"><span><span class="spin"></span>Le maître du jeu écrit…</span><button type="button" class="btn sm" data-g="stop">Arrêter</button></div>`;
   if(G.statut==="a_terre") return `<div class="testbox"><p><b>Tu es à terre, inconscient.</b> Succès ${G.mort.s}/3 · Échecs ${G.mort.f}/3</p>${G.combat && G.combat.downR===G.combat.round ? `<button type="button" class="btn primary" data-g="downend" title="Tu viens de tomber : ton premier jet contre la mort se fera au début de ton prochain tour">Finir le tour</button>` : `<button type="button" class="btn primary" data-g="death">Jet contre la mort</button>`}</div>`;
   if(G.test){ const t = G.test, {b,label} = checkBonus(t.type,t.nom);
-    return `<div class="testbox"><p><b>Jet de ${esc(label)} (${sg(b)})</b> contre DD ${t.dd}${t.mode==="avantage"?", avec avantage":t.mode==="desavantage"?", avec désavantage":""}${t.cause?` (${esc(t.cause)})`:""}<br><span class="lede">${esc(t.raison)}${t.inf ? ` · Influencer ${esc(t.inf.cible)} : DD ${t.dd} (${t.inf.int>15 ? "Intelligence "+t.inf.int : "15 de base"}), attitude ${({amicale:"amicale", indifferente:"indifférente", hostile:"hostile"})[t.inf.att]}` : ""} · chances de réussite : ${Math.round(100*testChance(b, t.dd, t.mode))} %</span></p><button type="button" class="btn primary" data-g="test">Lancer le d20</button></div>`; }
+    return `<div class="testbox"><p><b>Jet de ${esc(label)} (${sg(b)})</b> contre DD ${t.dd}${t.mode==="avantage"?", avec avantage":t.mode==="desavantage"?", avec désavantage":""}${t.cause?` (${esc(t.cause)})`:""}<br><span class="lede">${esc(t.raison)}${t.inf ? ` · Influencer ${esc(t.inf.cible)} : DD ${t.dd} (${t.inf.int>15 ? "Intelligence "+t.inf.int : "15 de base"}), attitude ${({amicale:"amicale", indifferente:"indifférente", hostile:"hostile"})[t.inf.att]}` : ""} · chances de réussite : ${Math.round(100*testChanceT(t, b))} %</span></p>${testSortsView(t)}<button type="button" class="btn primary" data-g="test">Lancer le d20</button></div>`; }
   if(c) return combatDock();
   if(G.rencontre) return rencDock();
   const restLbl = {court:"Repos court (1 h)", long:"Repos long (8 h)"}, restTip = {court:"Prendre un repos court d'une heure", long:"Prendre un repos long de huit heures"}; try{ if(campOk()){ restLbl.long = "Camper, repos long (8 h)"; restTip.long = "Camper : feu et tour de garde, puis repos long de huit heures"; } }catch(e){}
@@ -9984,7 +10104,7 @@ function cdAttaques(k){
 /* combatDock : sorts lançables, emplacement et action disponibles */
 function cdSorts(k){
   const {c, h, L, R, B, beast, noAtk, AA} = k;
-  const spells = beast && !hasC("druide",18) ? "" : allSpells().map(n=>{ const sp = CSP[n]; const lv = spLvl(n); const noSlot = lv>=1 && !pickSlot(lv) && !recallOk(lv) && !(n==="Marque du chasseur" && favOk()) && !freeCast(n, lv); const used = sp&&sp.bonus ? B : AA; const dz = SPDIST[n] && SPDIST[n][0]==="ad" && engaged(); return `<button type="button" class="btn sm" data-g="cast" data-v="${esc(n)}" ${used||noSlot||LONG_CAST[n]?"disabled":""} title="${LONG_CAST[n]?`${LONG_CAST[n]} minutes d'incantation : impossible en combat`:esc(spTextPlain(n))}">${esc(n)}${lv?` <small>niv. ${lv}</small>`:""}${sp&&sp.bonus?" (bonus)":""}${dz?` <small class="adv-d">· désavantage</small>`:""}</button>`; }).join("");
+  const spells = beast && !hasC("druide",18) ? "" : allSpells().map(n=>{ const sp = CSP[n]; const lv = spLvl(n); const noSlot = lv>=1 && !pickSlot(lv) && !recallOk(lv) && !(n==="Marque du chasseur" && favOk()) && !freeCast(n, lv); const used = sp&&sp.bonus ? B : AA; const dz = SPDIST[n] && SPDIST[n][0]==="ad" && engaged(); return `<button type="button" class="btn sm" data-g="cast" data-v="${esc(n)}" ${used||noSlot||LONG_CAST[n]?"disabled":""} title="${LONG_CAST[n]?`${LONG_CAST[n]} minutes d'incantation : impossible en combat`:esc(spTextPlainHero(n))}">${esc(n)}${lv?` <small>niv. ${lv}</small>`:""}${sp&&sp.bonus?" (bonus)":""}${dz?` <small class="adv-d">· désavantage</small>`:""}</button>`; }).join("");
   return spells;
 }
 /* combatDock : capacités de classe, de peuple et de faveur, rangées en action bonus (bon), action (act) et options à armer (tog), dans l'ordre d'affichage */
@@ -10065,7 +10185,7 @@ function side(){
   if(R["Imposition des mains (PV)"]) util.push(`<button type="button" class="btn sm" data-g="ca" data-v="mains" ${!ok||G.pv>=G.pvmax?"disabled":""}>Imposition des mains</button>`); (G.hero.sorts_raciaux||[]).filter(x=>x.res && R[x.res]).forEach(x=>util.push(`<button type="button" class="btn sm" data-g="drowsp" data-v="${esc(x.nom)}" ${!ok||R[x.res].val<1?"disabled":""}>${esc(x.nom)} (${R[x.res].val}/${R[x.res].max||1})</button>`)); if(R["Chaleur de l'âtre"]) util.push(`<button type="button" class="btn sm" data-g="ca" data-v="atre" ${!ok||R["Chaleur de l'âtre"].val<1||G.pv>=G.pvmax?"disabled":""}>Chaleur de l'âtre (+1d6+${G.niveau} PV)</button>`);
   if(R["Conduit divin"] && hasC("clerc",Math.max(2,SUBL("clerc")))) util.push(`<button type="button" class="btn sm" data-g="ca" data-v="preserv" ${!ok||R["Conduit divin"].val<1?"disabled":""}>Préservation de la vie</button>`);
   if(R["Forme sauvage"]) util.push(G.forme ? `<button type="button" class="btn sm" data-g="ca" data-v="revert" ${!ok?"disabled":""}>Reprendre forme</button>` : FORMES.filter(f=>gclv("druide")>=f.min).map((f,i)=>`<button type="button" class="btn sm" data-g="wild" data-v="${i}" ${!ok||R["Forme sauvage"].val<1?"disabled":""}>Forme : ${f.nom.toLowerCase()}</button>`).join(""));
-  if((G.build.invoc||[]).includes("Armure des ombres")) util.push(`<button type="button" class="btn sm" data-g="ca" data-v="ombres" ${!ok||G.buffs.mage?"disabled":""}>Armure des ombres</button>`);
+  if(hasInv("Armure des ombres", "Armure d'ombres")) util.push(`<button type="button" class="btn sm" data-g="ca" data-v="ombres" ${!ok||G.buffs.mage?"disabled":""}>${hasInv("Armure d'ombres") ? "Armure d'ombres" : "Armure des ombres"}</button>`);
   if(R["Points de sorcellerie"]){ const p = R["Points de sorcellerie"]; slotLevels().forEach(k=>{ const cost = {1:2,2:3,3:5,4:6,5:7}[k]; if(cost) util.push(`<button type="button" class="btn sm" data-g="font" data-v="create" data-l="${k}" ${p.val<cost||busy||(G.combat&&G.combat.bon)?"disabled":""}>${cost} pts → emplacement niv. ${k}</button>`); util.push(`<button type="button" class="btn sm" data-g="font" data-v="conv" data-l="${k}" ${G.slots[k].val<1||busy||(G.combat&&G.combat.bon)?"disabled":""}>Emplacement niv. ${k} → ${k} pts</button>`); }); }
   if(R["Astuce magique"]) util.push(`<button type="button" class="btn sm" data-g="ca" data-v="astuce" ${!ok||R["Astuce magique"].val<1?"disabled":""}>Astuce magique</button>`);
   if(!G.build.cls52 && !G.combat) util.push(`<button type="button" class="btn sm ${mig52Armed?"primary":""}" data-g="mig52" ${!ok?"disabled":""} title="Ta fiche passe aux classes SRD 5.2. Ce changement est définitif.">${mig52Armed ? "Confirmer : passer aux classes 5.2" : "Passer aux classes 5.2"}</button>`);
@@ -10080,7 +10200,7 @@ function side(){
     const lv = (h.sorts?h.sorts.prepares:[]).filter((v,i,a)=>a.indexOf(v)===i);
     const row = n => { const l = spLvl(n), noSlot = l && !pickSlot(l) && !recallOk(l) && !(n==="Marque du chasseur" && favOk()) && !freeCast(n, l), k = used[n]||0;
       const st = l ? (noSlot ? `<span class="sp-no">plus d'emplacement</span>` : `<span class="sp-ok">disponible</span>`) : `<span class="sp-ok">à volonté</span>`;
-      return `<div class="sp-row ${noSlot?"off":""}"><div class="kv"><details class="sp-d" data-sk="sp:${esc(n)}"${sdOpen("sp:"+n, false)}><summary title="Afficher ou masquer la description"><b>${esc(n)}</b> <small>${st}${k?` · lancé ${k} fois depuis le dernier repos`:""}</small></summary><small class="sp-desc">${spText(n)}</small></details><button type="button" class="btn sm" data-g="cast" data-v="${esc(n)}" ${!ok||noSlot?"disabled":""}>Lancer</button></div></div>`; };
+      return `<div class="sp-row ${noSlot?"off":""}"><div class="kv"><details class="sp-d" data-sk="sp:${esc(n)}"${sdOpen("sp:"+n, false)}><summary title="Afficher ou masquer la description"><b>${esc(n)}</b> <small>${st}${k?` · lancé ${k} fois depuis le dernier repos`:""}</small></summary><small class="sp-desc">${spTextHero(n)}</small></details><button type="button" class="btn sm" data-g="cast" data-v="${esc(n)}" ${!ok||noSlot?"disabled":""}>Lancer</button></div></div>`; };
     t += `<h4>Sorts${h.sorts?` · DD ${h.sorts.dd}, att. ${sg(h.sorts.attaque)}`:""}</h4>`;
     slotLevels().forEach(k=>{ const s = G.slots[k]; t += `<div class="kv"><span>Emplacements niv. ${k}${s.arc ? " (arcanum mystique, repos long)" : s.pmax ? (s.pmax>=s.max ? " (pacte, repos court)" : ` (dont pacte ${s.p||0}/${s.pmax}, repos court)`) : ""}</span><span class="pips" aria-label="${s.val} sur ${s.max}">${Array.from({length:Math.max(s.max,s.val)},(_,i)=>`<i class="${i<s.val?"on":""}"></i>`).join("")} <b>${s.val}/${s.max}</b></span></div>`; });
     if(slotLevels().length>1) t += `<div class="kv"><span>Lancer avec</span>${slotSelect()}</div>`;
@@ -10149,6 +10269,7 @@ document.addEventListener("click", e=>{
     case "dorest": { if(busy || G.combat || !(G.reposOk||[]).includes(v)) return; { const rb = restBlock(v); if(rb){ toast("Repos long impossible : "+rb+"."); return; } } const snap = snapCopy(); rest(v); G.reposOk = []; gsave();
       mj(`Le héros prend un repos ${v} (${v==="court"?"une heure":"huit heures"}) ici ; la page l'a déjà appliqué (${G.pv}/${G.pvmax} PV). Narre brièvement le temps qui passe et ce qui l'entoure à la fin de la pause. META : "repos": null.`, v==="court"?"Je prends un repos court.":"Je prends un repos long.", {snap}); return; }
     case "test": doTest(); return;
+    case "testsp": testSortCast(v); return;
     case "death": deathSave(); return;
     case "downend": { if(!G.combat || G.statut!=="a_terre") return; G.combat.downR = null; endTurn(); return; }
     case "foe": { const al = G.combat ? G.combat.ennemis.filter(x=>x.etat!=="mort"&&x.etat!=="fui").map(x=>x.id) : []; sel = sel.filter(id=>al.includes(id));

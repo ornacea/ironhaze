@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.38 — 2026-12-09
+- Corrections et améliorations : demandes au maître du jeu plus courtes sur les tours ordinaires ; une réponse mal formée du maître du jeu ne laisse plus la partie à moitié mise à jour ; le tableau de consommation détaille la taille de chaque partie de la demande.
+
 ## 0.158.37 — 2026-12-06
 - Corrections et améliorations : les parties prennent quatre fois moins de place dans le navigateur, pour que les longues parties y tiennent ; une copie locale dépassée ne remplace plus la sauvegarde en ligne.
 

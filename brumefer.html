@@ -302,7 +302,8 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 .nent.osub{padding-left:16px;font-size:.9em}
 .nent.oab{color:var(--muted);opacity:.6}.nent.oab b{font-weight:500}
 .oab-tag{font-size:var(--fs-xs);font-style:italic}
-.nent .ndel.orev{opacity:.9;font-size:.95rem}
+.nent .ndel.orev{opacity:.9;font-size:.95rem;right:26px}.nent.oab{padding-right:52px}
+.nent .ndel.oarm{opacity:1;color:var(--accent);font-size:var(--fs-xs);font-weight:600;white-space:nowrap}
 .nsec{margin-bottom:8px}.nsec summary{cursor:pointer;font-weight:600;font-size:var(--fs-ui);padding:3px 0}.nsec summary small{color:var(--muted);font-weight:400}
 .nsec .lede{font-size:var(--fs-sm);margin:2px 0 6px}
 .ncorr-f{display:flex;flex-direction:column;gap:6px}.ncorr-f textarea{width:100%;box-sizing:border-box;resize:vertical;font:inherit}.ncorr-f select{max-width:100%}.ncorr-f .btn{align-self:flex-end}
@@ -575,7 +576,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.40</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.41</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -991,6 +992,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.41","d":"2026-12-10","items":["Corrections et améliorations : une armure ou des armes déposées puis reprises reviennent bien sur la fiche, même si le maître du jeu oublie de les rendre, et la classe d'armure remonte ; une armure ôtée s'affiche sur la fiche avec un bouton pour la remettre ; un objectif abandonné peut désormais être supprimé."]},
 {"v":"0.158.40","d":"2026-12-09","items":["Corrections et améliorations : manifestations de l'occultiste (règle 5.2) complétées : Frappe occulte en combat, Enseignement des Premiers-Nés (un don d'origine), deux sorts rituels pour le Pacte du grimoire, Respiration aquatique une fois par repos long avec Présent des profondeurs."]},
 {"v":"0.158.39","d":"2026-12-09","items":["Corrections et améliorations : multiclassage possible dès le passage au niveau 2 ; manifestations de la règle 5.2 pour l'occultiste, avec leurs effets visibles sur la fiche, les sorts et les attaques ; avant un jet d'influence, les sorts utiles peuvent être lancés, l'emplacement étant dépensé quelle que soit l'issue du jet."]},
 {"v":"0.158.38","d":"2026-12-09","items":["Corrections et améliorations : demandes au maître du jeu plus courtes sur les tours ordinaires ; une réponse mal formée du maître du jeu ne laisse plus la partie à moitié mise à jour ; le tableau de consommation détaille la taille de chaque partie de la demande."]},
@@ -3711,7 +3713,7 @@ function slotClear(){ if(busy || notesBusy || persoBusy){ toastBusy(); return; }
   uiReset();
   setView("forge"); render(); slotsView(); window.scrollTo({top:0}); toast(`Partie ${SLOT} effacée : charge une sauvegarde ou forge un nouveau héros.`); }
 /* États d'interface propres à une partie : remis à zéro quand la partie change */
-function uiReset(){ ctl = null; liveText = ""; sel = []; opt = {...OPT0}; askMode = false; undoArmed = false; newArmed = false; castLvl = 0; notesDraft = ""; diversDraft = ""; regDraft = {b:"", lieu:"", note:""}; regEdit = ""; advMode = "normal"; lakeDocs._c = null; SHOPCMP = null; mapDrag = null; }
+function uiReset(){ ctl = null; liveText = ""; sel = []; opt = {...OPT0}; askMode = false; undoArmed = false; newArmed = false; objDelArmed = ""; castLvl = 0; notesDraft = ""; diversDraft = ""; regDraft = {b:"", lieu:"", note:""}; regEdit = ""; advMode = "normal"; lakeDocs._c = null; SHOPCMP = null; mapDrag = null; }
 function slotSwitch(n){ n = n>=1 && n<=NSLOTS ? Math.floor(n) : 1; if(n===SLOT) return; if(busy || notesBusy || persoBusy){ toastBusy(); return; }
   if(G) gsave(); persist(); slotSum();
   SLOT = n; try{ LS.set("brumefer.slot", String(n)); }catch(e){}
@@ -4003,6 +4005,7 @@ const MIGRATIONS = [
     (G.journal||[]).forEach(x=>{ if(x && typeof x.t==="string"){ if(x.t.includes("[[")) x.t = noSpk(x.t); if(x.t.includes('class="spk"')) x.t = x.t.replace(/<span class="spk" data-spk="[^"]*"><\/span>/g,""); } });
     (G.hist||[]).forEach(h=>{ if(h && typeof h.m==="string" && h.m.includes("[[")) h.m = noSpk(h.m); }); }],
   ["armes offertes", () => giftMig()],
+  ["armure ôtée", () => armOffMig()],
   ["équipement", () => refreshGear()],
   ["carnet, PNJ et atlas", () => { notesG(); pnjSync(); prisCarnetFuse(); pnjSync(); atlReorph(); atlSync(); }],
 ];
@@ -4484,6 +4487,48 @@ function armsMeta(m, said){ const k = String(m.armes||"").toLowerCase();
   const ns = norm(said||""), nn = norm(m._narr||"");
   if((DISARM_SAID.test(ns) || DISARM_NARR.test(nn)) && G.inv.some(isWeaponItem)) return armsDo("deposer", null, "(repéré dans le récit)");
   return false; }
+/* ===== Armure ôtée : la page note l'armure et le bouclier que le MJ retire (hors vente, don, destruction) et les rend
+   quand le récit les remet sans "ajouter" ; la CA suit l'inventaire */
+const isArmorItem = x => { const g = gearOf(x); return !!g && (g.k==="a" || g.k==="s"); };
+const ARMOFF_NO = /\b(vend|vends|vendu|echang|troqu|donn|offr|cede|brise|detrui|fond|perd)\w*/;
+const REARM_V = /\b(re-?equip|remet|remis|renfil|enfil|revet|rendoss|endoss)\w*/;
+function armorWord(it){ const g = gearOf(it); if(!g) return null; if(g.k==="s") return /\b(bouclier|ecu|targe)\b/;
+  const w = itemBase(it).split(" ")[0].replace(/[^a-z-]/g, ""); return new RegExp("\\b(armure|" + (w || "armure") + ")\\b"); }
+/* Le récit remet-il cet objet ? un verbe d'habillage suivi de son nom dans la même phrase, sans négation avant */
+function rearmTold(txt, it){ return toldBack(txt, armorWord(it), REARM_V); }
+/* Un verbe (V) suivi du mot (re) dans la même phrase du récit, sans négation avant le verbe */
+function toldBack(txt, re, V){ if(!re) return false;
+  return norm(String(txt||"").replace(/<[^>]+>/g, " ")).split(/[.!?;:\n]/).some(s=>{ const v = s.search(V); if(v<0) return false;
+    if(/\b(ne|n|pas|sans|impossible|plus)\b/.test(s.slice(0, v)) || /^\w*\s+(pas|plus)\b/.test(s.slice(v))) return false;
+    const r = s.slice(v).search(re); return r>=0 && r<90; }); }
+function armOffNote(items, said, narr){ if(!items.length || ARMOFF_NO.test(norm(said||"")) ) return;
+  G.armOff = (G.armOff||[]).concat(items.map(it=>({it, lieu:String(G.lieu||"lieu inconnu").slice(0,80), n:G.nAct||0}))); }
+function armOffSync(){ if(!G.armOff) return; const inv = G.inv.map(norm); G.armOff = G.armOff.filter(o=>{ const i = inv.indexOf(norm(o.it)); if(i>=0){ inv.splice(i,1); return false; } return true; }); if(!G.armOff.length) delete G.armOff; }
+function armOnFromNarr(narr){ armOffSync(); if(!G.armOff) return false; let back = false;
+  G.armOff.slice().forEach(o=>{ if(!rearmTold(narr, o.it)) return; G.inv.push(o.it); (G.invNew = G.invNew||[]).push(o.it); logJ("sys", `Obtenu : ${esc(o.it)} (remise selon le récit).`); back = true; });
+  if(back){ armOffSync(); refreshGear(); } return back; }
+/* Armes reprises dans le récit sans "armes":"reprendre" ni "ajouter" : dépôt rendu, armes retirées par le MJ rendues */
+const RETAKE_V = /\b(repren|repri|recuper|rend|remet|remis|ramass|recoi|recu)\w*/;
+const weaponWord = it => { const w = itemBase(it).split(" ")[0].replace(/[^a-z-]/g, ""); return new RegExp("\\b(armes|" + (w || "armes") + "s?)\\b"); };
+function armsBackFromNarr(narr){ if(!narr) return false; let back = false;
+  const d = (G.depot||[]).slice(-1)[0];
+  if(d && d.items.some(it=>toldBack(narr, weaponWord(it), RETAKE_V)) && armsDo("reprendre")){ logJ("sys", "(reprise repérée dans le récit)"); back = true; }
+  const rw = retiredWeapons().filter(it=>toldBack(narr, weaponWord(it), RETAKE_V));
+  rw.forEach(it=>{ const mx = String(it).match(/^(.*?)\s*[×x]\s*(\d+)$/), one = mx ? mx[1] : it; for(let i=0; i<(mx ? +mx[2] : 1); i++) G.inv.push(one); (G.invNew = G.invNew||[]).push(one); logJ("sys", `Obtenu : ${esc(it)} (reprise selon le récit).`); back = true; });
+  if(rw.length) refreshGear(); return back; }
+/* Parties anciennes : armure retirée par le MJ, jamais rendue, puis remise dans un récit suivant */
+function armOffMig(){ if(G.armOffV) return; G.armOffV = 1; const J = G.journal||[]; const off = []; let said = "";
+  J.forEach(e=>{ if(!e || typeof e.t!=="string") return; const t = unesc(e.t);
+    if(e.k==="joueur") said = t;
+    else if(e.k==="sys"){ const rt = t.match(/^Retiré : (.+)$/), ob = t.match(/^Obtenu : (.+)$/);
+      if(rt && isArmorItem(rt[1]) && !ARMOFF_NO.test(norm(said))) off.push({it:rt[1], on:false});
+      else if(ob){ const k = off.findIndex(o=>norm(ob[1]).startsWith(norm(o.it))); if(k>=0) off.splice(k,1); } }
+    else if(e.k==="mj") off.forEach(o=>{ if(!o.on && rearmTold(t, o.it)) o.on = true; }); });
+  const inv = G.inv.map(norm); let back = false;
+  off.forEach(o=>{ const i = inv.indexOf(norm(o.it)); if(i>=0){ inv.splice(i,1); return; }
+    if(o.on){ G.inv.push(o.it); logJ("sys", `Obtenu : ${esc(o.it)} (remise selon le récit, rendue à l'inventaire).`); back = true; }
+    else (G.armOff = G.armOff||[]).push({it:o.it, lieu:"lieu non noté", n:G.nAct||0}); });
+  if(back) refreshGear(); }
 /* ===== Alignement des actions du joueur ===== */
 const ALQ = `Classe aussi l'ACTION DU JOUEUR (écrite librement) : ajoute dans META "alignement_action", celui des 9 alignements (Loyal bon, Neutre bon, Chaotique bon, Loyal neutre, Neutre, Chaotique neutre, Loyal mauvais, Neutre mauvais, Chaotique mauvais) que traduit le mieux son intention et sa manière d'agir ; null si l'action n'a aucune portée morale ni d'attitude (se déplacer, observer, une question anodine).`;
 /* AL_SHOW : la grille montre le décompte dès la 3e action classée ; AL_MIN : changement d'alignement proposé à partir de la 21e */
@@ -5832,6 +5877,12 @@ function objClose(o, e, stamp, diff){ if(!o || o.e!=="actif") return 0; if(o.pri
 function objRevive(o){ if(!o || o.e!=="abandonne") return 0; const st = o.ab; let n = 0;
   objG().forEach(z=>{ if(z===o || (st && z.e==="abandonne" && z.ab===st)){ z.e = "actif"; delete z.ab; n++; } });
   lakeEvent(`Objectif repris : ${o.t}`); return n; }
+/* Supprimer pour de bon un objectif abandonné, avec ses sous-objectifs non accomplis (les accomplis restent : ils comptent pour le prestige) */
+let objDelArmed = "";
+function objRemove(o){ const O = objG(); if(!o || o.e!=="abandonne" || !O.includes(o)) return 0; const out = new Set([o]);
+  for(let grew = true; grew; ){ grew = false; O.forEach(c=>{ if(c && !out.has(c) && c.e!=="fait" && c.p && [...out].some(x=>nk(x.t)===nk(c.p))){ out.add(c); grew = true; } }); }
+  for(let i = O.length - 1; i >= 0; i--) if(out.has(O[i])) O.splice(i, 1);
+  return out.size; }
 function objAdd(x, mj){ const t0 = String(typeof x==="object"&&x ? (x.titre||x.t||"") : x||"").trim(); if(!t0) return 0;
   const cond = typeof x==="object"&&x ? String(x.fin||x.condition||x.cond||"").trim().slice(0,160) : "";
   const parts = objSplit(t0); if(parts.length>1){ const par0 = typeof x==="object"&&x ? x.parent : null; return parts.reduce((n,p)=>n+objAdd({titre:p, parent:par0, fin:cond}, mj), 0); }
@@ -6448,9 +6499,11 @@ function notesView(){ const N = notesG(), isNew = isNewNote;
   SEC.div = `<details class="nsec" open><summary>Divers <small>${DV.length}</small></summary>${DV.map(d=>`<div class="nent"><button type="button" class="ndel" data-g="ndel" data-v="d:${esc(d.id)}" title="Retirer cette note" aria-label="Retirer cette note">×</button>• ${esc(d.t)}${isNew("d:"+d.id)?` <span class="badge-new">nouveau</span>`:""}</div>`).join("")}<div class="ninfo ndiv"><input type="text" id="n-div" maxlength="400" aria-label="Note libre" placeholder="Une note libre…" value="${esc(diversDraft)}"><button type="button" class="btn sm" data-g="ndiv" title="Ajouter directement (sans le MJ)">Ajouter</button></div></details>`;
   const OA = objShown(), nAct = OA.filter(o=>o.e==="actif").length, oTop = OA.filter(o=>!o.p || !OA.some(z=>nk(z.t)===nk(o.p)));
   const oRow = (o, sub, dp)=>{ const ab = o.e==="abandonne";
-    const btn = ab ? `<button type="button" class="ndel orev" data-g="orev" data-v="${esc(o.t)}" title="Réactiver cet objectif" aria-label="Réactiver ${esc(o.t)}">↺</button>`
+    const arm = ab && objDelArmed===o.t;
+    const btn = ab ? (arm ? "" : `<button type="button" class="ndel orev" data-g="orev" data-v="${esc(o.t)}" title="Réactiver cet objectif" aria-label="Réactiver ${esc(o.t)}">↺</button>`)
+                   + `<button type="button" class="ndel odelx${arm?" oarm":""}" data-g="odelx" data-v="${esc(o.t)}" ${busy?"disabled":""} title="${arm?"Cliquer de nouveau pour supprimer définitivement":"Supprimer cet objectif"}" aria-label="${arm?"Confirmer la suppression de":"Supprimer"} ${esc(o.t)}">${arm?"Supprimer ?":"×"}</button>`
                    : `<button type="button" class="ndel" data-g="odel" data-v="${esc(o.t)}" title="Abandonner cet objectif" aria-label="Abandonner ${esc(o.t)}">×</button>`;
-    return `<div class="nent ${sub?"osub":"otop"} ${ab?"oab":""}"${dp>1?` style="padding-left:${16*dp}px"`:""} ${ab?`title="Abandonné : clique sur ↺ pour le reprendre"`:""}>${btn}${sub?"↳ ":"◆ "}${sub?esc(o.t):`<b>${esc(o.t)}</b>`}${o.cond?` <small class="ocond">— fin : ${esc(o.cond)}</small>`:""}${!ab&&isNew("o:"+nk(o.t))?` <span class="badge-new">nouveau</span>`:""}${ab?` <small class="oab-tag">abandonné</small>`:""}</div>`; };
+    return `<div class="nent ${sub?"osub":"otop"} ${ab?"oab":""}"${dp>1?` style="padding-left:${16*dp}px"`:""} ${ab?`title="Abandonné : ↺ pour le reprendre, × pour le supprimer"`:""}>${btn}${sub?"↳ ":"◆ "}${sub?esc(o.t):`<b>${esc(o.t)}</b>`}${o.cond?` <small class="ocond">— fin : ${esc(o.cond)}</small>`:""}${!ab&&isNew("o:"+nk(o.t))?` <span class="badge-new">nouveau</span>`:""}${ab?` <small class="oab-tag">abandonné</small>`:""}</div>`; };
   SEC.intr = `<details class="nsec" open><summary>Intrigue <small>${nAct}${OA.length>nAct?` · ${OA.length-nAct} abandonné(s)`:""}</small></summary>${oTop.length?oTop.map(o=>{ const kids = (q, dp, seen)=>OA.filter(c=>c.p && nk(c.p)===nk(q.t) && !seen.has(c)).map(c=>{ seen.add(c); return oRow(c, true, dp) + (dp < 4 ? kids(c, dp+1, seen) : ""); }).join(""); return oRow(o,false,0) + kids(o, 1, new Set([o])); }).join(""):`<p class="lede">Les objectifs en cours de la campagne s'afficheront ici.</p>`}</details>`;
   const pRow = ([k,p])=>k===empOubliKey() ? `<div class="nent nent-oubli" title="L'Oubli : ce nom t'échappe tant que la Brume te tient"><b>???</b> <small><i>Un visage familier… son nom t'échappe.</i></small></div>` : `<div class="nent"><button type="button" class="ndel" data-g="ndel" data-v="p:${esc(k)}" title="Retirer ${esc(p.nom)} du carnet" aria-label="Retirer ${esc(p.nom)}">×</button>${pnjMort(p) ? `<span class="pnj-mort" title="Mort">${gi("crane","Mort")}</span> ` : ""}<b>${esc(p.nom)}</b>${prisIcon(p.nom)}${p.rel?` <span class="rel ${relCat(p.rel)}">${esc(p.rel)}</span>`:""}${isNew("p:"+k)?` <span class="badge-new">nouveau</span>`:""}${(()=>{ let rb = ""; try{ rb = prisRepB(prisFind(p.nom)); }catch(e){} return rb ? `<small class="pris-repb">🌫️ Repris par la Brume sous le nom de « ${esc(rb)} »</small>` : ""; })()}${p.info||p.statut?`<small>${esc(p.info||"")}${p.statut?`${p.info?" · ":""}<i>${esc(p.statut)}</i>`:""}</small>`:""}</div>`;
   const PG = [["ko","Hostiles"],["warn","Méfiants et rivaux"],["","Neutres ou inconnus"],["ok","Alliés et amis"]];
@@ -6516,6 +6569,7 @@ function invView(){
   const gu = h._gear||{};
   sec("Armure", groups.armure, it => { const g = gearOf(it.n); const on = g && ((g.k==="a" && g.id===gu.armor) || (g.k==="s" && gu.shield) || g.k==="p");
     return line(it, g ? `<small>${on?"portée":(g.k==="a"||g.k==="s")?"non portée":""}</small>` : ""); });
+  (G.armOff||[]).forEach(o=>{ t += `<div class="kv inv-it inv-dep"><span><small>Ôtée — ${esc(o.lieu)} : ${esc(o.it)}</small></span><span class="inv-act"><button type="button" class="btn sm" data-g="armget" data-v="${esc(o.it)}" ${busy||G.combat?"disabled":""} title="Le MJ décide si tu peux la remettre ici">Remettre</button></span></div>`; });
   if(ac) t += `<div class="kv"><span><small>Classe d'armure${h.ca_detail?" · "+esc(h.ca_detail):""}</small></span><b>${curAC()}</b></div>`;
   const consoRow = it => { const c = consoOf(it.n); if(!c) return line(it);
     const why = G.combat ? "En combat, utilise le panneau de combat" : busy ? "" : c.meal && G.repas ? "Déjà rassasié : prochain repas utile après un repos" : G.pv>=G.pvmax ? "PV déjà au maximum" : "";
@@ -6637,6 +6691,7 @@ function heroBrief(short, invQ){
     `Ressources : ${Object.entries(G.res).map(([k,r])=>k+" "+r.val+"/"+r.max).join(", ")||"aucune"}.`,
     `Inventaire : ${invBrief(invQ)}. Bourse : ${moneyTxt(G.cu)}.`,
     (G.depot||[]).length ? `ARMES DÉPOSÉES (le héros ne les a PAS sur lui) : ${G.depot.map(d=>`${d.items.join(", ")} — ${d.lieu}`).join(" ; ")}.` : "",
+    (G.armOff||[]).length ? `ARMURE ÔTÉE (le héros ne la porte PAS ; s'il la remet, mets-la dans "ajouter" avec ce nom exact) : ${G.armOff.map(o=>`${o.it} — ${o.lieu}`).join(" ; ")}.` : "",
     !G.inv.some(isWeaponItem) ? `Le héros n'a aucune arme sur lui : il se bat à mains nues (${((G.hero.attaques||[]).find(a=>/mains nues/i.test(a.n))||{dmg:"1"}).dmg} contondant).` : "",
     domBrief(),
     (()=>{ try{ return compPastBrief(); }catch(e){ return ""; } })(),
@@ -8093,8 +8148,8 @@ function metaInventaire(m, ef, said){
   const one = x => Array.isArray(x) ? x : (x!=null && x!=="" ? [x] : []); ef.retirer = one(ef.retirer); ef.ajouter = one(ef.ajouter);
   if(ef.retirer.length || ef.ajouter.length){ G.invNew = []; G.invLost = []; }
   const gq = giveQty(said), gq0 = gq.map(g=>invCountBy(g.w)), wq0 = G.inv.filter(isWeaponItem);
-  let foodOut = false;
-  ef.retirer.forEach(x=>{ const r = removeItem(x); if(r){ logJ("sys","Retiré : "+esc(r)); if(/ration|viande|picotin|fourrage|avoine|foin|nourriture|provision/.test(norm(r))) foodOut = true; } });
+  let foodOut = false; const armOut = []; let wOut = false;
+  ef.retirer.forEach(x=>{ const r = removeItem(x); if(r){ logJ("sys","Retiré : "+esc(r)); if(isArmorItem(r)) armOut.push(r); if(isWeaponItem(r)) wOut = true; if(/ration|viande|picotin|fourrage|avoine|foin|nourriture|provision/.test(norm(r))) foodOut = true; } });
   /* Le héros a donné N objets, le MJ n'en a retiré qu'une partie : la page retire le reste */
   gq.forEach((g,i)=>{ const done = gq0[i] - invCountBy(g.w); if(done < 1) return; const want = Math.min(g.q, gq0[i]); if(done >= want) return;
     const nm = (G.inv.find(x=>itemBase(x).split(" ")[0]===g.w) || g.w), n = invTakeBy(g.w, want - done);
@@ -8106,6 +8161,8 @@ function metaInventaire(m, ef, said){
     if(encMode()!=="off"){ const e = encInfo(), w = kgOf(x); if(w > 0.2 && e.load + w > e.max){ logJ("sys", `Trop lourd : « ${esc(x)} » (${kgTxt(w)}) reste sur place ; tu portes déjà ${kgTxt(e.load)} et ne peux dépasser ${kgTxt(e.max)}. Allège-toi ou trouve une monture.`); return; } }
     const vq = vivresQ(x); addItem(x); logJ("sys", vq ? `Obtenu : ${esc(x)} (+${vq} ration${vq>1?"s":""}, stock : ${esc(G.inv.find(y=>/^\d+ rations?$/.test(y))||"")})` : "Obtenu : "+esc(x)); });
   armsMeta(m, said);
+  /* Armure ôtée plus tôt et remise dans ce récit sans "ajouter" : la page la rend ; celle ôtée à ce tour est notée */
+  try{ armOnFromNarr(m._narr); armOffNote(armOut, said, m._narr); if(!wOut && String(m.armes||"")==="") armsBackFromNarr(m._narr); }catch(e){ console.error(e); }
   /* Arme donnée ou confiée dans le récit sans "retirer" du MJ : la page la retire (sinon elle resterait utilisable en combat) */
   try{ const wq1 = G.inv.filter(isWeaponItem), gone = new Set(wq0.filter(x=>wq1.filter(y=>y===x).length < wq0.filter(y=>y===x).length).map(x=>itemBase(x).split(" ")[0]));
     giftWeapons({said, narr:m._narr, resume:m.resume}).filter(x=>!gone.has(itemBase(x).split(" ")[0])).forEach(x=>{ const r = removeItem(x); if(r) logJ("sys", `Arme laissée selon le récit : ${esc(r)}. Elle n'est plus dans ton inventaire.`); }); }catch(e){ console.error(e); }
@@ -10338,8 +10395,12 @@ document.addEventListener("click", e=>{
     case "ndiv": { const t = document.getElementById("n-div"), val = t ? t.value : diversDraft; if(!val.trim()){ t && t.focus(); return; } diversAdd(val); diversDraft = ""; saveRender(); const n = document.getElementById("n-div"); n && n.focus(); return; }
     case "undo": { if(!undoArmed){ undoArmed = true; grender(); setTimeout(()=>{ if(undoArmed){ undoArmed = false; if(G) grender(); } }, 4000); return; } undoArmed = false; undoLast(); return; }
     case "armsdep": { if(busy || G.combat) return; if(armsDo("deposer", G.lieu, "(à la main)")){ saveRender(); } return; }
+    case "armget": { if(busy || G.combat) return; const o = (G.armOff||[]).find(z=>z.it===v); if(o) mj(`Je remets mon armure (${o.it}, laissée : ${o.lieu}). Si la situation le permet, mets "${o.it}" dans effets.ajouter ; sinon, raconte pourquoi c'est impossible pour l'instant.`, `Je remets ${o.it}.`); return; }
     case "armsget": { if(busy || G.combat) return; const d = (G.depot||[]).slice(-1)[0]; if(d) mj(`Je récupère mes armes déposées (${d.lieu}). Si la situation le permet, mets "armes":"reprendre" dans META ; sinon, raconte pourquoi c'est impossible pour l'instant.`, `Je récupère mes armes (${d.items.join(", ")}).`); return; }
     case "orev": { const o = objG().find(z=>z.e==="abandonne" && z.t===v) || objG().find(z=>z.e==="abandonne" && nk(z.t)===nk(v)); if(o){ objRevive(o); logJ("sys", `Objectif réactivé : ${esc(o.t)}`); saveRender(); } return; }
+    case "odelx": { if(busy) return; const o = objG().find(z=>z.e==="abandonne" && z.t===v) || objG().find(z=>z.e==="abandonne" && nk(z.t)===nk(v)); if(!o) return;
+      if(objDelArmed!==o.t){ objDelArmed = o.t; grender(); setTimeout(()=>{ if(objDelArmed===o.t){ objDelArmed = ""; if(G) grender(); } }, 4000); return; }
+      objDelArmed = ""; const n = objRemove(o); if(n){ logJ("sys", `Objectif supprimé : ${esc(o.t)}${n>1?` (et ${n-1} sous-objectif${n>2?"s":""})`:""}`); saveRender(); } return; }
     case "odel": { const o = objG().find(z=>z.e==="actif" && z.t===v) || objFind(v); if(o){ objClose(o, "abandonne"); logJ("sys", `Objectif abandonné : ${esc(o.t)}`); saveRender(); } return; }
     case "fdel": { const i = +v; if(G.faits && G.faits[i]!=null){ logJ("sys", `Fait retiré : ${esc(G.faits[i])}`); G.faits.splice(i,1); saveRender(); } return; }
     case "notesinfo": { const t = document.getElementById("notes-info"); notesDraft = t ? t.value : notesDraft; if(!notesDraft.trim()){ t && t.focus(); return; } const cs = document.getElementById("n-corr-cat"); if(cs) corrCat = cs.value; refreshNotes((corrCat==="Tout le carnet" ? "" : `Catégorie à corriger : ${corrCat}. `) + notesDraft); return; }

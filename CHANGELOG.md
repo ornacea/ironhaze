@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.41 — 2026-12-10
+- Corrections et améliorations : une armure ou des armes déposées puis reprises reviennent bien sur la fiche, même si le maître du jeu oublie de les rendre, et la classe d'armure remonte ; une armure ôtée s'affiche sur la fiche avec un bouton pour la remettre ; un objectif abandonné peut désormais être supprimé.
+
 ## 0.158.40 — 2026-12-09
 - Corrections et améliorations : manifestations de l'occultiste (règle 5.2) complétées : Frappe occulte en combat, Enseignement des Premiers-Nés (un don d'origine), deux sorts rituels pour le Pacte du grimoire, Respiration aquatique une fois par repos long avec Présent des profondeurs.
 

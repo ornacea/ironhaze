@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.45 — 2026-12-11
+- Corrections et améliorations : le compagnon animal progresse avec le niveau du héros.
+
 ## 0.158.44 — 2026-12-11
 - Corrections et améliorations : les titres de campagne déjà mérités sont attribués dès le chargement d'une partie, sans attendre l'action suivante.
 

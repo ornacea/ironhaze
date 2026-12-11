@@ -576,7 +576,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.44</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.45</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -992,6 +992,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.45","d":"2026-12-11","items":["Corrections et améliorations : le compagnon animal progresse avec le niveau du héros."]},
 {"v":"0.158.44","d":"2026-12-11","items":["Corrections et améliorations : les titres de campagne déjà mérités sont attribués dès le chargement d'une partie, sans attendre l'action suivante."]},
 {"v":"0.158.43","d":"2026-12-11","items":["Corrections et améliorations : deux titres de campagne sont désormais attribués d'office quand leur exploit est accompli, même si le MJ l'a oublié avant la fin de l'acte ; le critère de l'un d'eux est élargi."]},
 {"v":"0.158.42","d":"2026-12-11","items":["Corrections et améliorations : une incohérence du scénario remise en ordre pour le maître du jeu."]},
@@ -1707,7 +1708,7 @@ function magicItems(){ const out = [], plus = G.niveau>=11 ? [1,2,3] : G.niveau>
   ["cuir-cl","chemise","demi-plaque","cotte","harnois"].forEach(id=>{ const b = shopItem("a:"+id); if(b){ out.push(Object.assign({}, b, {id:"m:a:"+id, n:b.n+" +1", cu:b.cu + 4000*CU_PO})); if(G.niveau>=11) out.push(Object.assign({}, b, {id:"m:a:"+id+":2", n:b.n+" +2", cu:b.cu + 40000*CU_PO})); } });
   const sb = shopItem("g:bouclier"); if(sb){ out.push(Object.assign({}, sb, {id:"m:s", n:"Bouclier +1", cu:sb.cu + 400*CU_PO})); if(G.niveau>=11) out.push(Object.assign({}, sb, {id:"m:s:2", n:"Bouclier +2", cu:sb.cu + 4000*CU_PO})); }
   return out; }
-function buyHorse(){ const s = beastStats("Cheval de selle"); if(G.compagnon) compGone(G.compagnon, "a cédé la place à un cheval"); G.compagnon = {esp:"Cheval de selle", nom:"Cheval de selle", ca:s.ca, pv:s.pv, pvmax:s.pv, att:s.att, deg:s.deg, type:s.type, dress:1, train:true, fat:0, mange:G.clock};
+function buyHorse(){ const s = beastStats("Cheval de selle"); if(G.compagnon) compGone(G.compagnon, "a cédé la place à un cheval"); G.compagnon = {esp:"Cheval de selle", nom:"Cheval de selle", ca:s.ca, pv:s.pv, pvmax:s.pv, att:s.att, deg:s.deg, type:s.type, dress:1, train:true, fat:0, mange:G.clock}; compSync();
   logJ("sys", `🐎 Ce cheval de selle, déjà débourré, devient ta monture : donne-lui un nom et monte en selle depuis le panneau de droite.`); }
 const WEALTH = {barbare:[2,10],barde:[5,10],clerc:[5,10],druide:[2,10],guerrier:[5,10],moine:[5,1],paladin:[5,10],rodeur:[5,10],roublard:[4,10],ensorceleur:[3,10],occultiste:[4,10],magicien:[4,10]};
 
@@ -3978,6 +3979,7 @@ function refreshGear(){ if(!G || !G.hero || !G.build) return; try{ const h = her
   { const ea = (h.sorts && h.sorts.emplArc) || {}; for(const k in ns){ if(ea[k]) ns[k].arc = 1; else delete ns[k].arc; } }
   { const ep = (h.sorts && h.sorts.emplPacte) || {}; for(const k in ns){ const pm = ep[k]||0, o = G.slots && G.slots[k]; ns[k].pmax = pm; ns[k].p = Math.min(pm, ns[k].val, o && o.p!=null ? o.p + Math.max(0, pm-(o.pmax||0)) : pm); } }
   G.slots = ns; G.hero = h;
+  try{ compSync(); }catch(e){ console.error(e); }
 }
 /* Recalages faits à chaque chargement, dans l'ordre. Chacun est idempotent ; une étape qui échoue est signalée
    dans la console sans empêcher les suivantes (dans une étape, une erreur arrête la suite de cette étape seulement). */
@@ -4001,6 +4003,7 @@ const MIGRATIONS = [
   ["joueur, domaines et pris", () => { fixJoueur(); try{ doms().forEach(d=>domNivSync(d)); }catch(e){ console.error(e); } prisG(); prisObjSync(); }],
   ["objectifs", () => { objDedup(); objPurgeVague(); }],
   ["anciens compagnons", () => compPastMig()],
+  ["progression du compagnon", () => compSync()],
   ["activités", () => { actMig(); partSync(); }],
   ["mémoire", () => { if(G.mem && G.mem.p && G.mem.p.length) memFixAll(); }],
   ["notes", () => { if(G.notes) neufPrune(G.notes); }],
@@ -8477,7 +8480,7 @@ function rencDock(){ const R = G.rencontre, O = rencOpts(R), pl = R.n>1, rec = r
   const btn = (k, o) => !o ? "" : `<button type="button" class="btn sm renc-b" data-g="renc" data-v="${k}" ${o.ok?"":"disabled"} title="${esc((o.ok ? (o.auto ? "Sans jet de dé" : `${o.label} ${sg(o.b)} contre DD ${o.dd}${o.adv?", avec avantage":""}`) : o.why||""))}">${o.lbl}<small>${o.ok ? (o.auto || !o.label ? esc(o.sub||"") : `${esc(o.label)} ${sg(o.b)} · DD ${o.dd}${o.adv?" · avantage":""}`) : esc(o.why||"")}</small></button>`;
   return `<div class="renc"><p class="renc-h"><b>${gi("patte")} ${esc(rUc(rencName(R,"indef")))}</b> · attitude : ${ATT_N[R.att]} · ${R.dist} m · ${R.vu ? (pl?"vues":"vue")+" à temps" : (pl?"surgies":"surgie")+" à l'improviste"}</p><p class="lede">${ATT_TXT[R.att][pl?1:0]}.</p><div class="renc-opts">${["combat","fuir","ignorer","effrayer","apprivoiser","nourrir"].map(k=>btn(k, O[k])).join("")}</div></div>`
    + `<div class="field"><label for="g-act">Ou autre chose ?</label><textarea id="g-act" placeholder="Ex. : « Je grimpe à un arbre et j'attends qu'elle s'en aille. »"></textarea></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn primary" data-g="send">Agir</button></div>`; }
-function tameBeast(R){ const s = beastStats(R.nom); if(G.compagnon) compGone(G.compagnon, "a cédé la place à une autre bête"); G.compagnon = {esp:R.nom, nom:R.nom, ca:s.ca, pv:s.pv, pvmax:s.pv, att:s.att, deg:s.deg, type:s.type, dress:0, train:true}; }
+function tameBeast(R){ const s = beastStats(R.nom); if(G.compagnon) compGone(G.compagnon, "a cédé la place à une autre bête"); G.compagnon = {esp:R.nom, nom:R.nom, ca:s.ca, pv:s.pv, pvmax:s.pv, att:s.att, deg:s.deg, type:s.type, dress:0, train:true}; compSync(); }
 function rencAct(k){
   const R = G.rencontre; if(!R || busy || G.combat) return; const O = rencOpts(R)[k]; if(!O || !O.ok) return;
   const pl = R.n>1, who = rencName(R,"indef"), la = pl ? "les bêtes" : "la bête", xp = (beastStats(R.nom)||{xp:25}).xp * R.n, desc = `${who}, ${ATT_N[R.att]}`;
@@ -8579,8 +8582,36 @@ function compTalAdv(e, o){ if(!compFight()) return ""; const t = compTal(), c = 
   if(t.k==="pack" && o.melee && c.compTgt===e.id && active(e)) return nm+" harcèle la cible";
   if(t.k==="grab" && c.compGrab===e.id && active(e)) return "cible entravée par "+nm;
   return ""; }
+/* Règle maison (HOUSE_RULES, « Compagnon animal ») : le compagnon progresse avec le héros.
+   Rôdeur : compagnon primitif du Maître des bêtes, selon ses niveaux de Rôdeur. Autres classes : progression réduite, selon le niveau du héros. */
+const COMP_CIEL = ["Chouette géante","Aigle géant"], COMP_MER = ["Crapaud géant","Grenouille géante"];
+const COMP_HEAL_RE = /^(soins|soins de groupe|mot de guérison|mot de guérison de groupe|guérison|guérison de groupe|prière de guérison|régénération|vague de soins)$/i;
+function compCat(esp){ return COMP_CIEL.includes(esp) ? "ciel" : COMP_MER.includes(esp) ? "mer" : "terre"; }
+function compDmgAdd(expr, n){ const m = String(expr).replace(/\s+/g,"").replace(/−/g,"-").match(/^(\d*d\d+)([+-]\d+)?$/); if(!m) return n ? expr + sg(n) : String(expr); const k = +(m[2]||0) + n; return m[1] + (k ? (k>0 ? "+"+k : String(k)) : ""); }
+function heroAtkBest(){ const h = G.hero || {}, a = (h.attaques||[]).map(x=>+x.hit).filter(x=>!isNaN(x)); if(a.length) return Math.max(...a); const m = h.mods||{}; return (h.maitrise||2) + Math.max(m.for||0, m.dex||0); }
+function compProg(p){ const s = p && beastStats(p.esp); if(!s || !G || !G.hero) return null;
+  const wis = (G.hero.mods||{}).sag||0, pb = G.hero.maitrise||2, ciel = compCat(p.esp)==="ciel", rl = gclv("rodeur");
+  if(rl>0) return {r:1, lv:rl, cat:compCat(p.esp), pvmax: ciel ? 4+4*rl : 5+5*rl, dv:rl+"d8", ca:13+wis, att:pb+wis, deg:(ciel ? "1d6" : "1d8") + "+" + (2+wis), type:s.type, pb, n: rl>=11 ? 2 : 1};
+  const L = G.niveau||1;
+  /* jamais moins de PV que la bête sauvage : une bête robuste apprivoisée tôt ne s'affaiblit pas */
+  return {r:0, lv:L, cat:compCat(p.esp), pvmax: Math.max(s.pv, ciel ? 4+2*L : 5+3*L), dv:L+"d6", ca:s.ca+wis, att:heroAtkBest(), deg:compDmgAdd(s.deg, 2+wis), type:s.type, pb:Math.ceil(pb/2), n: L>=11 ? 2 : 1}; }
+/* idempotent : rejoué au chargement, à chaque montée de niveau et à l'apprivoisement */
+function compSync(){ const p = G && G.compagnon, q = compProg(p); if(!q) return;
+  const d = q.pvmax - (p.pvmax||0); p.pvmax = q.pvmax; p.pv = p.pv>0 ? Math.max(1, Math.min(p.pvmax, p.pv + Math.max(0, d))) : 0;
+  p.ca = q.ca; p.att = q.att; p.deg = q.deg; p.type = q.type; p.prog = {r:q.r, lv:q.lv, cat:q.cat, dv:q.dv, pb:q.pb, n:q.n}; }
+function compHealer(){ const h = G.hero || {};
+  if((h.competences||[]).some(c=>c.nom==="Médecine" && c.maitrise)) return true;
+  if((h.capacites||[]).some(c=>/imposition des mains/i.test(c.nom||""))) return true;
+  const sp = h.sorts || {}; return Object.keys(sp).some(k=>Array.isArray(sp[k]) && sp[k].some(n=>typeof n==="string" && COMP_HEAL_RE.test(n.trim()))); }
+/* fin de combat, compagnon à 0 PV : le Rôdeur le ramène avec un emplacement de sort, un soigneur le ranime à la moitié de ses PV ; sinon il meurt */
+function compFallen(){ const p = G.compagnon; if(!p || p.pv>0) return;
+  if(p.prog && p.prog.r){ const k = Object.keys(G.slots||{}).map(Number).sort((a,b)=>a-b).find(k=>G.slots[k].val>0);
+    if(k && useSlot(k)){ p.pv = p.pvmax; logJ("sys", `🐾 Tu dépenses un emplacement de sort de niveau ${k} : ${esc(p.nom)} se relève avec tous ses PV (${p.pvmax}).`); return; } }
+  if(compHealer()){ p.pv = Math.max(1, Math.floor(p.pvmax/2)); logJ("sys", `🐾 Tu soignes ${esc(p.nom)} : il se relève avec ${p.pv}/${p.pvmax} PV.`); return; }
+  compGone(p, "a succombé à ses blessures"); G.compagnon = null; logJ("sys", `🐾 ${esc(p.nom)} a succombé à ses blessures : personne n'a su le soigner à temps.`); }
 function compFight(){ const p = G.compagnon; return !!(G.combat && p && p.pv>0 && (p.dress||0)>=1 && compAble()); }
-function compAttack(){ if(!compFight()) return; const p = G.compagnon, al = G.combat.ennemis.filter(e=>active(e)); if(!al.length) return;
+function compAttack(){ const n = (G.compagnon && G.compagnon.prog && G.compagnon.prog.n) || 1; for(let i=0; i<n; i++) compAttack1(); }
+function compAttack1(){ if(!compFight()) return; const p = G.compagnon, al = G.combat.ennemis.filter(e=>active(e)); if(!al.length) return;
   const e = sel.map(id=>al.find(x=>x.id===id)).filter(Boolean)[0] || al[0], c = G.combat, T = compTal(), first = !c.compN; c.compN = (c.compN||0) + 1; c.compTgt = e.id; delete c.compGrab;
   const a1 = 1+rand(20), a2 = first && T.k==="first" && T.adv ? 1+rand(20) : null, r = a2==null ? a1 : Math.max(a1, a2), tot = r + p.att - compMalus(), crit = r===20, hit = crit || (r!==1 && tot>=e.ca);
   let t = `${esc(p.nom)} attaque ${esc(e.nom)}${first && T.k==="first" ? ` (${esc(T.n)})` : ""} : d20 (${a2==null ? r : a1+" / "+a2+", avantage"}) ${sg(p.att - compMalus())}${compMalus()?" (faim, fatigue)":""} = <b>${tot}</b> contre CA ${e.ca} → <b>${crit?"critique !":hit?"touché":"raté"}</b>`;
@@ -8619,7 +8650,7 @@ function compTrain(){ const p = G.compagnon; if(!p || !p.train || (p.dress||0)>=
 function compView(){ const p = G.compagnon; if(!p) return "";
   const ok = !G.combat && !busy && G.statut==="ok" && !G.test, L = p.dress||0, dd = 11 + 2*L;
   let t = `<h4>Compagnon animal</h4><div class="kv"><span>${gi("patte")} <b>${esc(p.nom)}</b>${p.nom!==p.esp ? ` <small>${esc(p.esp.toLowerCase())}</small>` : ""}</span><b>${p.pv}/${p.pvmax} PV</b></div>`;
-  t += `<div class="kv"><span><small>CA ${p.ca} · attaque ${sg(p.att - compMalus())}, ${esc(p.deg)} ${esc(p.type)} · ${({h:"herbivore",c:"carnivore",o:"omnivore"})[compDiet(p)]}</small></span></div>`;
+  t += `<div class="kv"><span><small>CA ${p.ca} · attaque ${sg(p.att - compMalus())}${p.prog && p.prog.n>1 ? " ×2" : ""}, ${esc(p.deg)} ${esc(p.type)}${p.prog ? ` · ${p.prog.dv} · maîtrise +${p.prog.pb} · bête ${({terre:"de la terre",mer:"de la mer",ciel:"du ciel"})[p.prog.cat]}` : ""} · ${({h:"herbivore",c:"carnivore",o:"omnivore"})[compDiet(p)]}</small></span></div>`;
   { const st = compState(p), fk = foodFor(p), canFeed = ok && fk>=0 && st.h>=6;
     t += `<div class="kv"><span><small>Faim : <b class="${st.faim?"sp-no":""}">${["nourri","a faim (−2 à l'attaque, pas de dressage)","affamé (ne combat plus, ne porte plus)"][st.faim]}</b>${G.clock!=null?` · dernier repas il y a ${durTxt(st.h*60)}`:""}${st.h>=60?" · il partira bientôt":""}</small></span><button type="button" class="btn sm" data-g="compfeed" ${canFeed?"":"disabled"} title="${fk<0 ? (compDiet(p)==="h" ? "Il lui faut du picotin ou une ration" : compDiet(p)==="c" ? "Il lui faut de la viande séchée ou une ration" : "Il lui faut de la viande séchée, du picotin ou une ration") : st.h<6 ? "Il a mangé il y a peu" : "Lui donner : "+esc(G.inv[fk])}">Nourrir</button></div>`;
     t += `<div class="kv"><span><small>Fatigue : <b class="${st.fat?"sp-no":""}">${["reposé","fatigué (−2 à l'attaque)","épuisé (ne combat plus"+(isHorse(p)?", ne porte plus":"")+")"][st.fat]}</b> (${Math.round(p.fat||0)}/10)</small></span></div>`;
@@ -8704,7 +8735,7 @@ function aoeTargets(name, zone){ const z = zone || AOE[name]; const al = G.comba
   const c = targets(1)[0]; if(!c) return []; const d0 = foeD(c);
   return [c, ...al.filter(e=>e!==c && Math.abs(foeD(e)-d0) <= z[1])]; }
 function aoeTxt(name, tg, zone){ const z = zone || AOE[name]; if(!z) return ""; return ` [zone : ${z[2]}${z[0]==="pt"?" autour de "+(tg[0]?esc(tg[0].nom):"la cible"):""} ; ${tg.length} ennemi${tg.length>1?"s":""} pris${tg.length>1?"":""} dedans]`; }
-function clearCombatBuffs(){ try{ const et = etatsFinCombat(); if(et) logJ("sys", et.trim()); }catch(e){ console.error(e); } try{ if((G.buffs && G.buffs.rage) || (G.emp && G.emp.rage)) empRageFin(); }catch(e){ console.error(e); } if(G.compagnon && G.compagnon.pv<=0) G.compagnon.pv = 1; try{ allyAfter(); }catch(e){} ["temer","rage","beni","foi","esquive","faveur","marque","malef","sacree","armeSpi","gardiens","hate","cache","radieuse","ecorce","armeMag","embrase","innee","nimbe","enfers","paume"].forEach(k=>delete G.buffs[k]); if(G.conc && (G.conc.buff[0]==="@" || !G.buffs[G.conc.buff])) G.conc = null; opt = {...OPT0}; sel = []; }
+function clearCombatBuffs(){ try{ const et = etatsFinCombat(); if(et) logJ("sys", et.trim()); }catch(e){ console.error(e); } try{ if((G.buffs && G.buffs.rage) || (G.emp && G.emp.rage)) empRageFin(); }catch(e){ console.error(e); } try{ compFallen(); }catch(e){ console.error(e); } try{ allyAfter(); }catch(e){} ["temer","rage","beni","foi","esquive","faveur","marque","malef","sacree","armeSpi","gardiens","hate","cache","radieuse","ecorce","armeMag","embrase","innee","nimbe","enfers","paume"].forEach(k=>delete G.buffs[k]); if(G.conc && (G.conc.buff[0]==="@" || !G.buffs[G.conc.buff])) G.conc = null; opt = {...OPT0}; sel = []; }
 const BEST_MAP = (()=>{ const o = {}; BESTIAIRE.split("\n")[1].split(/\s*;\s*/).forEach(x=>{ const m = x.trim().replace(/\.$/,"").match(/^(.*?) CA (\d+) PV (\d+) att ([+-]\d+) (\S+) (\S+) init ([+-]\d+) sauv ([+-]\d+) XP (\d+)(?: (.*))?$/);
   if(m) o[nk(m[1].split(",")[0])] = Object.assign({ca:+m[2], pv:+m[3], att:+m[4], deg:m[5], type:m[6], init:+m[7], sauv:+m[8], xp:+m[9]}, dmgTags(m[10])); }); [["jaguar","panthere"],["panthere des neiges","panthere"],["boa","serpent constricteur"],["mamba vert","serpent venimeux geant"],["crotale diamantin","serpent venimeux geant"],["vipere","serpent venimeux geant"],["corvin","corvin haste"],["sevrane","sevrane l ourdisseuse"],["mere brume","mere brume affaiblie"],["snik","snik"],["grondin","ogre"]].forEach(([a,b])=>{ if(o[b]) o[a] = o[b]; });
   NOTABLES.forEach(r=>{ const c = r[10], x = {ca:r[5], pv:r[6], att:c[0], deg:c[1], type:c[2], init:c[3], sauv:c[4], xp:c[5], portee:c[6], not:1}, k = notK(r); o[k] = x; r[11].filter(a=>k.split(" ").includes(nk(a))).forEach(a=>{ if(!o[nk(a)]) o[nk(a)] = x; }); }); return o; })();

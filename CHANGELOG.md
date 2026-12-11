@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.42 — 2026-12-11
+- Corrections et améliorations : une incohérence du scénario remise en ordre pour le maître du jeu.
+
 ## 0.158.41 — 2026-12-10
 - Corrections et améliorations : une armure ou des armes déposées puis reprises reviennent bien sur la fiche, même si le maître du jeu oublie de les rendre, et la classe d'armure remonte ; une armure ôtée s'affiche sur la fiche avec un bouton pour la remettre ; un objectif abandonné peut désormais être supprimé.
 

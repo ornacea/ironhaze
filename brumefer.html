@@ -576,7 +576,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.43</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.44</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -992,6 +992,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.44","d":"2026-12-11","items":["Corrections et améliorations : les titres de campagne déjà mérités sont attribués dès le chargement d'une partie, sans attendre l'action suivante."]},
 {"v":"0.158.43","d":"2026-12-11","items":["Corrections et améliorations : deux titres de campagne sont désormais attribués d'office quand leur exploit est accompli, même si le MJ l'a oublié avant la fin de l'acte ; le critère de l'un d'eux est élargi."]},
 {"v":"0.158.42","d":"2026-12-11","items":["Corrections et améliorations : une incohérence du scénario remise en ordre pour le maître du jeu."]},
 {"v":"0.158.41","d":"2026-12-10","items":["Corrections et améliorations : une armure ou des armes déposées puis reprises reviennent bien sur la fiche, même si le maître du jeu oublie de les rendre, et la classe d'armure remonte ; une armure ôtée s'affiche sur la fiche avec un bouton pour la remettre ; un objectif abandonné peut désormais être supprimé."]},
@@ -4010,6 +4011,8 @@ const MIGRATIONS = [
   ["armure ôtée", () => armOffMig()],
   ["équipement", () => refreshGear()],
   ["carnet, PNJ et atlas", () => { notesG(); pnjSync(); prisCarnetFuse(); pnjSync(); atlReorph(); atlSync(); }],
+  /* titres que la page confère seule (carnet, datalake) : vérifiés dès le chargement, sans attendre le prochain tour du MJ */
+  ["titres de campagne", () => { if(G.hero) tcCheck(); }],
 ];
 function migrate(){ if(!G) return; migrate0(); migV();
   for(const [nom, f] of MIGRATIONS){ try{ f(); }catch(e){ console.error("Migration « " + nom + " » :", e); } } }

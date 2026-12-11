@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.43 — 2026-12-11
+- Corrections et améliorations : deux titres de campagne sont désormais attribués d'office quand leur exploit est accompli, même si le MJ l'a oublié avant la fin de l'acte ; le critère de l'un d'eux est élargi.
+
 ## 0.158.42 — 2026-12-11
 - Corrections et améliorations : une incohérence du scénario remise en ordre pour le maître du jeu.
 

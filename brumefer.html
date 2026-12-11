@@ -576,7 +576,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.45</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.46</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -992,6 +992,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.46","d":"2026-12-11","items":["Corrections et améliorations : les aliments du sac sont convertis en rations, toujours rangées dans les consommables."]},
 {"v":"0.158.45","d":"2026-12-11","items":["Corrections et améliorations : le compagnon animal progresse avec le niveau du héros."]},
 {"v":"0.158.44","d":"2026-12-11","items":["Corrections et améliorations : les titres de campagne déjà mérités sont attribués dès le chargement d'une partie, sans attendre l'action suivante."]},
 {"v":"0.158.43","d":"2026-12-11","items":["Corrections et améliorations : deux titres de campagne sont désormais attribués d'office quand leur exploit est accompli, même si le MJ l'a oublié avant la fin de l'acte ; le critère de l'un d'eux est élargi."]},
@@ -4012,6 +4013,7 @@ const MIGRATIONS = [
     (G.hist||[]).forEach(h=>{ if(h && typeof h.m==="string" && h.m.includes("[[")) h.m = noSpk(h.m); }); }],
   ["armes offertes", () => giftMig()],
   ["armure ôtée", () => armOffMig()],
+  ["aliments en rations", () => vivresFuse()],
   ["équipement", () => refreshGear()],
   ["carnet, PNJ et atlas", () => { notesG(); pnjSync(); prisCarnetFuse(); pnjSync(); atlReorph(); atlSync(); }],
   /* titres que la page confère seule (carnet, datalake) : vérifiés dès le chargement, sans attendre le prochain tour du MJ */
@@ -4288,18 +4290,32 @@ function gainXP(n, suf){
   if(G.niveau<MAXLVL && G.xp>=XP_LVL[G.niveau] && !G.lvlPending){ G.lvlPending = true; logJ("sys",`Tu as assez d'expérience pour passer au niveau ${G.niveau+1}. Utilise « Monter de niveau » en haut de l'écran.`);
     try{ if(!G.mcHint && mcOpen() && mcChoices().some(x=>x.ok)){ G.mcHint = true; logJ("sys","Tes caractéristiques permettent désormais le <b>multiclassage</b> : tu pourras le choisir à ce passage de niveau ou à un suivant."); } }catch(e){} }
 }
-/* Vivres reçus (rations, vivres, provisions) : ils grossissent la pile « N rations » au lieu d'ajouter une ligne */
+/* Vivres reçus (rations, vivres, provisions, et tout aliment : pain, fromage, lard…) : ils grossissent la pile « N rations » au lieu d'ajouter une ligne.
+   Restent à part : nourriture du compagnon (viande séchée, picotin, fourrage), poisons, potions, graines et objets de quête ou magiques. */
+const FOOD_RE = /\b(pains?|miches?|quignons?|galettes?|biscuits?|brioches?|fromages?|lard|jambons?|saucissons?|saucisses?|terrines?|pates?|tourtes?|tartes?|gateaux?|beignets?|pommes?|poires?|fruits?|figues?|dattes?|raisins?|noix|noisettes?|amandes?|baies|harengs?|poissons? (?:seche|fume|sale)s?|morue|bouillie|gruau|ragouts?|soupes?|repas|casse-croute|en-cas|nourriture|victuailles|denrees?|(?:oeufs?|œufs?) durs?|miel|poulet|volailles?|roti|lentilles|feves|oignons?|navets?|carottes?|vivres|provisions?)\b/;
+const FOOD_NOT = /\b(poisons?|empoisonn\w*|potions?|fioles?|flacons?|philtres?|elixirs?|graines?|pin|cire|savon|sel|suif|plomb|glaise|maudit\w*|magiques?|enchant\w*|beni\w*|sacre\w*|figurines?|moules?|viandes?|picotin|fourrage|avoine|foin|sacs? de|bourses?|coffre\w*|caisses?)\b/;
+function isFood(n){ return /\b(rations?|vivres|provisions?)\b/.test(n) || (FOOD_RE.test(n) && !FOOD_NOT.test(n)); }
 function vivresQ(x){ const s = String(x||"").trim(), n = norm(s).replace(/[’`]/g,"'");
-  if(!/\b(rations?|vivres|provisions?)\b/.test(n) || packOf(s)) return 0;
+  if(!isFood(n) || packOf(s)) return 0;
   const W = "(\\d+|" + Object.keys(QTY_W).join("|") + ")", v = w => /^\d+$/.test(w) ? +w : QTY_W[w];
   const m = n.match(new RegExp("^" + W + "\\s")) || n.match(/[×x]\s*(\d+)\s*$/) || n.match(new RegExp("\\b" + W + "\\s*(?:jours?|repas)\\b"));
   return Math.max(1, Math.min(99, m ? v(m[1]) || 1 : 1)); }
-function addVivres(it){ const q = vivresQ(it); if(!q) return 0;
-  const ks = G.inv.map((x,k)=>vivresQ(x) ? k : -1).filter(k=>k>=0), tot = q + ks.reduce((a,k)=>a + vivresQ(G.inv[k]), 0), nm = qtyStr(tot, "rations");
-  const old = ks.map(k=>String(G.inv[k]).trim());
-  if(ks.length){ G.inv[ks[0]] = nm; ks.slice(1).reverse().forEach(k=>G.inv.splice(k,1)); } else G.inv.push(nm);
+/* Fond tous les aliments de l'inventaire (sac compris) en une pile « N rations » ; rend le nom de la pile */
+function vivresFuse(){ if(!G || !Array.isArray(G.inv)) return "";
+  const ks = G.inv.map((x,k)=>vivresQ(x) ? k : -1).filter(k=>k>=0); if(!ks.length) return "";
+  const old = ks.map(k=>String(G.inv[k]).trim()), nm = qtyStr(old.reduce((a,x)=>a + vivresQ(x), 0), "rations");
+  if(ks.length===1 && old[0]===nm) return nm;
+  G.inv[ks[0]] = nm; ks.slice(1).reverse().forEach(k=>G.inv.splice(k,1));
   if(G.sac && G.sac.some(y=>old.includes(String(y).trim()))) G.sac = G.sac.filter(y=>!old.includes(String(y).trim())).concat(nm);   /* la pile reste au sac */
-  G.invNew = (G.invNew||[]).filter(y=>!old.includes(y)).concat(nm); refreshGear(); return q; }
+  G.invNew = (G.invNew||[]).filter(y=>!old.includes(y)); return nm; }
+function addVivres(it){ const q = vivresQ(it); if(!q) return 0;
+  G.inv.push(String(it).trim()); const nm = vivresFuse(); G.invNew = (G.invNew||[]).filter(y=>y!==nm).concat(nm); refreshGear(); return q; }
+/* Aliment retiré par le MJ alors qu'il a été fondu dans la pile : la pile perd autant de rations */
+function removeVivres(it){ const q = vivresQ(it), n = norm(it); if(!q || G.inv.some(x=>norm(x)===n)) return null;
+  const k = G.inv.findIndex(x=>/^\d+ rations?$/.test(String(x).trim())); if(k<0) return null;
+  const have = vivresQ(G.inv[k]), t = Math.min(q, have), s = qtyStr(t, "rations");
+  if(have > t) G.inv[k] = qtyStr(have - t, "rations"); else G.inv.splice(k,1);
+  (G.invLost = G.invLost||[]).push(s); refreshGear(); return s; }
 function addItem(it){ if(!it) return; const cv = coinValue(it); if(cv!=null){ G.cu = (G.cu||0) + cv; return; } if(addVivres(it)) return; G.inv.push(String(it)); (G.invNew = G.invNew||[]).push(String(it)); refreshGear(); }
 const PACKS = {
  "sac d'explorateur":["Sac à dos","Sac de couchage","Gamelle","Boîte d'amadou","10 torches","10 rations","Outre","Corde de chanvre (15 m)"],
@@ -4427,7 +4443,8 @@ function giveQty(said){ const t = " " + norm(String(said||"")).replace(/[’`]/g
   let m; while((m = re.exec(t))){ const q = /^\d+$/.test(m[1]) ? +m[1] : QTY_W[m[1]] || (/^tou/.test(m[1]) ? Infinity : 0); const w = singz(m[2]);
     if(q > 1 && !/^(po|pa|pc|piece|or|argent|cuivre|fois|jour|heure|minute|pa|metre|pied)$/.test(w)) out.push({w, q}); }
   return out; }
-function removeItem(it){ { const s0 = String(it||"").trim(), mx = s0.match(/^(.*?)\s*[×x]\s*(\d+)$/i), mw = norm(s0).match(/^([a-z]+)\s+(.+)$/);
+function removeItem(it){ { const rv = removeVivres(it); if(rv) return rv; }
+  { const s0 = String(it||"").trim(), mx = s0.match(/^(.*?)\s*[×x]\s*(\d+)$/i), mw = norm(s0).match(/^([a-z]+)\s+(.+)$/);
     const q = mx ? +mx[2] : mw && QTY_W[mw[1]] > 1 ? QTY_W[mw[1]] : itemQ(s0), w = itemBase(mx ? mx[1] : mw && QTY_W[mw[1]] > 1 ? mw[2] : s0).split(" ")[0];
     /* plusieurs exemplaires séparés (« 3 Lanterne consacrée » face à trois lignes « Lanterne consacrée ») */
     if(q > 1 && w && !G.inv.some(x=>/^\d+\s/.test(x) && itemBase(x).split(" ")[0]===w) && G.inv.filter(x=>itemBase(x).split(" ")[0]===w).length >= 1){
@@ -4562,7 +4579,8 @@ function alignView(){ if(!G.alStart) G.alStart = alCanon(heroAlign()); const {n,
   const prop = G.alPropose && G.alPropose!==cur ? `<div class="al-prop"><small>${c[G.alPropose]||0} de tes ${n} actions sont <b>${esc(G.alPropose)}</b>.</small><div class="row"><button type="button" class="btn sm primary" data-g="aladopt">Devenir ${esc(G.alPropose)}</button><button type="button" class="btn sm ghost" data-g="alkeep">Rester ${esc(cur)}</button></div></div>` : "";
   return `<details class="nsec alsec" data-sk="align"${prop || alBanned() ? " open" : sdOpen("align", false)}><summary>Alignement des actions</summary>
     <div class="alhm-wrap"><div class="alhm" role="img" aria-label="Répartition des alignements de tes actions">${cells}</div></div>${prop}${alBanned() ? `<p class="lede" style="margin:0 0 6px"><small>${esc(alBanned().al)} écarté des actions proposées encore ${alBanned().left} action(s).</small></p>` : ""}</details>`; }
-function invCat(x){ const n = norm(x); { const O = invOvr(), k = invKey(x); if(O && O.w && O.w[k]) return "arme"; if(O && O.cat && O.cat[k]) return O.cat[k]; }
+function invCat(x){ const n = norm(x); if(vivresQ(x)) return "conso";   /* rations et aliments : toujours des consommables */
+  { const O = invOvr(), k = invKey(x); if(O && O.w && O.w[k]) return "arme"; if(O && O.cat && O.cat[k]) return O.cat[k]; }
   if(/\b(billes?|fleches?|carreaux?|aiguilles?)\b|\bballes? d.arme/.test(n) && !/^sac de|carquois vide/.test(n)) return "conso";   /* munitions (billes de fronde, flèches, carreaux, aiguilles) : consommables, même si le nom cite l'arme */
   const g = gearOf(x); if(g && g.k==="w") return "arme"; if(g && (g.k==="a"||g.k==="s"||g.k==="p")) return "armure";
   if(packOf(x)) return "objet";

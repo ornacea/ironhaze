@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.46 — 2026-12-11
+- Corrections et améliorations : les aliments du sac sont convertis en rations, toujours rangées dans les consommables.
+
 ## 0.158.45 — 2026-12-11
 - Corrections et améliorations : le compagnon animal progresse avec le niveau du héros.
 

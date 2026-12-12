@@ -576,7 +576,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.47</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.48</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -992,6 +992,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.48","d":"2026-12-12","items":["Corrections et améliorations : un document recopié en cours de partie est désormais consultable depuis la fiche du héros."]},
 {"v":"0.158.47","d":"2026-12-12","items":["Corrections et améliorations : une mécanique de corruption mentale propre au cadre de jeu peut désormais être désactivée dans les Paramètres."]},
 {"v":"0.158.46","d":"2026-12-11","items":["Corrections et améliorations : les aliments du sac sont convertis en rations, toujours rangées dans les consommables."]},
 {"v":"0.158.45","d":"2026-12-11","items":["Corrections et améliorations : le compagnon animal progresse avec le niveau du héros."]},
@@ -5226,7 +5227,8 @@ function notBrief(action, last){ if(!G) return ""; const t = " " + norm([action,
   if(!L.length) return ""; const ab = ["FOR","DEX","CON","INT","SAG","CHA"];
   return "FICHES DES PNJ PRÉSENTS (5e, au niveau actuel, à respecter pour leurs tests, leurs sorts et leur résistance ; au combat, leur nom exact suffit dans \"combat\", avec \"initiateur\":\"heros\"|\"pnj\" et \"amical\":true pour une rixe sans intention de tuer ; leur alignement guide leur conduite et leurs choix, mais reste secret : ne le nomme jamais, un traître garde sa façade) :\n" + L.map(r=>{ const Lv = notLv(r), s = notCombatAt(r);
     return `- ${r[0]}, ${r[1]}${r[13].al ? ` (${r[13].al.toLowerCase()})` : ""} : ${notClasses(r, Lv)} (niveau ${Lv}), CA ${s.ca}, PV ${s.pv} ; ${notCarac(r, Lv).map((v,i)=>ab[i] + " " + v).join(" ")} ; compétences : ${notComps(r, Lv)}${r[9] ? " ; " + r[9].replace(/Sanctuaire \(DD \d+\)/, `Sanctuaire (DD ${s.dd})`) : ""}${Lv > r[4] ? ` ; sorts et capacités de ${notClasses(r, Lv)}` : ""}.`; }).join("\n") + "\n"; }
-const REGP_RE = /(registre|copie|liste|role|livre)\b.*\bpleur|registre (de marc|du greffier|du temple|de mirelle|des disparus|des morts)|copie du registre/;
+/* registre des pleurés, ou la copie que le héros en fait chez Mirelle ou chez Aldra Venn (carnet, liste, cahier), quel que soit le nom donné par le MJ */
+const REGP_RE = /(registre|copie|liste|role|livre)\b.*\bpleur|registre (de marc|du greffier|du temple|de mirelle|des disparus|des morts)|copie du registre|\b(carnet|cahier|liste|copie|registre|role)\b.*\b(des pris|de mirelle|d.\s?aldra|de la bourgmestre)\b/;
 const regIs = x => REGP_RE.test(norm(x));
 const regHas = () => !!G && (G.inv||[]).some(regIs);
 /* Qui est inscrit : les PNJ que le héros connaît et ceux que connaît la personne qui lui a remis le registre ;
@@ -5234,7 +5236,7 @@ const regHas = () => !!G && (G.inv||[]).some(regIs);
 const REG_GREFFIER = "Odilon Marc";
 function regSrcInit(){ if(!G || !regHas()) return null; if(G.regSrc && G.regSrc.de) return G.regSrc;
   const it = norm((G.inv||[]).find(regIs)||""), here = norm(G.lieu||"");
-  G.regSrc = Object.assign(G.regSrc||{}, {de:/copie|greffier|marc/.test(it) || /residence de la bourgmestre|greffe/.test(here) ? REG_GREFFIER : "Mirelle Aubrac"}); return G.regSrc; }
+  G.regSrc = Object.assign(G.regSrc||{}, {de:/copie|greffier|marc|aldra|bourgmestre/.test(it) || /residence de la bourgmestre|greffe/.test(here) ? REG_GREFFIER : "Mirelle Aubrac"}); return G.regSrc; }
 function regMeta(v){ if(!G) return; const S = regSrcInit(); if(!S || !v) return; const o = typeof v==="object" ? v : {de:v};
   const R = q => { const t = norm(String(q||"")); if(!t) return ""; if(/greffier|odilon|\bmarc\b/.test(t)) return REG_GREFFIER; const r = PNJR.find(r=>r && r[0] && (norm(r[0])===t || (r[1] && r[1].split("|").some(a=>norm(a)===t)))); return r ? r[0] : ""; };
   if(o.de && !S.fixe){ const d = R(o.de); if(d){ S.de = d; S.fixe = 1; } }
@@ -5365,7 +5367,7 @@ function regHGCBrief(){ if(partCur()<2 && !regHGOuvert()) return "";
   if(regHGComplet()) return ` Le chapitre Haut-Givre du registre recense tout le village (complété par ${G.regHGc.par}) : noms, familles et demeures ; il ne dit pas quel nom de Brume porte chaque pris encore sous l'emprise.`;
   return ` À Haut-Givre, si le héros, à la Chapelle des Cendres (frère Gildas Morel) ou à la Maison du doyen (Aleaume Brisval), demande à l'un d'eux de compléter son registre des pleurés, il le fait de bonne grâce${regHGSurPlace() ? " (le héros y est en ce moment)" : ""} : mets "registre":{"complete_par":"Gildas Morel"} ou {"complete_par":"Aleaume Brisval"} ; la page y recensera alors tout le village, sans dire quel nom de Brume porte chaque pris (elle le fait aussi d'elle-même si ton récit montre l'un d'eux recopier la liste). Hors de Haut-Givre, ne le fais pas.`; }
 function regBrief(){ if(regHas()) return ` Le héros détient le REGISTRE DES PLEURÉS (la page lui en montre le contenu : nom, famille et demeure ; noms de Brume des seuls sauvés).${regHGOuvert() ? " Il y tient aussi un second chapitre, Haut-Givre, où il consigne les pris de Haut-Givre qu'il a croisés (sous leur nom de Brume tant qu'il ne leur a pas rendu le leur) ; ce chapitre ne lui révèle aucun vrai nom." : ""} ${regComplet() ? "Il recense toute la ville (registre du greffier)." : `Il ne porte que les habitants que connaissent le héros et ${(regSrcInit()||{}).de||"Mirelle Aubrac"}, qui le lui a remis ; si le héros le fait compléter par le greffier Odilon Marc, mets "registre":{"complete_par":"Odilon Marc"} : il recensera alors toute la ville.`}${regPersoBrief()}${regHGCBrief()}`;
-  return " OBJET SECRET « Registre des pleurés » : Mirelle le tient au Temple et le greffier Odilon Marc en garde la copie. Ne le remets au héros que si l'histoire le permet : Mirelle ou Marc le lui confie de son plein gré, parce que le héros a gagné sa confiance et a une vraie raison de le consulter ; alors note-le dans effets.ajouter : [\"Registre des pleurés\"] et mets \"registre\":{\"de\":\"nom complet de qui le remet\"}. Ne le propose jamais, ne le suggère dans aucun choix, ne laisse entendre à personne qu'il peut être obtenu."; }
+  return " OBJET SECRET « Registre des pleurés » : Mirelle le tient au Temple et le greffier Odilon Marc en garde la copie. Ne le remets au héros que si l'histoire le permet : Mirelle, Aldra Venn ou Marc le lui confie (ou le laisse le recopier) de son plein gré, parce que le héros a gagné sa confiance et a une vraie raison de le consulter ; alors note-le dans effets.ajouter : [\"Registre des pleurés\"], sous ce nom exact, même quand c'est une copie de sa main (jamais « carnet » ou « liste ») et mets \"registre\":{\"de\":\"nom complet de qui le remet\"}. Ne le propose jamais, ne le suggère dans aucun choix, ne laisse entendre à personne qu'il peut être obtenu."; }
 /* Combat : un mort revenu mis hors de combat meurt une seconde fois, ce qui le libère ; un pris vivant abattu au combat est mort sous l'emprise, compté dès sa chute */
 function prisCombat(L){ (L||[]).filter(e=>e && e.etat==="mort").forEach(e=>{ const x = prisFind(e.nom); if(!x) return;
   if(x.m && x.e==="lie") prisSet(x, "libere", "nouvelle mort au combat"); else if(!x.m && x.e==="pris") prisSet(x, "mort", "abattu au combat"); });

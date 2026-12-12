@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.48 — 2026-12-12
+- Corrections et améliorations : un document recopié en cours de partie est désormais consultable depuis la fiche du héros.
+
 ## 0.158.47 — 2026-12-12
 - Corrections et améliorations : une mécanique de corruption mentale propre au cadre de jeu peut désormais être désactivée dans les Paramètres.
 

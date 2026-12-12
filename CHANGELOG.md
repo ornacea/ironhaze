@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.47 — 2026-12-12
+- Corrections et améliorations : une mécanique de corruption mentale propre au cadre de jeu peut désormais être désactivée dans les Paramètres.
+
 ## 0.158.46 — 2026-12-11
 - Corrections et améliorations : les aliments du sac sont convertis en rations, toujours rangées dans les consommables.
 

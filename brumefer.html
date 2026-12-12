@@ -576,7 +576,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.46</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.47</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -992,6 +992,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.47","d":"2026-12-12","items":["Corrections et améliorations : une mécanique de corruption mentale propre au cadre de jeu peut désormais être désactivée dans les Paramètres."]},
 {"v":"0.158.46","d":"2026-12-11","items":["Corrections et améliorations : les aliments du sac sont convertis en rations, toujours rangées dans les consommables."]},
 {"v":"0.158.45","d":"2026-12-11","items":["Corrections et améliorations : le compagnon animal progresse avec le niveau du héros."]},
 {"v":"0.158.44","d":"2026-12-11","items":["Corrections et améliorations : les titres de campagne déjà mérités sont attribués dès le chargement d'une partie, sans attendre l'action suivante."]},
@@ -7134,12 +7135,13 @@ function visibleNarr(t){
   const o = noSpk(v).trim(); RAWN.set(o, v.trim()); if(RAWN.size > 30) RAWN.delete(RAWN.keys().next().value); return o; }
 /* Balises de locuteur [[Nom]] héritées de la lecture vocale (0.24) : retirées pour une narration classique */
 function noSpk(t){ return String(t||"").replace(/\[\[[^\[\]]{0,40}\]\]\s*/g,"").replace(/\[\[[^\]]*$/,""); }
-/* Fenêtre Paramètres (roue dentée de l'en-tête) : public, encombrement et style de narration */
+/* Fenêtre Paramètres (roue dentée de l'en-tête) : public, encombrement, Emprise et style de narration */
 function setFill(){ const d = document.getElementById("set-dlg"); if(!d || !G) return; 
   const ch = (g, v, l, sel, tip)=>`<button type="button" class="chip ${sel?"sel":""}" data-g="${g}" data-v="${v}"${tip?` title="${esc(tip)}"`:""}>${l}</button>`;
   let t = `<div class="cl-head"><h3 id="set-t">Paramètres</h3><button type="button" class="btn sm" data-g="setclose">Fermer</button></div><div class="cl-body">`;
   t += `<section><h4>Public</h4><div class="chips">${Object.entries(AUD).map(([k,a])=>ch("public", k, a.l, audKey()===k, a.d)).join("")}</div><small class="lede">${esc(AUD[audKey()].d)}. Vaut pour la suite du récit.</small></section>`;
   t += `<section><h4>Poids et encombrement</h4><div class="chips">${ch("enc","off","Désactivé",encMode()==="off")}${ch("enc","std","Standard",encMode()==="std","Recommandé")}${ch("enc","strict","Strict (variante SRD)",encMode()==="strict")}</div><small class="lede">${encMode()==="off" ? "Le poids n'est pas compté." : encMode()==="strict" ? "Variante SRD : encombré au-delà de Force × 2,5 kg (vitesse −3 m), lourdement encombré au-delà de Force × 5 kg (vitesse −6 m, désavantage en Force, Dextérité et Constitution)." : "Encombré au-delà de Force × 5 kg (vitesse −3 m, désavantage en Discrétion), surchargé au-delà de Force × 7,5 kg (vitesse 1,5 m, désavantage en Force, Dextérité et Constitution)."} Impossible de porter plus de Force × 15 kg.</small></section>`;
+  t += `<section><h4>Emprise de la Brume</h4><div class="chips">${ch("empset","off","Désactivée",!!G.empOff)}${ch("empset","on","Activée",!G.empOff,"Recommandé")}</div><small class="lede">${G.empOff ? "La Brume n'use plus l'esprit du héros ni de ses alliés : la jauge est gelée et ses malus ne s'appliquent plus. La réactiver reprend là où elle s'était arrêtée." : "La Brume use peu à peu l'esprit du héros et de ses alliés (jauge de 0 à 10 sous les points de vie) : malus aux tests mentaux, noms qui s'effacent, jusqu'à être pris."}</small></section>`;
   t += `<section><h4>Narration</h4><div class="chips">${ch("tier","quick","Rapide",G.tier==="quick")}${ch("tier","default","Soignée (plus lente)",G.tier==="default")}</div><small class="lede">Rapide : réponses courtes et vives. Soignée : récit plus riche, mais plus lent.</small>${G.tier==="default" ? `<div class="chips" style="margin-top:8px">${ch("effort","high","Réflexion profonde",!EFFORTS.includes(G.effort))}${ch("effort","medium","Moyenne",G.effort==="medium")}${ch("effort","low","Courte",G.effort==="low")}</div><small class="lede">Moins de réflexion : le récit commence plus tôt, au prix de moins de soin. Compare les attentes dans le tableau de consommation.</small>` : ""}</section>`;
   t += `<section><h4>Contexte du maître du jeu</h4><div class="chips">${ch("ctx","econome","Économe",G.ctx!=="complet","Recommandé")}${ch("ctx","complet","Complet",G.ctx==="complet")}</div><small class="lede">Économe : pour une conversation ou une enquête sur place, le MJ reçoit les règles résumées (règles complètes en combat, en voyage, au commerce, au repos, dans les scènes de la Brume et un tour sur six). Complet : toutes les règles à chaque tour, plus coûteux.</small></section>`;
   t += `<section><h4>Consommation du maître du jeu</h4>${consoView()}</section>`;
@@ -9450,7 +9452,8 @@ const EMP_SIGNE = ["", "il entend des voix au bord de l'oreille, croit entendre 
 const EMP_TIT = {EM1:{n:"Qui tient son nom", b:"Le DD pour t'ancrer baisse de 2"}, EM2:{n:"Revenu du fil", b:"Avantage à la sauvegarde du Nom de Brume"}, EM3:{n:"Marcheur gris", b:"−25 % d'Emprise en brume profonde"}, EM4:{n:"Nom perdu", inf:true, b:"La Brume connaît ton nom : le seuil du Murmure baisse encore"}};
 function empG(){ return empAllyG(G); }
 function empAllyG(a){ const E = a.emp = a.emp || {}; if(!(E.v>=0)) E.v = 0; if(!(E.pal>=0)) E.pal = 0; return E; }
-function empOn(){ return !!(G && G.hero) && !tcOwn("25E") && !tcOwn("25F"); }
+/* G.empOff : Emprise désactivée dans les Paramètres (jauge gelée, sans effet, rien demandé au MJ) */
+function empOn(){ return !!(G && G.hero) && !G.empOff && !tcOwn("25E") && !tcOwn("25F"); }
 function empGris(){ return /gris-monde|gris monde|porte grise|citadelle de corbel/.test(norm(G.lieu||"")); }
 /* la Brume ne règne que jusqu'à la fin de la cinquième partie, sauf au Gris-Monde */
 function empLive(){ return empOn() && (partCur() <= 5 || empGris()); }
@@ -9470,11 +9473,11 @@ function empRate(a){ let r = EMP_DENS[empDens()] || 0; if(!r) return 0;
   return r; }
 function empMalusOf(E, k){ const p = (E && E.pal)||0; if(!p) return 0; if(p===1) return k==="sag" ? 1 : 0; return ["int","sag","cha"].includes(k) ? Math.min(4, p) : 0; }
 function empMalus(k){ return empOn() ? empMalusOf(G.emp, k) : 0; }
-const empAtt = a => [0,0,2,3,4,4][((a && a.emp)||{}).pal||0];
+const empAtt = a => G.empOff ? 0 : [0,0,2,3,4,4][((a && a.emp)||{}).pal||0];
 function empRk(){ return (G._restAt||0) + ":" + (G.lastLong||0); }
 function empRel(nom){ const x = ((G.notes||{}).pnj||{})[nk(nom)]; return x ? norm(x.rel||x.relation||"") : ""; }
 /* L'Oubli : une fiche « ami », « amour » ou « famille » du carnet s'efface jusqu'au retour à Lucide */
-function empOubliKey(){ const E = G && G.emp, k = E && E.oubli; if(!k) return null; if(!((G.notes||{}).pnj||{})[k]){ delete E.oubli; return null; } return k; }
+function empOubliKey(){ const E = G && G.emp, k = E && E.oubli; if(!k || G.empOff) return null; if(!((G.notes||{}).pnj||{})[k]){ delete E.oubli; return null; } return k; }
 function empOubliPick(){ const E = empG(); if(empOubliKey() || tcOwn("14D")) return;
   const L = Object.entries(notesG().pnj||{}).filter(([k, p])=>/famille|amour|ami/.test(norm(p.rel||p.relation||"")) && !pnjMort(p)); if(!L.length) return;
   E.oubli = L[rand(L.length)][0]; logJ("sys", "🌫️ Un nom t'échappe : une fiche de ton carnet s'efface. Un visage familier, et plus rien pour le nommer."); }
@@ -9592,8 +9595,8 @@ function empClickBarde(){ const I = G.res["Inspiration bardique"], E = empG(); i
 const empBardeOk = () => hasC("barde") && ((G.res||{})["Inspiration bardique"]||{}).val > 0;
 /* violet de la corruption, de plus en plus profond à chaque palier */
 const EMP_COL = ["#B79CE8","#A07FDD","#8A63D0","#7447BE","#5E2EA6","#47188A"];
-/* jauge du bandeau, sous les points de vie : toujours affichée */
-function empHud(){ if(!G || !G.hero) return ""; const imm = tcOwn("25E") || tcOwn("25F"), E = empG(), dn = empDens(), r = empRate(null), v = Math.round(E.v*10)/10;
+/* jauge du bandeau, sous les points de vie : toujours affichée, sauf Emprise désactivée */
+function empHud(){ if(!G || !G.hero || G.empOff) return ""; const imm = tcOwn("25E") || tcOwn("25F"), E = empG(), dn = empDens(), r = empRate(null), v = Math.round(E.v*10)/10;
   const tip = imm ? `${tcOwn("25E") ? "Mémoire des noms" : "Avatar des Cendres"} : la Brume n'a plus de prise sur toi` : `${EMP_NOM[E.pal]}${E.pal ? " : " + EMP_FX[E.pal] : ""} · brume ${EMP_DLBL[dn]}${r ? ` (+${Math.round(r*100)/100}/h)` : ""}`;
   return `<div class="lbl emp-lbl" title="${esc(tip)}"><span>Emprise · ${imm ? "immunisé" : esc(EMP_NOM[E.pal])}</span><b>${imm ? "—" : String(v).replace(".", ",") + "/10"}</b></div><div class="bar emp-bar"><i style="width:${imm ? 0 : Math.round(E.v*10)}%;background:${EMP_COL[E.pal]}"></i></div>`; }
 function empBar(v, pal){ const c = EMP_COL[pal]; return `<span style="display:inline-block;width:90px;height:7px;border-radius:4px;background:rgba(128,128,128,.25);vertical-align:middle;overflow:hidden"><span style="display:block;height:100%;width:${Math.round(v*10)}%;background:${c}"></span></span>`; }
@@ -10395,7 +10398,7 @@ document.addEventListener("click", e=>{
   if(!G) return;
   if(a.startsWith("lu-")){ if(G.lu) luClick(a, el); return; }
   if(a==="allyquit"){ if(busy || G.combat) return; if(allyDel(v, "tu lui as donné congé")) saveRender(); return; }
-  if(a.startsWith("emp")){ empClick(a, v); return; }
+  if(a.startsWith("emp") && a!=="empset"){ empClick(a, v); return; }
   if(a.startsWith("shop")){ if(el.dataset.self && e.target!==el) return; shopClick(a, el); return; }
   if(a==="hudmore"){ hudOpen = !hudOpen; grender(); const b = document.querySelector("#game .hud-more"); if(b) b.focus({preventScroll:true}); return; }
   if(a==="jfold"){ const box = $("journal"), K = box ? [...box.children].filter(n=>!n.classList.contains("j-more") && n.id!=="live") : [], i = K.indexOf(el.closest(".j-sys")), x = box && box._items && box._items[i];
@@ -10488,6 +10491,7 @@ document.addEventListener("click", e=>{
     case "consoreset": if(G) G.conso = null; consoG(); saveRender(); setFill(); return;
     case "txt": { LS.set("brumefer.txt", String(+v)); txtApply(); grender(); const b = document.querySelector(`#set-dlg [data-g="txt"][data-v="${+v}"]`); if(b) b.focus(); return; }
     case "enc": G.enc = v==="off" || v==="strict" ? v : "std"; logJ("sys", `Poids et encombrement : ${v==="off" ? "désactivés" : v==="strict" ? "variante stricte du SRD" : "règle standard"}.`); saveRender(); return;
+    case "empset": { const off = v==="off"; if(!!G.empOff===off) return; if(off) G.empOff = true; else delete G.empOff; logJ("sys", `Emprise de la Brume : ${off ? "désactivée" : "réactivée"}.`); saveRender(); return; }
     case "public": if(AUD[v] && G.public!==v){ G.public = v; logJ("sys", `Narration adaptée à un public : ${AUD[v].l.toLowerCase()}.`); saveRender(); } return;
     case "exp": { const h = G.hero||{}; saveFile(`brumefer-${fileSlug(h.nom||"partie")}-niv${G.niveau||1}-${new Date().toISOString().slice(0,10)}.txt`, `BRUMEFER · SAUVEGARDE · ${h.nom||"?"} · ${h.classe||""} niveau ${G.niveau||1} · ${G.lieu||""} · ${new Date().toLocaleString("fr-FR")}\nSauvegarde de « Ironhaze's Curse ». Charge-la depuis Sauvegarde (Charger un fichier .txt) ou dans un emplacement libre. Ne modifie pas la ligne ci-dessous.\n`+JSON.stringify(Object.assign({}, G, {snaps:undefined}))); return; }
     case "imp": { if(busy || notesBusy){ toastBusy(); return; } const o0 = el._data; if(o0 && o0.hero && Array.isArray(o0.journal) && saveTooNew(o0)){ toast(saveNewMsg(o0)); return; } try{ const o = el._data; if(!o||!o.hero||!Array.isArray(o.journal)) throw 0; jSan(o); G = o; uiReset(); migrate(); saveRender(); toast("Partie chargée."); }catch(err){ toast("Ce fichier n'est pas une sauvegarde de Brumefer."); } return; }

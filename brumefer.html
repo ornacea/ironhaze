@@ -383,6 +383,9 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 .journal{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;height:min(58vh,620px);min-height:280px;overflow-y:auto;overflow-anchor:none;display:flex;flex-direction:column;gap:10px}
 .j-mj{font-size:var(--fs-md);line-height:1.62;max-width:58ch}
 .j-mj p{margin:0 0 8px}
+/* pastille d'alignement de l'action, en tête de la réponse du MJ (couleurs de AL_COL) */
+.al-dot{display:inline-block;width:.72em;height:.72em;border-radius:50%;margin-right:.45em;vertical-align:.02em;border:1px solid rgba(128,128,128,.7)}
+.al-LB{background:#D4A017}.al-NB{background:#FFFFFF}.al-CB{background:#2E9E4F}.al-LN{background:#2F6FD0}.al-N{background:#8A8F98}.al-CN{background:#E8811A}.al-LM{background:#C62828}.al-NM{background:#7B3FB0}.al-CM{background:#111111}
 .j-joueur{align-self:flex-end;max-width:85%;background:var(--sunk);border-radius:var(--r) var(--r) 2px var(--r);padding:6px 12px;font-style:italic}
 .j-de{font-size:var(--fs-sm);color:var(--muted);font-variant-numeric:tabular-nums;padding-left:10px;border-left:2px solid var(--brass)}
 .j-de b{color:var(--ink)}
@@ -576,7 +579,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.48</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.49</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -992,6 +995,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.49","d":"2026-12-12","items":["Corrections et améliorations : la réponse du maître du jeu commence par une pastille de couleur qui indique l'alignement de l'action jouée."]},
 {"v":"0.158.48","d":"2026-12-12","items":["Corrections et améliorations : un document recopié en cours de partie est désormais consultable depuis la fiche du héros."]},
 {"v":"0.158.47","d":"2026-12-12","items":["Corrections et améliorations : une mécanique de corruption mentale propre au cadre de jeu peut désormais être désactivée dans les Paramètres."]},
 {"v":"0.158.46","d":"2026-12-11","items":["Corrections et améliorations : les aliments du sac sont convertis en rations, toujours rangées dans les consommables."]},
@@ -3676,7 +3680,7 @@ if(window.claude && window.claude.hot && window.claude.hot.data && window.claude
 window.claude?.hot?.snapshot?.(()=>({S, G, SLOT}));
 let VIEW = G ? "jeu" : "forge";
 let SAMPLE = null, sampleState = "attente";
-let hudOpen = false, busy = false, ctl = null, liveText = "", sel = [], advMode = "normal", newArmed = false, castLvl = 0;
+let hudOpen = false, busy = false, ctl = null, liveText = "", liveAl = "", sel = [], advMode = "normal", newArmed = false, castLvl = 0;
 const OPT0 = {interv:false, mds:false, pred:false, surch:false, sneak:false, smite:false, fOcc:false, stun:false, accel:false, intens:false, reckless:false, cing:false, recall:false, soinAl:false, reacKeep:false};
 let opt = {...OPT0};
 /* Niveaux épiques : deux classes au plus, 20 niveaux chacune, niveau global 40. XP_LVL[n-1] = XP du niveau n :
@@ -3720,7 +3724,7 @@ function slotClear(){ if(busy || notesBusy || persoBusy){ toastBusy(); return; }
   uiReset();
   setView("forge"); render(); slotsView(); window.scrollTo({top:0}); toast(`Partie ${SLOT} effacée : charge une sauvegarde ou forge un nouveau héros.`); }
 /* États d'interface propres à une partie : remis à zéro quand la partie change */
-function uiReset(){ ctl = null; liveText = ""; sel = []; opt = {...OPT0}; askMode = false; undoArmed = false; newArmed = false; objDelArmed = ""; castLvl = 0; notesDraft = ""; diversDraft = ""; regDraft = {b:"", lieu:"", note:""}; regEdit = ""; advMode = "normal"; lakeDocs._c = null; SHOPCMP = null; mapDrag = null; }
+function uiReset(){ ctl = null; liveText = ""; liveAl = ""; sel = []; opt = {...OPT0}; askMode = false; undoArmed = false; newArmed = false; objDelArmed = ""; castLvl = 0; notesDraft = ""; diversDraft = ""; regDraft = {b:"", lieu:"", note:""}; regEdit = ""; advMode = "normal"; lakeDocs._c = null; SHOPCMP = null; mapDrag = null; }
 function slotSwitch(n){ n = n>=1 && n<=NSLOTS ? Math.floor(n) : 1; if(n===SLOT) return; if(busy || notesBusy || persoBusy){ toastBusy(); return; }
   if(G) gsave(); persist(); slotSum();
   SLOT = n; try{ LS.set("brumefer.slot", String(n)); }catch(e){}
@@ -4557,7 +4561,7 @@ function armOffMig(){ if(G.armOffV) return; G.armOffV = 1; const J = G.journal||
     else (G.armOff = G.armOff||[]).push({it:o.it, lieu:"lieu non noté", n:G.nAct||0}); });
   if(back) refreshGear(); }
 /* ===== Alignement des actions du joueur ===== */
-const ALQ = `Classe aussi l'ACTION DU JOUEUR (écrite librement) : ajoute dans META "alignement_action", celui des 9 alignements (Loyal bon, Neutre bon, Chaotique bon, Loyal neutre, Neutre, Chaotique neutre, Loyal mauvais, Neutre mauvais, Chaotique mauvais) que traduit le mieux son intention et sa manière d'agir ; null si l'action n'a aucune portée morale ni d'attitude (se déplacer, observer, une question anodine).`;
+const ALQ = `Classe aussi l'ACTION DU JOUEUR (écrite librement) : COMMENCE ta réponse, avant tout récit, par la balise ⟦AL alignement⟧, où alignement est celui des 9 (Loyal bon, Neutre bon, Chaotique bon, Loyal neutre, Neutre, Chaotique neutre, Loyal mauvais, Neutre mauvais, Chaotique mauvais) que traduit le mieux son intention et sa manière d'agir ; ⟦AL null⟧ si l'action n'a aucune portée morale ni d'attitude (se déplacer, observer, une question anodine). La page en fait une pastille de couleur ; inutile de le répéter dans META.`;
 /* AL_SHOW : la grille montre le décompte dès la 3e action classée ; AL_MIN : changement d'alignement proposé à partir de la 21e */
 const AL_SHOW = 3, AL_MIN = 21;
 /* Majorité relative : l'alignement qui a strictement plus de réponses que chacun des autres */
@@ -6780,6 +6784,12 @@ function alNear(a){ const p = alPos(a||heroAlign()) || [1,1]; const out = [alNam
   [[0,-1],[-1,0],[1,0],[0,1]].forEach(([de,dm])=>{ const e = p[0]+de, m = p[1]+dm; if(e>=0&&e<3&&m>=0&&m<3) out.push(alName(e,m)); });
   const b = !a && alBanned(); return b ? out.filter((x,i)=>i===0 || x!==b.al) : out; }
 function alCanon(x){ const p = alPos(x); return p ? alName(p[0],p[1]) : ""; }
+/* pastille de couleur de l'alignement d'une action ; posée en tête du premier paragraphe d'une narration */
+/* balise ⟦AL Loyal bon⟧ par laquelle le MJ ouvre sa réponse : l'alignement de l'action, connu avant le récit */
+const AL_TAG_RE = /^\s*⟦\s*AL\b\s*:?\s*([^⟧]{0,40})⟧\s*/i;
+const alTag = t => { const m = String(t||"").match(AL_TAG_RE); return m ? alCanon(m[1]) : ""; };
+function alDot(a){ const i = AL_INI[a]; return i ? `<span class="al-dot al-${i}" title="Action ${esc(a.toLowerCase())}" aria-label="Action ${esc(a.toLowerCase())}"></span>` : ""; }
+function alDotNarr(html, a){ const d = alDot(a); return !d ? html : /^<p>/.test(html) ? html.replace(/^<p>/, "<p>" + d) : d + html; }
 function alignRule(short){ const a = heroAlign(); const d = alDesc(a); const L = alNear(a), ar = AL_AUD_RULE[audKey()] || "";
   if(short) return `"choix" : une action par alignement (${L.join(", ")})${ar ? " ; "+ar : ""}`;
   return `ALIGNEMENT DU HÉROS : ${a}${d?` — ${d}`:""}.
@@ -7129,7 +7139,7 @@ function metaCut(t){
   return cut; }
 const RAWN = new Map();
 function visibleNarr(t){
-  let v = t.slice(0, metaCut(t));
+  let v = t.slice(0, metaCut(t)).replace(AL_TAG_RE, "");
   v = v.replace(/⟦[^⟧]*$/,"").replace(/\{[^}]*$/,"").replace(/`+\s*$/,"");
   v = v.replace(/(\n|^)\s*([-=*_~]{3,}|[*_#>]*\s*META\s*:?\s*[*_]*\s*:?)\s*$/,"");
   /* Narration entourée de triples guillemets ("""…""") : retirés, y compris une fermeture encore incomplète pendant l'écriture */
@@ -7442,6 +7452,7 @@ async function mj(action, shown, o={}){
   if(shown){ snapPush(o.snap); logJ("joueur", esc(shown)); G.nAct = (G.nAct||0) + 1; }
   const trackFree = !!(o.track && !o.al && !G.combat);
   if(o.track && o.al) alRecord(alCanon(o.al));
+  liveAl = o.track && o.al ? alCanon(o.al) : "";   /* action proposée : son alignement est connu dès la validation */
   if(trackFree) o = Object.assign({}, o, {extra:[o.extra, ALQ].filter(Boolean).join("\n")});
   if(shown){ let hx = ""; try{ hx = halleTour(action); }catch(e){ console.error(e); } if(hx) o = Object.assign({}, o, {extra:[o.extra, hx].filter(Boolean).join("\n")}); }
   /* Tests en chaîne : après deux actions d'affilée tranchées par un test, le MJ conclut la péripétie au lieu d'en redemander un */
@@ -7456,7 +7467,7 @@ async function mj(action, shown, o={}){
   ctl = new AbortController();
   const tier = o.quick ? "quick" : (G.tier||"quick");
   try{
-    const onText = ({text})=>{ liveText = text; if(onText._r) return; onText._r = requestAnimationFrame(()=>{ onText._r = 0; const text = liveText; const el = document.getElementById("live"); if(el){ const v = visibleNarr(text); el.className = v?"j-mj":"j-live"; el.innerHTML = v?fmtNarr(v):`<span class="spin"></span>Le maître du jeu réfléchit…`; scrollJ(); } }); };
+    const onText = ({text})=>{ liveText = text; if(trackFree && !liveAl) liveAl = alTag(text); if(onText._r) return; onText._r = requestAnimationFrame(()=>{ onText._r = 0; const text = liveText; const el = document.getElementById("live"); if(el){ const v = visibleNarr(text); el.className = v?"j-mj":"j-live"; el.innerHTML = v?alDotNarr(fmtNarr(v), liveAl):`<span class="spin"></span>Le maître du jeu réfléchit…`; scrollJ(); } }); };
     const lean = o.lean || !!G.combat;
     let text;
     try{ ({text} = lean ? await sample(buildLean(action, o.extra), {cache:false, modelTier:"quick", signal:ctl.signal, onText, tag:"allege"})
@@ -7465,7 +7476,7 @@ async function mj(action, shown, o={}){
       /* demande trop longue : le maître du jeu répond cette fois avec le contexte allégé des combats */
       logJ("sys", "La partie est devenue trop volumineuse pour une demande complète : le maître du jeu répond cette fois avec un contexte allégé."); liveText = "";
       ({text} = await sample(buildLean(action, o.extra), {cache:false, modelTier:"quick", signal:ctl.signal, onText, tag:"allege"})); }
-    let narr = visibleNarr(text), meta = metaValide(parseMeta(text));
+    let narr = visibleNarr(text), meta = metaValide(parseMeta(text)); const alT = trackFree ? alTag(text) || (meta && meta.alignement_action ? alCanon(meta.alignement_action) : "") : "";
     /* Garde-fou de continuité : la page repère localement les passages à risque ; seuls ceux-là sont relus, puis corrigés sur place */
     const why = (!narr || lean || G.combat || !hasCanon()) ? [] : coherenceNeed(narr, meta);
     if(why.length){
@@ -7489,10 +7500,10 @@ async function mj(action, shown, o={}){
     if(ctl && ctl.signal.aborted) throw {code:"cancelled"};
     done = true;
     narr = dedupNarr(narr); try{ narr = genreFix(narr); }catch(e){}
-    if(narr){ logJ("mj", fmtNarr(narr)); if(G.qaFix && G.qaFix.length && (G.qaN = (G.qaN||0)+1) >= 3){ G.qaFix = []; G.qaN = 0; } }
+    if(narr){ const alN = liveAl || alT; logJ("mj", alDotNarr(fmtNarr(narr), alN)); if(G.qaFix && G.qaFix.length && (G.qaN = (G.qaN||0)+1) >= 3){ G.qaFix = []; G.qaN = 0; } }
     G.hist.push({j: shown || clipTxt(String(action).replace(/\s+/g," "), 400), m: narr}); if(G.hist.length>12) G.hist.splice(0, G.hist.length-12);
     { const mm = meta||{}; mm._narr = narr; if(renc){ delete mm.test; delete mm.combat; mm.choix = []; } const c0 = G.clock, l0 = G.lieu; try{ applyMeta(mm, shown||action); }catch(e){ console.error(e); } if(shown){ G.testRun = G.combat ? [] : (Array.isArray(G.testRun) ? G.testRun : []).concat(G.test ? 1 : 0).slice(-5); } try{ memTick(); }catch(e){ console.error(e); } try{ prisCourFlush(); }catch(e){ console.error(e); } justTested = null; try{ compTick(c0, l0, shown||action); }catch(e){ console.error(e); } try{ empTick(c0); }catch(e){ console.error(e); } if(renc && G.statut==="ok" && !G.fin && !G.combat) rencCommit(renc); }
-    if(trackFree && meta && meta.alignement_action) alRecord(alCanon(meta.alignement_action));
+    if(alT) alRecord(alT);
     if(narr) lakeEvent((meta && typeof meta.resume==="string" && meta.resume.trim()) || narr, shown);
     const mo = meta && meta.objectifs, handled = mo && ((mo.accomplir||[]).length || (mo.abandonner||[]).length);
     const cue = /\b(trouv|retrouv|livr|remis|rend[su]?\b|rendre|obten|obtien|recup|mort|tue[rse]?\b|tuee|abat|vaincu|captur|revel|decouvr|liber|sauv|atteint|arriv|detruit|accompli|fini[rest]?\b|reussi)/.test(norm(narr||""));
@@ -7524,7 +7535,7 @@ async function mj(action, shown, o={}){
         || "La connexion avec le maître du jeu a été interrompue." + back + " Rien n'est perdu : clique sur « Réessayer ».";
       logJ("sys", esc(msg) + (again ? ` <button type="button" class="btn sm" data-g="mjretry">Réessayer</button>` : ""));
       if(c==="not_granted") sampleState = "refuse"; }
-  }finally{ busy = false; liveText = ""; saveRender(); }
+  }finally{ busy = false; liveText = ""; liveAl = ""; saveRender(); }
 }
 /* Le MJ recopie parfois un bloc de paragraphes dans la même réponse : on ne garde que la première occurrence */
 /* Écriture inclusive (« seul·e », « étranger·ère ») accordée au genre du héros quand il est masculin ou féminin */
@@ -10015,7 +10026,7 @@ function jfill(old, pos){ const el = document.getElementById("journal"); if(!el)
   } else { el.innerHTML = (cut ? jmore : "") + J.map(jrow).join(""); el._g = G; el._items = J.slice(); }
   /* pendant que le MJ écrit, le texte en cours change à chaque image : le lecteur d'écran attend la fin pour l'annoncer */
   if(busy) box.setAttribute("aria-busy", "true"); else box.removeAttribute("aria-busy");
-  if(busy){ const v = visibleNarr(liveText); box.insertAdjacentHTML("beforeend", `<div id="live" class="${v?"j-mj":"j-live"}">${v?fmtNarr(v):`<span class="spin"></span>Le maître du jeu réfléchit…`}</div>`); }
+  if(busy){ const v = visibleNarr(liveText); box.insertAdjacentHTML("beforeend", `<div id="live" class="${v?"j-mj":"j-live"}">${v?alDotNarr(fmtNarr(v), liveAl):`<span class="spin"></span>Le maître du jeu réfléchit…`}</div>`); }
   jFold(box); jWire(box); if(added && pos && !jGrow) jStick = true;
   const top = pos ? pos[0] : 0, put = ()=>{ if(box.isConnected){ box.scrollTop = jStick ? box.scrollHeight : jGrow ? box.scrollHeight - jGrow : top; box._box = jBox(box); } };
   /* journal gardé tel quel : sa position ne change pas, inutile de forcer la mise en page tout de suite (l'image suivante la recale) */

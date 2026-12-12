@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.49 — 2026-12-12
+- Corrections et améliorations : la réponse du maître du jeu commence par une pastille de couleur qui indique l'alignement de l'action jouée.
+
 ## 0.158.48 — 2026-12-12
 - Corrections et améliorations : un document recopié en cours de partie est désormais consultable depuis la fiche du héros.
 

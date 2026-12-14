@@ -579,7 +579,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
   <header class="top">
     <div class="brand">
       <h1><span>Ironhaze</span>'s Curse</h1>
-      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.49</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
+      <p><button type="button" class="ver-btn" id="cl-open" aria-haspopup="dialog" title="Voir le journal des versions"><b class="ver">Version 0.158.50</b><svg viewBox="0 0 512 512" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M96 176h320L256 352z"/></svg></button><span class="tagline"> · Jeu de rôle en solo, règles de la 5ᵉ édition (SRD 5.2). Claude tient le rôle de maître du jeu.</span></p>
     </div>
     <div class="top-actions">
       <span class="chips slots" id="slots" aria-label="Emplacements de partie"></span>
@@ -995,6 +995,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.8rem;max-width:80ch;overflo
 </script>
 <script type="application/json" id="data-changelog">
 [
+{"v":"0.158.50","d":"2026-12-14","items":["Corrections et améliorations : les personnages non combattants qui accompagnent le héros rejoignent ses alliés et doivent être protégés au combat (missions d'escorte)."]},
 {"v":"0.158.49","d":"2026-12-12","items":["Corrections et améliorations : la réponse du maître du jeu commence par une pastille de couleur qui indique l'alignement de l'action jouée."]},
 {"v":"0.158.48","d":"2026-12-12","items":["Corrections et améliorations : un document recopié en cours de partie est désormais consultable depuis la fiche du héros."]},
 {"v":"0.158.47","d":"2026-12-12","items":["Corrections et améliorations : une mécanique de corruption mentale propre au cadre de jeu peut désormais être désactivée dans les Paramètres."]},
@@ -6736,7 +6737,7 @@ function heroBrief(short, invQ){
 }
 function combatBrief(){
   if(!G.combat) return "";
-  return (allyActive().length ? `Alliés du héros : ${allyList().map(a=>`${a.nom} (${a.pv>0 ? a.pv + "/" + allySt(a).pv + " PV" : "hors de combat"})`).join(", ")}, combattent à ses côtés. ` : "") + (G.compagnon ? `Compagnon du héros : ${G.compagnon.nom} (${G.compagnon.esp.toLowerCase()}), ${G.compagnon.pv>0?G.compagnon.pv+"/"+G.compagnon.pvmax+" PV":"hors de combat"}${(G.compagnon.dress||0)>=1?", combat à ses côtés":", reste à l'écart"}. ` : "") + "COMBAT EN COURS, round "+G.combat.round+". Adversaires : "+G.combat.ennemis.map(e=>`${e.nom} (${e.etat==="ok"?e.pv+"/"+e.pvmax+" PV":ETATN[e.etat]})`).join(", ")+".";
+  return (allyActive().length ? `Alliés du héros : ${allyList().filter(a=>!a.nc).map(a=>`${a.nom} (${a.pv>0 ? a.pv + "/" + allySt(a).pv + " PV" : "hors de combat"})`).join(", ")}, combattent à ses côtés. ` : "") + (allyList().some(a=>a.nc) ? `Non combattants sous la protection du héros : ${allyList().filter(a=>a.nc).map(a=>`${a.nom} (${a.pv>0 ? a.pv + "/" + allySt(a).pv + " PV" : "hors de combat"})`).join(", ")}. ` : "") + (G.compagnon ? `Compagnon du héros : ${G.compagnon.nom} (${G.compagnon.esp.toLowerCase()}), ${G.compagnon.pv>0?G.compagnon.pv+"/"+G.compagnon.pvmax+" PV":"hors de combat"}${(G.compagnon.dress||0)>=1?", combat à ses côtés":", reste à l'écart"}. ` : "") + "COMBAT EN COURS, round "+G.combat.round+". Adversaires : "+G.combat.ennemis.map(e=>`${e.nom} (${e.etat==="ok"?e.pv+"/"+e.pvmax+" PV":ETATN[e.etat]})`).join(", ")+".";
 }
 const ALDESC = {
   "Loyal bon": "honneur, parole tenue, respect de la loi juste, protection des innocents, sacrifice pour autrui ; il combat le mal mais par des moyens loyaux",
@@ -7726,7 +7727,7 @@ function campFeu(){ const it = (G.inv||[]).find(x=>/amadou|briquet|silex|pierre 
 function campFam(){ let sp = []; try{ sp = allSpells(); }catch(e){} return sp.includes("Appel de familier") || ((G.build||{}).pacte==="Chaîne"); }
 /* le compagnon animal ne monte la garde qu'une fois « Garde ! » appris (dressage 2) */
 function compGuard(){ try{ return compAble() && (G.compagnon.dress||0)>=2; }catch(e){ return false; } }
-function campGarde(){ if(compGuard()) return G.compagnon.nom; try{ const a = allyList().find(a=>allySt(a) && a.pv>0); if(a) return a.nom; }catch(e){} return campFam() ? "ton familier" : ""; }
+function campGarde(){ if(compGuard()) return G.compagnon.nom; try{ const a = allyList().find(a=>!a.nc && allySt(a) && a.pv>0); if(a) return a.nom; }catch(e){} return campFam() ? "ton familier" : ""; }
 function campOk(){ return !!G && !G.combat && enVoyage() && !!campFeu() && !!campGarde(); }
 function reposCamp(){ if(!campOk() || !(G.reposOk||[]).includes("court") || G.reposOk.includes("long")) return false; G.reposOk = ["court","long"]; return true; }
 function campBrief(){ if(!enVoyage()) return ""; const f = campFeu(), g = campGarde(); return f && g ? `CAMP : en voyage, le héros peut faire un feu (${f}) et ${g==="ton familier" ? "son familier" : g} peut monter la garde ; un lieu seulement exposé (["court"]) permet alors le repos long, que la page accorde.` : ""; }
@@ -9420,21 +9421,32 @@ function foeStrike(e, o={}){ const c = G.combat;
     if(hit && !o.oa && e.contact && G.statut==="ok" && !heroIncap() && hasC("barbare", cls52G() ? 10 : 14) && c.heroReac!==c.round && active(e)){ const i = oaWeapon(); if(i>=0){ c.heroReac = c.round; clog("Représailles : tu ripostes."); weaponAttack(i, "oa", e); } }
 }
 /* ===== Alliés : notables qui accompagnent le héros (G.allies = [{nom, pv}]) et se battent à ses côtés ;
-   à 0 PV ils tombent inconscients (jamais tués par la page) et se relèvent à 1 PV après le combat ===== */
+   à 0 PV ils tombent inconscients (jamais tués par la page) et se relèvent à 1 PV après le combat.
+   Tout autre PNJ nommé qui se joint au groupe (escorte, prisonnier libéré, guide) est un allié non combattant ({nom, pv, nc:1}) :
+   profil de roturier SRD 5.2, il ne frappe pas mais les ennemis peuvent s'en prendre à lui ===== */
 function allyNorm(n){ const r = notFind(String(n||"")); return r && !NOT_HORS.some(h=>nk(h)===notK(r)) && notCat(r[0])!=="cult" ? r : null; }
+const ALLY_NC = {ca:10, pv:4, att:2, deg:"1d4", type:"contondants", portee:"contact"};
+function allyNc(n){ const s = String(n||"").replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim(); if(s.length<2 || s.length>40 || notFind(s)) return null;
+  const r = pnjReg(s), nom = r ? r[0] : s, k = nk(nom); if(NOT_HORS.some(h=>nk(h)===k) || (G.compagnon && nk(G.compagnon.nom||"")===k) || nk((G.hero||{}).nom||"")===k) return null;
+  if(!r && (!/^[A-ZÀ-Ý]/.test(s) || /^(inconnue?|un|une|le|la|les|l|des|du|quelqu\w*|personne|aucune?|homme|femme|enfant|garde|marchand\w*)( |$)/.test(k))) return null; return nom; }
+const allyNm = a => a.nc ? allyNc(a.nom) : allyNorm(a.nom);
 function allyOk(nom){ return !notDead(nom) && !(G.coma||{})[nk(nom)] && !(x=>x && x.e==="pris")(prisFind(nom)); }
-function allyList(){ if(!G) return []; G.allies = (G.allies||[]).filter(a=>a && allyNorm(a.nom) && allyOk(a.nom)); return G.allies; }
-function allySt(a){ const st = notCombatAt(allyNorm(a.nom)); if(a.pv==null) a.pv = st.pv; else if(a.pvm && st.pv > a.pvm) a.pv += st.pv - a.pvm; a.pv = Math.min(a.pv, st.pv); a.pvm = st.pv; return st; }
-function allyAdd(n, quiet){ const r = allyNorm(n); if(!r || !allyOk(r[0])) return false; const L = allyList(); if(L.some(a=>a.nom===r[0])) return false;
-  const a = {nom:r[0]}; allySt(a); L.push(a); try{ empRetrouve(a); }catch(e){ console.error(e); } if(!quiet) logJ("sys", `🤝 <b>${esc(r[0])}</b> t'accompagne et se battra à tes côtés.`); return true; }
-function allyDel(n, why){ const r = allyNorm(n), L = allyList(), i = r ? L.findIndex(a=>a.nom===r[0]) : -1; if(i<0) return false; L.splice(i, 1);
-  if(why!==false) logJ("sys", `${esc(r[0])} ne t'accompagne plus${why ? " (" + esc(why) + ")" : ""}.`); return true; }
+function allyList(){ if(!G) return []; G.allies = (G.allies||[]).filter(a=>a && allyNm(a) && allyOk(a.nom)); return G.allies; }
+function allySt(a){ const st = a.nc ? Object.assign({}, ALLY_NC) : notCombatAt(allyNorm(a.nom)); if(a.pv==null) a.pv = st.pv; else if(a.pvm && st.pv > a.pvm) a.pv += st.pv - a.pvm; a.pv = Math.min(a.pv, st.pv); a.pvm = st.pv; return st; }
+function allyAdd(n, quiet){ const r = allyNorm(n), nc = r ? null : allyNc(n), nom = r ? r[0] : nc; if(!nom || !allyOk(nom)) return false; const L = allyList(); if(L.some(a=>nk(a.nom)===nk(nom))) return false;
+  const a = r ? {nom} : {nom, nc:1}; allySt(a); L.push(a); try{ empRetrouve(a); }catch(e){ console.error(e); }
+  if(!quiet) logJ("sys", r ? `🤝 <b>${esc(nom)}</b> t'accompagne et se battra à tes côtés.` : `🤝 <b>${esc(nom)}</b> se joint au groupe : non combattant, à protéger en route.`); return true; }
+function allyDel(n, why){ const r = allyNorm(n), nom = r ? r[0] : allyNc(n) || String(n||""), L = allyList(), i = L.findIndex(a=>nk(a.nom)===nk(nom)); if(i<0) return false; const x = L[i].nom; L.splice(i, 1);
+  if(why!==false) logJ("sys", `${esc(x)} ne t'accompagne plus${why ? " (" + esc(why) + ")" : ""}.`); return true; }
 function allyMeta(m){ if(!m || !m.allies) return; const A = m.allies, arr = v => Array.isArray(v) ? v : v ? [v] : [];
   arr(A.rejoint || A.rejoignent).forEach(n=>allyAdd(n)); arr(A.quitte || A.quittent).forEach(n=>allyDel(n)); }
-function allyFight(a){ return !!(G.combat && a && a.pv>0 && !((a.emp||{}).pal>=4) && !(G.combat.ennemis||[]).some(e=>notK(allyNorm(a.nom))===nk(notNom(e.nom)||""))); }
+function allyFight(a){ return !!(G.combat && a && !a.nc && a.pv>0 && !((a.emp||{}).pal>=4) && !(G.combat.ennemis||[]).some(e=>notK(allyNorm(a.nom))===nk(notNom(e.nom)||""))); }
 function allyActive(){ return G.combat ? allyList().filter(allyFight) : []; }
 function allyStart(){ const c = G.combat; if(!c) return; allyList().forEach(a=>{ if(c.ennemis.some(e=>nk(notNom(e.nom)||"")===nk(a.nom))){ allyDel(a.nom, "se retourne contre toi"); return; } allySt(a); a.soin = 3; });
-  const A = allyActive(); if(A.length) clog(A.map(a=>`🤝 <b>${esc(a.nom)}</b> (${a.pv}/${allySt(a).pv} PV) se bat à tes côtés.`).join(" ")); }
+  const A = allyActive(), P = allyNcIn(); if(A.length) clog(A.map(a=>`🤝 <b>${esc(a.nom)}</b> (${a.pv}/${allySt(a).pv} PV) se bat à tes côtés.`).join(" "));
+  if(P.length) clog(`🛡️ À protéger : ${P.map(a=>`<b>${esc(a.nom)}</b> (${a.pv}/${allySt(a).pv} PV)`).join(", ")} ne se bat pas.`); }
+/* alliés non combattants debout au combat : ils ne frappent pas, mais restent exposés aux coups */
+function allyNcIn(){ return G.combat && G.statut==="ok" ? allyList().filter(a=>a.nc && a.pv>0 && !(G.combat.ennemis||[]).some(e=>nk(notNom(e.nom)||e.nom||"")===nk(a.nom))) : []; }
 function allyAttack(){ const c = G.combat; if(!c) return; allyActive().forEach(a=>{ const st = allySt(a), r0 = allyNorm(a.nom), al = c.ennemis.filter(e=>active(e) && e.etat!=="coma"); if(!al.length) return;
     if(/s/.test(r0[12]) && a.soin>0 && G.statut!=="mort" && G.pv < Math.floor(G.pvmax/2)){ a.soin--; const h = roll("2d8+" + Math.max(1, Math.floor((notCarac(r0, notLv(r0))[4]-10)/2))), g = heal(h.total);
       clog(`${esc(a.nom)} invoque la Dame des Cendres sur toi : ${h.detail} = <b>+${g} PV</b>${G.statut==="ok" ? "" : " ; tu reprends connaissance"}.`); return; }
@@ -9445,15 +9457,15 @@ function allyAttack(){ const c = G.combat; if(!c) return; allyActive().forEach(a
     clog(t); }); }
 function allyHit(e, a){ const st = allySt(a); foeHitOn(e, a, st.ca, st.pv); }
 /* part des coups ennemis détournés vers les alliés : un allié sur (alliés + 2) */
-function allyPick(){ const A = allyActive(); if(!A.length || G.statut!=="ok") return null; const p = window.__allyAggro!=null ? window.__allyAggro : A.length/(A.length+2); return Math.random() < p ? A[rand(A.length)] : null; }
-function allyCards(){ const A = allyList(); if(!A.length || !G.combat) return ""; return A.map(a=>{ const st = allySt(a); return `<div class="comp-c">${gi("allies")} <b>${esc(a.nom)}</b> ${a.pv}/${st.pv} PV · CA ${st.ca} · <small>${a.pv<=0 ? "hors de combat" : allyFight(a) ? "attaque ta cible à la fin de ton tour" : "ne combat pas"}</small></div>`; }).join(""); }
+function allyPick(){ const A = allyActive().concat(allyNcIn()); if(!A.length || G.statut!=="ok") return null; const p = window.__allyAggro!=null ? window.__allyAggro : A.length/(A.length+2); return Math.random() < p ? A[rand(A.length)] : null; }
+function allyCards(){ const A = allyList(); if(!A.length || !G.combat) return ""; return A.map(a=>{ const st = allySt(a); return `<div class="comp-c">${gi("allies")} <b>${esc(a.nom)}</b> ${a.pv}/${st.pv} PV · CA ${st.ca} · <small>${a.pv<=0 ? "hors de combat" : allyFight(a) ? "attaque ta cible à la fin de ton tour" : a.nc ? "non combattant, à protéger" : "ne combat pas"}</small></div>`; }).join(""); }
 function allyAfter(){ allyList().forEach(a=>{ if(a.pv<=0){ a.pv = 1; logJ("sys", `${esc(a.nom)} reprend connaissance (1 PV).`); } delete a.soin; }); }
 function allyRest(kind){ allyList().forEach(a=>{ const m = allySt(a).pv; a.pv = kind==="long" ? m : Math.min(m, Math.max(0, a.pv) + Math.ceil(m/4)); }); }
 /* hors combat : la liste des alliés, avec de quoi les congédier quand le MJ a oublié de signaler leur départ */
 function allyView(){ const A = allyList(); if(!A.length || G.combat) return ""; const ok = !busy && G.statut==="ok" && !G.test;
-  return `<h4>Alliés</h4>` + A.map(a=>{ const st = allySt(a); return `<div class="kv"><span>${gi("allies")} ${esc(a.nom)} <small>${a.pv}/${st.pv} PV · CA ${st.ca}</small></span><button type="button" class="btn sm ghost" data-g="allyquit" data-v="${esc(a.nom)}" ${ok ? "" : "disabled"} title="Il ne t'accompagne plus : il rentre chez lui et ne se bat plus à tes côtés">Congédier</button></div>`; }).join(""); }
-function allyBrief(){ const A = allyList(); return (A.length ? ` ALLIÉS DU HÉROS (notables qui l'accompagnent ; la page gère leurs actes en combat, ne les mets jamais dans "ennemis") : ${A.map(a=>{ const st = allySt(a); return `${a.nom} (${a.pv}/${st.pv} PV)`; }).join(", ")}.` : "")
-  + ` Quand un notable de Brumefer (FICHES DES PNJ) part avec le héros, l'escorte ou se bat avec lui, mets "allies":{"rejoint":["nom exact"]} ; quand il s'en sépare (reste en arrière, rentre chez lui, se brouille), "allies":{"quitte":["nom exact"]}.`; }
+  return `<h4>Alliés</h4>` + A.map(a=>{ const st = allySt(a); return `<div class="kv"><span>${gi("allies")} ${esc(a.nom)} <small>${a.pv}/${st.pv} PV · CA ${st.ca}${a.nc ? " · non combattant" : ""}</small></span><button type="button" class="btn sm ghost" data-g="allyquit" data-v="${esc(a.nom)}" ${ok ? "" : "disabled"} title="Il ne t'accompagne plus : il rentre chez lui et ne se bat plus à tes côtés">Congédier</button></div>`; }).join(""); }
+function allyBrief(){ const A = allyList(); return (A.length ? ` ALLIÉS DU HÉROS (PNJ qui l'accompagnent ; la page gère leurs actes en combat, ne les mets jamais dans "ennemis") : ${A.map(a=>{ const st = allySt(a); return `${a.nom} (${a.pv}/${st.pv} PV${a.nc ? ", non combattant à protéger" : ""})`; }).join(", ")}.` : "")
+  + ` Quand un PNJ nommé, combattant ou non (notable, personne escortée, prisonnier libéré, guide), part avec le héros, l'escorte, est escorté ou se bat avec lui, mets "allies":{"rejoint":["nom exact"]} ; quand il s'en sépare (arrivé à destination, reste en arrière, rentre chez lui, se brouille), "allies":{"quitte":["nom exact"]}.`; }
 /* ===== Emprise : corrosion psychique de la Brume (jauge 0-10 du héros et de ses alliés, sur le modèle de la fatigue du compagnon) =====
    G.emp = {v, pal, cic, nn, anc, fav, maxPal, restau, prof} ; allié : a.emp = {v, pal, d} ; G.empEgare = {clé:{nom, clock}} */
 const EMP_SEUIL = [3,5,7,9,10], EMP_DD = [10,12,14,16,18], EMP_NOM = ["Lucide","Le Murmure","Le Fil","L'Oubli","Le Nom de Brume","Pris"];

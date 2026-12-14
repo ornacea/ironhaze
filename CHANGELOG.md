@@ -2,6 +2,9 @@
 
 Format : MAJEUR.MINEUR.CORRECTIF (versioning sémantique).
 
+## 0.158.50 — 2026-12-14
+- Corrections et améliorations : les personnages non combattants qui accompagnent le héros rejoignent ses alliés et doivent être protégés au combat (missions d'escorte).
+
 ## 0.158.49 — 2026-12-12
 - Corrections et améliorations : la réponse du maître du jeu commence par une pastille de couleur qui indique l'alignement de l'action jouée.
 
